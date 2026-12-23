@@ -15,7 +15,7 @@ function scheduleBot() {
       botTimer = null;
       if (g === matchId && game) botStep();
     },
-    (game.phase === 'roll' ? 750 : 600) * speedFactor(),
+    (game.phase === 'roll' ? 480 : 420) * speedFactor(),
   );
 }
 function botStep() {

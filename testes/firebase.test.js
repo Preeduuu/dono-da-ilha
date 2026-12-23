@@ -149,3 +149,42 @@ test('sem os dados do projeto o online do Firebase fica desligado, e o código d
   const pattern = new RegExp(/matches\(\/(.+?)\/\)/.exec(JSON.parse(rules).rules.salas.$sala['.read'])[1]);
   assert.match(run(`roomSlug('dono-' + 'ABCD')`), pattern);
 });
+
+test('internet que corta a conexão: tenta de novo, sem insistir quando o Firebase recusa', async () => {
+  const clock = fakeClock();
+  const { run } = createGame({ clock });
+  run(`var log = []; var fails = (times, code) => async () => {
+    log.push(code);
+    if (log.filter((c) => c === code).length <= times) throw Object.assign(new Error(code), code === 'rede' ? {} : { code });
+    return 'entrou';
+  };
+  var ends = {};
+  for (const [name, times, code] of [['cai3', 3, 'rede'], ['login2', 2, 'auth/network-request-failed'], ['recusa', 9, 'auth/admin-restricted-operation']])
+    insist(fails(times, code)).then((v) => (ends[name] = v), (e) => (ends[name] = e.message));`);
+  await settle(clock, 12000);
+  assert.equal(run('ends.cai3'), 'entrou');
+  assert.equal(run('ends.login2'), 'entrou');
+  assert.equal(run('ends.recusa'), 'auth/admin-restricted-operation');
+  assert.equal(run("log.filter((c) => c === 'auth/admin-restricted-operation').length"), 1);
+});
+
+test('login que falha fecha a conexão, e tocar duas vezes em criar abre uma sala só', async () => {
+  const clock = fakeClock();
+  const link = fakeFirebase().connect();
+  link.sdk.signInAnonymously = async () => {
+    throw Object.assign(new Error('não'), { code: 'auth/operation-not-allowed' });
+  };
+  const { run } = createGame({ clock, extras: { sdk: link.sdk } });
+  run(`var fail = ''; new FirebaseRoom('dono-abcd', sdk).open().catch((e) => (fail = e.code))`);
+  await settle(clock);
+  assert.equal(run('fail'), 'auth/operation-not-allowed');
+  assert.ok(link.disposed);
+  run(
+    `var opened = 0; var enter = () => new Promise((r) => { opened++; setTimeout(r, 500); }); connectOnce(enter); connectOnce(enter)`,
+  );
+  await settle(clock);
+  assert.equal(run('opened'), 1);
+  run('connectOnce(enter)');
+  await settle(clock);
+  assert.equal(run('opened'), 2);
+});

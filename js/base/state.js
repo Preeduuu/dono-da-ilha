@@ -14,8 +14,10 @@ let turbo = store.get(KEY_TURBO) === '1',
 try {
   tipsSeen = new Set(JSON.parse(store.get(KEY_TIPS) || '[]'));
 } catch (e) {}
-const speedFactor = () =>
-  gameSpeed * (turbo && game && game.players[game.turn] && game.players[game.turn].isBot ? 0.3 : 1);
+/** Na vez dos bots tudo anda mais depressa: quem está jogando só espera. */
+const BOT_PACE = 0.55;
+const BOT_PACE_TURBO = 0.25;
+const speedFactor = () => gameSpeed * (game?.players[game.turn]?.isBot ? (turbo ? BOT_PACE_TURBO : BOT_PACE) : 1);
 
 function schedule(fn, ms) {
   const g = matchId;

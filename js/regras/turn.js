@@ -4,6 +4,10 @@
 // =====================================================================
 const STABLE = new Set(['roll', 'action', 'end', 'debt']);
 const SETS_TO_WIN = 3;
+/** Ritmo: dados rolando, tempo para ler o resultado e cada passo do peão. */
+const DICE_ROLL_MS = 480;
+const DICE_READ_MS = 300;
+const STEP_MS = 95;
 /** Vitória relâmpago: quem fechou 3 conjuntos e não deve nada. */
 const lightningWinner = () =>
   game.cfg.trio && activePlayers().find((p) => p.money >= 0 && closedSets(p.id) >= SETS_TO_WIN);
@@ -89,7 +93,7 @@ function roll() {
     w3.innerHTML = faces[bi++ % faces.length];
   }, 90);
   timers.add(bTimer);
-  schedule(() => clearInterval(bTimer), 640);
+  schedule(() => clearInterval(bTimer), DICE_ROLL_MS - 10);
   schedule(() => {
     w1.classList.remove('rolling');
     w2.classList.remove('rolling');
@@ -99,8 +103,8 @@ function roll() {
     game.boi = game.cfg.boi && !currentPlayer().jail && !forcedDice ? 1 + randomInt(6) : 0;
     forcedDice = null;
     renderDice(true);
-    schedule(() => afterRoll(a, b), 420);
-  }, 650);
+    schedule(() => afterRoll(a, b), DICE_READ_MS);
+  }, DICE_ROLL_MS);
 }
 
 function afterRoll(a, b) {
@@ -203,7 +207,7 @@ function walk(p, steps, dir, cb) {
     hop(p);
     follow();
     if (NET.role === 'host') netPush();
-    schedule(step, 140);
+    schedule(step, STEP_MS);
   };
   step();
 }

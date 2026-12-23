@@ -6,15 +6,40 @@
 //    O código do Firebase só é baixado quando alguém abre o online.
 // =====================================================================
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const FIREBASE_JOIN_MS = 15000;
+const FIREBASE_JOIN_MS = 20000;
+/** Esperas entre uma tentativa e outra quando a internet corta a conexão. */
+const RETRY_WAITS_MS = [200, 400, 800, 1500, 2500, 4000];
+
+/** Repete a tarefa se a falha for de internet. Recusa do Firebase (outro código de erro) não adianta repetir. */
+async function insist(task) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await task();
+    } catch (error) {
+      const refused = error.code && error.code !== 'auth/network-request-failed';
+      if (refused || tries >= RETRY_WAITS_MS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_WAITS_MS[tries]));
+    }
+  }
+}
+/** Deixa o arquivo guardado no navegador. O import() não serve para tentar de novo: o Chrome repete a primeira falha. */
+const cacheFile = (url) =>
+  insist(async () => {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error('HTTP ' + answer.status);
+    await answer.arrayBuffer();
+    return url;
+  });
 
 let firebasePromise = null;
 /** Baixa o Firebase e devolve só as funções que a sala usa. */
 function loadFirebase() {
   if (!firebasePromise)
     firebasePromise = Promise.all(
-      ['app', 'auth', 'database'].map((part) => import(`${FIREBASE_SDK}firebase-${part}.js`)),
-    ).then(([app, auth, database]) => ({ ...app, ...auth, ...database }));
+      ['app', 'auth', 'database'].map((part) => cacheFile(`${FIREBASE_SDK}firebase-${part}.js`)),
+    )
+      .then((urls) => Promise.all(urls.map((url) => import(url))))
+      .then(([app, auth, database]) => ({ ...app, ...auth, ...database }));
   firebasePromise.catch(() => (firebasePromise = null)); // sem internet: a próxima tentativa baixa de novo
   return firebasePromise;
 }
@@ -43,7 +68,12 @@ class FirebaseRoom extends BaseRoom {
     this.project = sdk.initializeApp(FIREBASE_CONFIG, randomId());
     const auth = sdk.initializeAuth(this.project, { persistence: sdk.inMemoryPersistence });
     const db = sdk.getDatabase(this.project);
-    this.user = (await sdk.signInAnonymously(auth)).user;
+    try {
+      this.user = (await insist(() => sdk.signInAnonymously(auth))).user;
+    } catch (error) {
+      sdk.deleteApp(this.project).catch(() => {});
+      throw error;
+    }
     this.me = this.user.uid;
     this.seat = sdk.ref(db, `salas/${this.name}/${this.me}`);
     await new Promise((resolve, reject) => {

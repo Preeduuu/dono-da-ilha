@@ -19,10 +19,13 @@
 .scene,
 .flags {
   --wobble: url(#tremido);
+  /* Camada própria: sem isto, cada toque num botão redesenhava os casarões inteiros */
+  will-change: transform;
 }
 /* Miniatura: o traço tremido nem aparece, e seriam 12 de uma vez */
 .mini :is(.scene, .flags) {
   --wobble: none;
+  will-change: auto;
 }
 .scene {
   position: absolute;

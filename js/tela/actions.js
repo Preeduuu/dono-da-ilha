@@ -7,6 +7,7 @@ const ACTIONS = {
   mode: (d) => {
     lobby.mode = d.v;
     renderLobby();
+    if (d.v === 'online') warmUpRooms();
   },
   nb: (d) => {
     lobby.bots = +d.v;

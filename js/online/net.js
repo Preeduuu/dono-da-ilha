@@ -219,7 +219,7 @@ async function netCreate() {
   try {
     NET.room = await ns.join('dono-' + code.toLowerCase());
   } catch (e) {
-    return ltoast('Não foi possível criar a sala agora. Tente de novo.');
+    return ltoast('A sala não abriu: a internet falhou. Tente de novo.');
   }
   Object.assign(NET, {
     on: true,
@@ -453,7 +453,7 @@ async function netJoin() {
   try {
     NET.room = await ns.join('dono-' + code.toLowerCase());
   } catch (e) {
-    return ltoast('Não foi possível entrar agora. Tente de novo.');
+    return ltoast('Você não entrou na sala: a internet falhou. Tente de novo.');
   }
   Object.assign(NET, {
     on: true,
@@ -729,6 +729,23 @@ function hostLocalUI(a) {
   if (a === 'cardOk' && game && game.ui) return true;
   return ['rotate', 'tutStart'].includes(a);
 }
+/** Um toque de cada vez: tocar de novo enquanto conecta não abre outra sala. */
+let connecting = false;
+async function connectOnce(enter) {
+  if (connecting) return;
+  connecting = true;
+  const slow = setTimeout(() => ltoast('A internet está instável. Ainda tentando…'), 6000);
+  try {
+    await enter();
+  } finally {
+    clearTimeout(slow);
+    connecting = false;
+  }
+}
+/** Já baixa o Firebase quando a pessoa abre a aba Online, para a sala abrir mais rápido. */
+function warmUpRooms() {
+  if (FIREBASE_CONFIG && !window.__mockRoom && !window.claude) loadFirebase().catch(() => {});
+}
 async function netConnect() {
   ltoast('Conectando…');
   const ns = await getRoomNs();
@@ -775,8 +792,8 @@ Object.assign(ACTIONS, {
     lobby.ocol = +d.v;
     renderLobby();
   },
-  netCreate: () => netCreate(),
-  netJoin: () => netJoin(),
+  netCreate: () => connectOnce(netCreate),
+  netJoin: () => connectOnce(netJoin),
   netInvite: () => netInvite(),
   netStart: () => netStart(),
   netCancel: () => {
