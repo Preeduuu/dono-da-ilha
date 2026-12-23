@@ -28,7 +28,8 @@ function defineMap(id, map) {
   ];
   MAPS[id] = map;
 }
-const mapOrDefault = (id) => (Object.hasOwn(MAPS, id) ? id : 'br');
+/** O Boca Suja virou parte do +18: quem tinha salvo continua num mapa que xinga. */
+const mapOrDefault = (id) => (id === 'xingo' ? 'sexy' : Object.hasOwn(MAPS, id) ? id : 'br');
 /** Mapa da partida em andamento. */
 const currentMap = () => MAPS[mapOrDefault(game?.cfg.map)];
 const swapWords = (map, text) => map.swaps.reduce((t, [from, to]) => t.replace(from, to), String(text));

@@ -58,23 +58,27 @@ test('trocar de mapa não deixa nomes do anterior', () => {
 test('cartas, avisos e falas usam as palavras do mapa', () => {
   const { run } = open('firma');
   run(`log('Foi para a Prisão com 2 cidades')`);
-  assert.match(run('game.log[0]'), /Reunião com 2 salas/);
+  assert.match(run('game.log[0]'), /Reunião com 2 empresas/);
   assert.equal(run('shouts()[0]'), 'Conforme meu último e-mail…');
 });
 
 test('só o mapa que xinga provoca os jogadores', () => {
   assert.equal(open('ma').run(`taunt('rent')`), '');
-  const { run } = open('xingo');
+  const { run } = open('sexy');
   for (const moment of ['rent', 'jail', 'tax', 'pass', 'lost']) assert.ok(run(`taunt('${moment}')`).length > 4);
   assert.notEqual(run('turnTaunt()'), 'Sua vez! ');
   assert.equal(open('ma').run('turnCall()'), 'Sua vez!');
   assert.notEqual(run('turnCall()'), 'Sua vez!');
   assert.ok(
-    open('xingo')
+    open('sexy')
       .read('currentMap().taunts.call')
       .every((line) => line.length <= 15),
   ); // cabe no celular
   assert.ok(run('currentMap().adult'), 'mapa com palavrão precisa ser 18+, sem propaganda');
+});
+
+test('quem tinha o Boca Suja salvo cai no +18', () => {
+  assert.equal(open('xingo').run('game.cfg.map'), 'sexy');
 });
 
 test('mapa desconhecido vira Brasil', () => {

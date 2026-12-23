@@ -16,8 +16,8 @@ const awning = (x, y, w, stripes, a, b) => {
 };
 const HEART = 'M0 30C-44 0 -34 -34 -12 -34Q0 -34 0 -20Q0 -34 12 -34C34 -34 44 0 0 30z';
 
-const SEXY_SHOP = `${block(130, 326, 540, 240, 'var(--s-wall3)')}
-  ${block(170, 270, 460, 66, 'var(--s-ink)', 'rx="8"')}${lettering(400, 320, 46, 'Sexy Shop', 'var(--f1)')}
+const MOTEL = `${block(130, 326, 540, 240, 'var(--s-wall3)')}
+  ${block(170, 270, 460, 66, 'var(--s-ink)', 'rx="8"')}${lettering(400, 318, 40, 'Motel Te Vi Lá', 'var(--f1)')}
   <path d="${HEART}" transform="translate(196 304) scale(.5)" fill="var(--f2)"/><path d="${HEART}" transform="translate(604 304) scale(.5)" fill="var(--f2)"/>
   ${awning(130, 340, 540, 12, 'var(--f2)', 'var(--s-trim)')}
   ${block(166, 418, 236, 122, 'var(--s-glass)')}
@@ -72,32 +72,20 @@ const CHURRASCO = `${block(96, 412, 250, 154, 'var(--s-wall2)')}
   ${skewer(458)}${skewer(486)}
   <path d="M396 528h104v9h-104zM408 537v29M488 537v29" fill="var(--s-trim)" ${OUTLINE}/><path d="M424 528q24 -30 48 0z" fill="var(--s-leaf)" ${OUTLINE}/>`;
 
-const balloon = (x, y, w, h, tail, text, size, fill, ink) =>
-  `<path d="M${x} ${y}h${w}v${h}h${-w * 0.55}l${tail} 34l${-tail * 0.4 - w * 0.12} -34H${x}z" fill="${fill}" ${OUTLINE}/>${lettering(x + w / 2, y + h * 0.7, size, text, ink)}`;
-/** Balão de gibi com pontas, para o palavrão que ninguém lê. */
-const burstBalloon = (cx, cy, points) =>
-  `M${drawTimes(points * 2, (k) => {
-    const turn = (k / points) * Math.PI,
-      far = k % 2 ? 0.76 : 1 + wobble(k + 3, 0.16);
-    return `${k ? 'L' : ''}${(cx + Math.cos(turn) * 236 * far).toFixed(0)} ${(cy + Math.sin(turn) * 124 * far).toFixed(0)}`;
-  })}z`;
-const BOCA_SUJA = `<path d="${burstBalloon(408, 372, 15)}" fill="var(--f1)" ${OUTLINE}/>${lettering(408, 400, 82, '#@%&amp;!', 'var(--s-ink)')}
-  ${balloon(66, 488, 176, 58, -26, 'Otário!', 36, 'var(--s-trim)', 'var(--s-ink)')}${balloon(556, 484, 176, 58, 26, 'Cuzão!', 36, 'var(--f2)', 'var(--s-trim)')}
-  <g transform="translate(396 526) rotate(-14)" ${OUTLINE}><path d="M-58 -13L34 -46V46L-58 15z" fill="var(--f2)"/><path d="M34 -46q22 46 0 92z" fill="var(--s-trim)"/><path d="M-76 -14h20v29h-20z" fill="var(--s-ink)"/><path d="M-34 24l8 32h18l-6 -24z" fill="var(--s-ink)"/></g>`;
-
+/** O prédio com letreiro no alto encolhe mais, para o botão de rolar não tampar o nome. */
 const mapScene = (
   id,
   art,
+  scale = '--art',
 ) => `<symbol id="${id}" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice"><g style="transform:translateY(var(--drop,0px))">
   <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
-  <g style="filter:var(--wobble)"><g style="transform:scale(var(--art,1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
+  <g style="filter:var(--wobble)"><g style="transform:scale(var(${scale},1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
   <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.5"/></g>
   <rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
   <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/></g>
 </symbol>`;
 $('#art').innerHTML +=
-  mapScene('cena-sexy', SEXY_SHOP) +
-  mapScene('cena-boteco', BOTECO) +
+  mapScene('cena-sexy', MOTEL, '--art-tall') +
+  mapScene('cena-boteco', BOTECO, '--art-tall') +
   mapScene('cena-firma', FIRMA) +
-  mapScene('cena-churrasco', CHURRASCO) +
-  mapScene('cena-xingo', BOCA_SUJA);
+  mapScene('cena-churrasco', CHURRASCO);

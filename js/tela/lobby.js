@@ -148,8 +148,8 @@ function renderMapPicker() {
     { about, scene } = MAPS[chosen];
   $('#pick-map').innerHTML = Object.entries(MAPS)
     .map(
-      ([id, { name, adult }]) =>
-        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}${adult ? ' <small>18+</small>' : ''}</button>`,
+      ([id, { name }]) =>
+        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}</button>`,
     )
     .join('');
   $('#lobby').dataset.map = chosen;

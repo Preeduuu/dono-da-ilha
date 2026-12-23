@@ -238,8 +238,6 @@ const GUIDE_ICONS = {
     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.500 3h7l-1.500 4.500L17 17l-5 5-5-5 3-9.500z"/></svg>',
   churrasco:
     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v20h-2z"/><rect x="6.500" y="4.500" width="11" height="4.500" rx="2"/><rect x="6.500" y="10" width="11" height="4.500" rx="2"/><rect x="6.500" y="15.500" width="11" height="4" rx="2"/></svg>',
-  xingo:
-    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2h4a1.500 1.500 0 011.500 1.500V19a1.500 1.500 0 01-1.500 1.500H4A1.500 1.500 0 012.500 19V8.500A1.500 1.500 0 014 7zm2 0h4V5h-4z"/></svg>',
 };
 function renderBoi() {
   const w = $('#w3');

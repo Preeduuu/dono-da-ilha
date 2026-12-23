@@ -57,7 +57,7 @@ test('bots espertos com construção livre', () => {
   playMatch(3, { lvl: 'hard', even: false });
 });
 
-for (const map of ['sexy', 'boteco', 'firma', 'churrasco', 'xingo'])
+for (const map of ['sexy', 'boteco', 'firma', 'churrasco'])
   test(`partida completa no mapa ${map}`, () => {
     playMatch(3, { map });
   });

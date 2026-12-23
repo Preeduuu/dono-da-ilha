@@ -12,7 +12,7 @@ Com 6 jogadores ou mais, o tabuleiro cresce de 40 para 48 casas.
 
 No menu há três tipos de partida: **Completa**, **Rápida** (até 20 rodadas, e quem fechar 3 conjuntos leva) e **Raiz** (sem as mecânicas extras). Cada regra também pode ser ligada ou desligada: Festas da rodada, Viagem, Missões secretas, Terceiro dado, Vitória relâmpago, Duelo rápido e Tomada de cidade.
 
-São 12 peões, 16 visuais (4 deles com o meio do tabuleiro limpo), 7 mapas, frases para soltar durante a partida, gráfico do patrimônio no final e um álbum com 12 figurinhas.
+São 12 peões, 16 visuais (4 deles com o meio do tabuleiro limpo), 6 mapas, frases para soltar durante a partida, gráfico do patrimônio no final e um álbum com 12 figurinhas.
 
 ## Postar com propaganda
 
