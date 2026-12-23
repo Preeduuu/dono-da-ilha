@@ -54,9 +54,32 @@ test('o site sai completo, com contato e sem marcas de terceiros', () => {
       const html = read(page);
       assert.doesNotMatch(html, /\{\{|claude:search|monopoly|richup|banco imobili/i, page);
       for (const [, file] of html.matchAll(/(?:src|href)="((?!https?:|mailto:)[^"#]+)"/g))
-        assert.ok(exists(file), `${page} aponta para ${file}`);
+        assert.ok(exists(file.split('?')[0]), `${page} aponta para ${file}`);
     }
     assert.match(read('privacidade.html'), /mailto:contato@exemplo\.com\.br/);
+  });
+});
+
+test('o site abre rápido: poucos arquivos, e com todo o código dentro', () => {
+  site(CONFIG, (read) => {
+    const html = read('index.html');
+    const local = [...html.matchAll(/(?:src|<link rel="stylesheet" href)="((?!https?:)[^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      local.map((file) => file.split('?')[0]),
+      ['css/jogo.css', 'js/jogo.js', 'js/main.js'],
+    );
+    const root = path.join(__dirname, '..');
+    const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    for (const [, file] of source.matchAll(/"((?:js|css)\/(?!main\.js)[^"]+)"/g))
+      assert.ok(
+        read(file.startsWith('js') ? 'js/jogo.js' : 'css/jogo.css').includes(
+          fs.readFileSync(path.join(root, file), 'utf8'),
+        ),
+        file,
+      );
+    new (require('vm').Script)(read('js/jogo.js'));
+    // A letra vem depois do jogo, para não segurar a tela.
+    assert.ok(html.indexOf('fonts.googleapis.com/css2') > html.indexOf('js/main.js'));
   });
 });
 

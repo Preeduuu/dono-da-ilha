@@ -16,6 +16,14 @@
   background: var(--s-sky);
   container: poster / size;
 }
+.scene,
+.flags {
+  --wobble: url(#tremido);
+}
+/* Miniatura: o traço tremido nem aparece, e seriam 12 de uma vez */
+.mini :is(.scene, .flags) {
+  --wobble: none;
+}
 .scene {
   position: absolute;
   inset: 0;

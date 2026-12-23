@@ -5,6 +5,13 @@ const fs = require('fs');
 const path = require('path');
 const { createGame } = require('./ambiente');
 
+test('cada letra usada num tema é baixada: no index.html ou junto com o tema', () => {
+  const { run } = createGame();
+  const fonts = run('SKIN_FONTS');
+  for (const [, key, font] of css.matchAll(/\[data-skin='(\w+)'\] \{[^}]*?--font-title:\s*'?([^',;]+)/g))
+    assert.equal(fonts[key]?.split(':')[0].replaceAll('+', ' '), font, key);
+});
+
 const css = fs.readFileSync(path.join(__dirname, '../css/themes.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const readVars = (body) => Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
 const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({

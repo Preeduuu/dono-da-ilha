@@ -3,6 +3,7 @@
 //   2. Windows: dois cliques em postar/MONTAR.bat. Outros: node postar/montar.js
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'como-jogar.html', 'privacidade.html'];
@@ -58,9 +59,30 @@ function buildPage(html, page, { dominio, email, adsense }) {
   }
   html = html.replace(/\s*<meta name="claude:search"[^>]*>/, '');
   html = hiddenPart(html, 'com-anuncios', !!adsense);
-  html = hiddenPart(html, 'contato', true);
+  html = hiddenPart(html, 'contato', !!email);
   html = visiblePart(html, 'sem-anuncios', !adsense);
   return html.replaceAll('{{EMAIL}}', email).replace('</head>', () => `  ${head.join('\n  ')}\n</head>`);
+}
+
+/**
+ * Junta os arquivos num só: no celular, cada arquivo é uma viagem até a hospedagem.
+ * O js/main.js fica separado porque o servidor liga as salas logo antes dele.
+ * O ?v= muda junto com o conteúdo, para ninguém ficar com metade da versão antiga.
+ */
+function bundle(html, out) {
+  const join = (tag, file, separator) => {
+    const found = [...html.matchAll(tag)];
+    const content = found.map(([, src]) => fs.readFileSync(path.join(ROOT, src), 'utf8')).join(separator);
+    fs.mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
+    fs.writeFileSync(path.join(out, file), content);
+    const version = crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
+    found.slice(1).forEach(([whole]) => (html = html.replace(whole, '')));
+    html = html.replace(found[0][0], () => found[0][0].replace(found[0][1], `${file}?v=${version}`));
+  };
+  join(/ *<link rel="stylesheet" href="(css\/[^"]+)">\n/g, 'css/jogo.css', '\n');
+  join(/ *<script src="(js\/(?!main\.js)[^"]+)"><\/script>\n/g, 'js/jogo.js', '\n;\n');
+  fs.cpSync(path.join(ROOT, 'js/main.js'), path.join(out, 'js/main.js'));
+  return html;
 }
 
 function build(config, out) {
@@ -68,10 +90,13 @@ function build(config, out) {
   // Recomeça do zero, mas não apaga o histórico de quem usa Git nesta pasta.
   for (const old of fs.readdirSync(out))
     if (old !== '.git') fs.rmSync(path.join(out, old), { recursive: true, force: true });
-  for (const page of PAGES)
-    fs.writeFileSync(path.join(out, page), buildPage(fs.readFileSync(path.join(ROOT, page), 'utf8'), page, config));
-  for (const item of ['css', 'js', ...ASSETS])
-    fs.cpSync(path.join(ROOT, item), path.join(out, item), { recursive: true });
+  for (const page of PAGES) {
+    let html = fs.readFileSync(path.join(ROOT, page), 'utf8').replace(/\r\n/g, '\n');
+    if (page === 'index.html') html = bundle(html, out);
+    fs.writeFileSync(path.join(out, page), buildPage(html, page, config));
+  }
+  // As páginas de regras e privacidade usam os estilos separados.
+  for (const item of ['css', ...ASSETS]) fs.cpSync(path.join(ROOT, item), path.join(out, item), { recursive: true });
   for (const file of ['server.js', 'sala.js'])
     fs.cpSync(path.join(ROOT, 'servidor', file), path.join(out, 'servidor', file));
   fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify(PACKAGE, null, 2) + '\n');
@@ -100,4 +125,4 @@ if (require.main === module) {
     console.log(config.adsense ? 'Propaganda: ligada.\n' : 'Propaganda: desligada (sem código do AdSense).\n');
   }
 }
-module.exports = { build, checkConfig };
+module.exports = { build, bundle, checkConfig };

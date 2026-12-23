@@ -31,12 +31,32 @@ const SKIN_GROUPS = [
     ],
   },
 ];
+/** Letra do título de cada tema, baixada só quando ele aparece. Quem não está aqui usa a Shrikhand do index.html. */
+const SKIN_FONTS = {
+  guara: 'Pacifico',
+  renda: 'Berkshire+Swash',
+  flores: 'Oleo+Script+Swash+Caps:wght@700',
+  couro: 'Rye',
+  porto: 'Black+Ops+One',
+  estadio: 'Alfa+Slab+One',
+};
+const loadedFonts = new Set();
+function loadSkinFonts(keys) {
+  const fonts = keys.map((key) => SKIN_FONTS[key]).filter((font) => font && !loadedFonts.has(font));
+  if (!fonts.length) return;
+  fonts.forEach((font) => loadedFonts.add(font));
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?${fonts.map((font) => `family=${font}`).join('&')}&display=swap`;
+  document.head.append(link);
+}
 const SKINS = SKIN_GROUPS.flatMap((group) => group.skins);
 const currentSkin = () => SKINS.find(([key]) => key === document.documentElement.dataset.skin) || SKINS[0];
 
 function applySkin(key) {
   if (!SKINS.some(([k]) => k === key)) key = SKINS[0][0];
   document.documentElement.dataset.skin = key;
+  loadSkinFonts([key]);
   store.set(KEY_SKIN, key);
   $('#r-skin').value = key;
 }
@@ -47,6 +67,7 @@ const skinCard = ([key, name, about], chosen) =>
     <b>${name}</b><small>${about}</small></button>`;
 function skinModal() {
   const [chosen] = currentSkin();
+  loadSkinFonts(SKINS.map(([key]) => key));
   openModal(
     `<h3>Escolha o visual</h3>${SKIN_GROUPS.map(
       (group) =>

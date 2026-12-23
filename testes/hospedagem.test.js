@@ -60,10 +60,10 @@ test('sem propaganda: trava de segurança ligada, arquivos comprimidos e guardad
   await withSite('', async (base) => {
     const page = await fetch(base + '/');
     assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
-    const script = await fetch(base + '/js/base/data.js');
+    const script = await fetch(base + '/js/jogo.js');
     assert.equal(script.headers.get('content-encoding'), 'gzip');
     assert.match(await script.text(), /KEY_SAVE/);
-    const again = await fetch(base + '/js/base/data.js', { headers: { 'If-None-Match': script.headers.get('etag') } });
+    const again = await fetch(base + '/js/jogo.js', { headers: { 'If-None-Match': script.headers.get('etag') } });
     assert.equal(again.status, 304);
   });
 });

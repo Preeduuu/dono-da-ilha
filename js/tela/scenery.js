@@ -298,21 +298,23 @@ const LACE_EDGE = drawTimes(
 );
 
 /** Traço tremido e grão de tinta, para a cena parecer impressa e não recortada no computador. */
-const PRINT_FILTERS = `<filter id="tremido" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
-  <filter id="grao" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 1.55"/></filter>`;
+const INK_WOBBLE = `<filter id="tremido" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+/** O grão é um azulejo pequeno repetido: calcular o ruído na cena inteira travava os celulares. */
+const GRAIN_TILE = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 1.55"/></filter><rect width="160" height="160" filter="url(#g)"/></svg>`;
+const PRINT_EFFECTS = `${INK_WOBBLE}<pattern id="grao" width="160" height="160" patternUnits="userSpaceOnUse"><image width="160" height="160" href="data:image/svg+xml,${encodeURIComponent(GRAIN_TILE)}"/></pattern>`;
 const SCENE = `<symbol id="ilha" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice">
   <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
-  <g filter="url(#tremido)">${piece('sun', `${SUN_RAYS}<circle cx="${SUN.x}" cy="${SUN.y}" r="${SUN.r}" fill="var(--s-sun)"/>`, 'inline')}${piece('clouds', CLOUDS, 'inline')}
+  <g style="filter:var(--wobble)">${piece('sun', `${SUN_RAYS}<circle cx="${SUN.x}" cy="${SUN.y}" r="${SUN.r}" fill="var(--s-sun)"/>`, 'inline')}${piece('clouds', CLOUDS, 'inline')}
   ${piece('doily', drawDoily())}${piece('mesas', MESAS)}${piece('dunes', DUNES, 'inline')}
   ${piece('docks', DOCKS)}${piece('stands', STANDS)}
   ${piece('houses', HOUSES.map(drawHouse).join(''), 'inline')}${piece('palms', PALMS, 'inline')}
   ${piece('party', LAMP + RADIOLA + BOI, 'inline')}${piece('garden', GARDEN)}${piece('cactus', cactus(50, 568, 1.05) + cactus(752, 568, 0.8) + cactus(-90, 568, 0.9) + cactus(900, 568, 1))}
   <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.500"/><rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
   ${piece('waves', WAVES, 'inline')}${piece('pitch', PITCH)}${piece('birds', FLOCK)}${piece('waders', WADERS)}${piece('ship', SHIP)}${piece('boat', SAILBOAT, 'inline')}</g>
-  <rect x="-800" y="-800" width="2400" height="1700" filter="url(#grao)" opacity=".2"/>
+  <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/>
 </symbol>`;
-const GARLAND = `<symbol id="enfeite" viewBox="0 0 800 150" preserveAspectRatio="xMidYMin meet"><g filter="url(#tremido)">
+const GARLAND = `<symbol id="enfeite" viewBox="0 0 800 150" preserveAspectRatio="xMidYMin meet"><g style="filter:var(--wobble)">
   ${piece('flags', FLAGS, 'inline')}${piece('bulbs', BULBS)}${piece('lace', LACE_EDGE)}
   ${piece('blooms', `${BRANCH}<g transform="translate(800 0) scale(-1 1)">${BRANCH}</g>`)}</g>
 </symbol>`;
-$('#art').innerHTML += PRINT_FILTERS + SCENE + GARLAND;
+$('#art').innerHTML += PRINT_EFFECTS + SCENE + GARLAND;
