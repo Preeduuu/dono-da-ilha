@@ -1,0 +1,46 @@
+// =====================================================================
+// PARTIDA EM ANDAMENTO: estado, velocidade e timers
+// =====================================================================
+let game = null; // estado da partida (JSON puro, dá pra salvar)
+let matchId = 0; // id da partida: timers antigos se anulam sozinhos
+let gameSpeed = 1; // multiplicador de velocidade
+const timers = new Set();
+let auctionTimer = null,
+  botTimer = null,
+  burstTimer = null;
+let turbo = store.get(KEY_TURBO) === '1',
+  zoom = false,
+  tipsSeen = new Set();
+try {
+  tipsSeen = new Set(JSON.parse(store.get(KEY_TIPS) || '[]'));
+} catch (e) {}
+const speedFactor = () =>
+  gameSpeed * (turbo && game && game.players[game.turn] && game.players[game.turn].isBot ? 0.3 : 1);
+
+function schedule(fn, ms) {
+  const g = matchId;
+  const t = setTimeout(
+    () => {
+      timers.delete(t);
+      if (g === matchId && game) fn();
+    },
+    Math.max(0, ms * speedFactor()),
+  );
+  timers.add(t);
+  return t;
+}
+function clearAll() {
+  endTutorial();
+  clearInterval(clockTimer);
+  clockTimer = null;
+  const ck = $('#clock');
+  if (ck) ck.hidden = true;
+  timers.forEach(clearTimeout);
+  timers.clear();
+  clearInterval(auctionTimer);
+  clearTimeout(botTimer);
+  auctionTimer = botTimer = null;
+  pendingCard = null;
+  forcedDice = null;
+  matchId++;
+}

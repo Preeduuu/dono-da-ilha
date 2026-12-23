@@ -1,0 +1,6 @@
+site/
+node_modules/
+.firebase/
+.firebaserc
+*.log
+servidor/cloudflared*

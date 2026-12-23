@@ -1,0 +1,8 @@
+{
+  "database": { "rules": "firebase/database.rules.json" },
+  "hosting": {
+    "public": "site",
+    "ignore": ["servidor/**", "package.json", "**/.*"],
+    "headers": [{ "source": "**", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }]
+  }
+}

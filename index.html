@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-skin="azulejo">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dono da Ilha</title>
+  <meta name="claude:search" content="Dono da Ilha, jogo de tabuleiro de compra e venda de cidades com tema do Maranhão. Jogue contra bots, no mesmo aparelho ou online com código de sala. Tabuleiro com moldura de azulejo azul, casarões, Lençóis e bandeirinhas.">
+  <meta name="description" content="Jogo de tabuleiro grátis com as cidades do Maranhão. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wdth,wght@75..100,500..900&family=Shrikhand&family=Pacifico&family=Berkshire+Swash&family=Oleo+Script+Swash+Caps:wght@700&family=Rye&family=Black+Ops+One&family=Alfa+Slab+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/lobby.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/modals.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="azulejo" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#f6f9ff"/>
+      <path d="M11 1l10 10l-10 10l-10 -10z" fill="none" stroke="#2a62b8" stroke-width="2"/>
+      <circle cx="11" cy="11" r="3.4" fill="#2a62b8"/><path d="M0 0h5l-5 5zM22 0v5l-5 -5zM0 22v-5l5 5zM22 22h-5l5 -5z" fill="#2a62b8"/>
+    </pattern>
+  </defs>
+  <g id="art"></g>
+</svg>
+
+<!-- ===================== MENU INICIAL ===================== -->
+<main id="lobby">
+  <header class="poster">
+    <svg class="scene" aria-hidden="true"><use href="#ilha"/></svg>
+    <svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg>
+    <h1 class="f">Dono da Ilha</h1>
+    <p>Compre as cidades do Maranhão, feche conjuntos, levante hotel e quebre a banca dos amigos. Égua!</p>
+  </header>
+
+  <div class="setup">
+    <section class="mode" aria-label="Modo de jogo">
+      <div class="seg">
+        <button id="m-bots" class="on" data-a="mode" data-v="bots">Contra bots</button>
+        <button id="m-local" data-a="mode" data-v="local">No aparelho</button>
+        <button id="m-online" data-a="mode" data-v="online">Online</button>
+      </div>
+
+      <div id="cfg-bots" class="fields">
+        <div><label class="lbl" for="pname">Seu nome</label><input id="pname" class="inp" maxlength="14" value="Você" autocomplete="off"></div>
+        <div><span class="lbl">Seu peão</span><div class="faces" id="pick-face"></div></div>
+        <div><span class="lbl">Quantos bots</span><div class="pick" id="pick-bots"></div></div>
+        <div>
+          <span class="lbl">Estilo dos bots</span>
+          <div class="pick" id="pick-lvl">
+            <button data-a="lvl" data-v="normal" class="on">Tranquilos</button>
+            <button data-a="lvl" data-v="hard">Espertos</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cfg-local" class="fields" hidden>
+        <div><span class="lbl">Jogadores</span><div class="pick" id="pick-local"></div></div>
+        <div class="names" id="names"></div>
+            <label class="rule">
+              <span><b>Girar a tela para quem joga</b><small>Para o celular deitado no meio da mesa: a tela vira para quem está na vez. Deixe desligado se vocês passam o celular de mão em mão</small></span>
+              <input type="checkbox" class="sw" id="r-rot">
+            </label>
+      </div>
+
+      <div id="cfg-online" class="fields" hidden>
+        <div><label class="lbl" for="oname">Seu nome</label><input id="oname" class="inp" maxlength="14" placeholder="Como te chamam?" autocomplete="off"></div>
+        <div><span class="lbl">Seu peão</span><div class="faces" id="pick-oface"></div></div>
+        <div><span class="lbl">Sua cor</span><div class="pick" id="pick-ocol"></div></div>
+        <button class="btn gold" data-a="netCreate">Criar sala</button>
+        <div class="join">
+          <input id="ocode" class="inp" maxlength="4" placeholder="Código" aria-label="Código da sala" autocomplete="off">
+          <button class="btn ok" data-a="netJoin">Entrar na sala</button>
+        </div>
+        <p class="hint">Cada amigo abre este mesmo jogo no aparelho dele e entra com o código.<span id="hint-claude" hidden> No Claude, convide cada um pelo botão Compartilhar.</span></p>
+      </div>
+    </section>
+
+    <section class="groups" aria-label="Opções da partida">
+        <div class="preset">
+          <span class="lbl">Tipo de partida</span>
+          <div class="pick" id="pick-preset"></div>
+          <p class="hint" id="preset-about"></p>
+        </div>
+        <details class="group">
+          <summary><span><b>Mecânicas extras</b><small>Festas, ferryboat, missões e Dado do Boi</small></span></summary>
+          <div class="rules">
+            <label class="rule">
+              <span><b>Festas da rodada</b><small>A cada 3 rodadas, uma festa muda a regra até a rodada acabar: São João, Noite de reggae, Maré alta…</small></span>
+              <input type="checkbox" class="sw" id="r-fest" checked>
+            </label>
+            <label class="rule">
+              <span><b>Ferryboat</b><small>Parou numa radiola ou aeroporto? Pague R$ 50 (de graça se for seu) e viaje até outro</small></span>
+              <input type="checkbox" class="sw" id="r-ferry" checked>
+            </label>
+            <label class="rule">
+              <span><b>Missões secretas</b><small>Cada um recebe um objetivo escondido. Cumpriu, ganha prêmio e outra missão (até 3)</small></span>
+              <input type="checkbox" class="sw" id="r-miss" checked>
+            </label>
+            <label class="rule">
+              <span><b>Dado do Boi</b><small>Terceiro dado: soma 1 a 3 casas, dá R$ 50 ou o boi te leva até a próxima propriedade à venda</small></span>
+              <input type="checkbox" class="sw" id="r-boi" checked>
+            </label>
+            <label class="rule">
+              <span><b>Vitória relâmpago</b><small>Fechou 3 conjuntos de cor sem dever nada? Ganhou na hora</small></span>
+              <input type="checkbox" class="sw" id="r-trio">
+            </label>
+          </div>
+        </details>
+        <details class="group">
+          <summary><span><b>Pra jogar a dois</b><small>Duelo rápido e tomada de cidade</small></span></summary>
+          <div class="rules">
+            <label class="rule">
+              <span><b>Duelo rápido</b><small>Cada um começa com 3 cidades sorteadas e R$ 500 a mais. A partida vai até 25 rodadas</small></span>
+              <input type="checkbox" class="sw" id="r-duel">
+            </label>
+            <label class="rule">
+              <span><b>Tomada de cidade</b><small>Parou numa cidade do rival e o conjunto não tem casas? Pague 2x o preço e ela é sua. O rival recebe o dinheiro</small></span>
+              <input type="checkbox" class="sw" id="r-take">
+            </label>
+            <label class="rule" id="third-row">
+              <span><b>Seu Zé na mesa</b><small>Um bot entra como mais um jogador, compra cidades e aperta o tabuleiro</small></span>
+              <input type="checkbox" class="sw" id="r-third">
+            </label>
+          </div>
+        </details>
+        <details class="group">
+          <summary><span><b>Regras da partida</b><small>Dinheiro, rodadas, leilão e hipoteca</small></span></summary>
+          <div class="rules">
+            <label class="rule">
+              <span><b>Dinheiro inicial</b></span>
+              <select class="sel" id="r-cash">
+                <option value="1000">R$ 1.000</option>
+                <option value="1500" selected>R$ 1.500</option>
+                <option value="2000">R$ 2.000</option>
+                <option value="2500">R$ 2.500</option>
+              </select>
+            </label>
+            <label class="rule">
+              <span><b>Limite de rodadas</b><small>No fim, vence quem tiver mais patrimônio</small></span>
+              <select class="sel" id="r-lim">
+                <option value="0">Sem limite</option>
+                <option value="20">20</option>
+                <option value="35" selected>35</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+            <label class="rule">
+              <span><b>Aluguel x2 no conjunto</b><small>Quem tem todas as cidades da cor cobra o dobro sem casas</small></span>
+              <input type="checkbox" class="sw" id="r-x2" checked>
+            </label>
+            <label class="rule">
+              <span><b>Cofre das Férias</b><small>Impostos e multas vão pro cofre. Quem parar em Férias leva tudo</small></span>
+              <input type="checkbox" class="sw" id="r-pot" checked>
+            </label>
+            <label class="rule">
+              <span><b>Leilão</b><small>Mostra o botão Leilão quando você não quiser comprar</small></span>
+              <input type="checkbox" class="sw" id="r-auc" checked>
+            </label>
+            <label class="rule">
+              <span><b>Hipoteca</b><small>Hipoteque por 50% do preço; a cidade para de render aluguel</small></span>
+              <input type="checkbox" class="sw" id="r-mort" checked>
+            </label>
+            <label class="rule">
+              <span><b>Construção uniforme</b><small>Casas são construídas e vendidas por igual dentro do conjunto</small></span>
+              <input type="checkbox" class="sw" id="r-even" checked>
+            </label>
+            <label class="rule">
+              <span><b>Preso não cobra aluguel</b><small>Dono na prisão não recebe aluguel</small></span>
+              <input type="checkbox" class="sw" id="r-jail">
+            </label>
+            <label class="rule">
+              <span><b>Ordem aleatória</b><small>Sorteia quem começa</small></span>
+              <input type="checkbox" class="sw" id="r-rnd" checked>
+            </label>
+            <label class="rule">
+              <span><b>Largada justa</b><small>Quem joga depois começa com R$ 60 a mais por lugar na fila, para compensar as cidades que já saíram</small></span>
+              <input type="checkbox" class="sw" id="r-fair" checked>
+            </label>
+          </div>
+        </details>
+        <details class="group">
+          <summary><span><b>Mapa, visual e ritmo</b><small>Tema, velocidade, tempo por turno e dicas</small></span></summary>
+          <div class="rules">
+            <label class="rule">
+              <span><b>Mapa</b><small>Troca as cidades do tabuleiro</small></span>
+              <select class="sel" id="r-map">
+                <option value="ma" selected>Maranhão</option>
+                <option value="br">Capitais do Brasil</option>
+              </select>
+            </label>
+            <label class="rule">
+              <span><b>Visual</b></span>
+              <select class="sel" id="r-skin"></select>
+            </label>
+            <label class="rule">
+              <span><b>Velocidade</b></span>
+              <select class="sel" id="r-spd">
+                <option value="1" selected>Normal</option>
+                <option value="0.55">Rápida</option>
+              </select>
+            </label>
+            <label class="rule">
+              <span><b>Tempo por turno</b><small>Ao zerar, o jogo age por você</small></span>
+              <select class="sel" id="r-timer">
+                <option value="0" selected>Sem limite</option>
+                <option value="45">45 s</option>
+                <option value="90">90 s</option>
+              </select>
+            </label>
+            <label class="rule">
+              <span><b>Dicas para iniciantes</b><small>Mostra o que fazer na hora certa</small></span>
+              <input type="checkbox" class="sw" id="r-tips" checked>
+            </label>
+          </div>
+        </details>
+      <button class="link" type="button" data-a="resetCfg">Restaurar padrões</button>
+      <p class="pages"><a href="como-jogar.html" target="_blank" rel="noopener">Regras completas</a> <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+    </section>
+
+    <nav class="start" aria-label="Começar">
+      <button class="btn gold" id="btn-start" data-a="start">Jogar agora</button>
+      <button class="btn ok" data-a="resume" id="btn-resume" hidden>Continuar partida</button>
+      <button class="btn ghost" data-a="tutStart">Tutorial</button>
+      <button class="btn ghost" data-a="help">Como jogar</button>
+      <button class="btn ghost" data-a="album">Álbum</button>
+    </nav>
+  </div>
+</main>
+
+<!-- ===================== JOGO ===================== -->
+<div id="stage">
+  <div id="game" hidden>
+    <header id="top">
+      <div class="logo f">Dono da Ilha</div>
+      <div id="round">Rodada 1</div>
+      <div id="clock" hidden></div>
+      <div class="sp"></div>
+      <button class="ib" data-a="zoom" id="btn-zoom" aria-label="Zoom no tabuleiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg></button>
+      <button class="ib" data-a="sound" id="btn-snd" aria-label="Som"></button>
+      <button class="ib" data-a="help" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 015 .8c0 1.8-2.5 2.2-2.5 3.8M12 17.2v.1"/></svg></button>
+      <button class="ib" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+
+    <div id="barea">
+      <div id="board">
+        <div class="center" id="center">
+          <svg class="scene" aria-hidden="true"><use href="#ilha"/></svg>
+          <svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg>
+          <div class="csky">
+            <div class="clogo f">Dono da Ilha</div>
+            <div class="cdice">
+              <div class="d3" id="w1"><div class="cube" id="d1"></div></div>
+              <div class="d3" id="w2"><div class="cube" id="d2"></div></div>
+              <div class="bdie" id="w3" hidden></div>
+            </div>
+            <div class="cturn" id="cturn"></div>
+          </div>
+          <div class="cfest" id="cfest" hidden></div>
+          <div class="csea">
+            <div class="cpot" id="cpot"></div>
+            <div class="clog" id="clog"></div>
+          </div>
+        </div>
+        <div id="tok"></div>
+      </div>
+    </div>
+
+    <section id="panel" aria-label="Sua vez">
+      <div id="tip" hidden></div>
+      <div id="msg" aria-live="polite"></div>
+      <div id="act"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tools">
+        <button class="btn sm" data-a="trade" id="btn-trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>Negociar</button>
+        <button class="btn sm" data-a="mine" id="btn-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Minhas cidades</button>
+        <button class="btn sm" data-a="shoutAsk" id="btn-shout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Falar</button>
+      </div>
+      <div id="hist"></div>
+    </section>
+  </div>
+
+  <!-- ===================== JANELAS E AVISOS ===================== -->
+  <div id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Janela do jogo" tabindex="-1"></div></div>
+  <div id="toasts" role="status"></div>
+  <div id="burst"></div>
+  <div id="fly"></div>
+  <div id="balloons" aria-live="polite"></div>
+  <div id="tring" hidden></div>
+  <div id="tutb" hidden></div>
+</div>
+
+  <script src="js/base/data.js"></script>
+  <script src="js/base/util.js"></script>
+  <script src="js/base/state.js"></script>
+  <script src="js/base/audio.js"></script>
+  <script src="js/regras/rules.js"></script>
+  <script src="js/regras/festivals.js"></script>
+  <script src="js/regras/missions.js"></script>
+  <script src="js/regras/cards.js"></script>
+  <script src="js/regras/turn.js"></script>
+  <script src="js/regras/clock.js"></script>
+  <script src="js/regras/auction.js"></script>
+  <script src="js/regras/trade.js"></script>
+  <script src="js/regras/bots.js"></script>
+  <script src="js/regras/match.js"></script>
+  <script src="js/tela/scenery.js"></script>
+  <script src="js/tela/avatars.js"></script>
+  <script src="js/tela/skins.js"></script>
+  <script src="js/tela/effects.js"></script>
+  <script src="js/tela/board.js"></script>
+  <script src="js/tela/view.js"></script>
+  <script src="js/tela/panel.js"></script>
+  <script src="js/tela/modals.js"></script>
+  <script src="js/tela/menus.js"></script>
+  <script src="js/tela/lobby.js"></script>
+  <script src="js/tela/tutorial.js"></script>
+  <script src="js/tela/results.js"></script>
+  <script src="js/tela/career.js"></script>
+  <script src="js/tela/reactions.js"></script>
+  <script src="js/tela/ads.js"></script>
+  <script src="js/tela/actions.js"></script>
+  <script src="js/online/room-base.js"></script>
+  <script src="js/online/firebase-config.js"></script>
+  <script src="js/online/firebase-room.js"></script>
+  <script src="js/online/net-state.js"></script>
+  <script src="js/online/secrets.js"></script>
+  <script src="js/online/handover.js"></script>
+  <script src="js/online/net-ui.js"></script>
+  <script src="js/online/net.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

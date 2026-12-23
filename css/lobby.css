@@ -1,0 +1,432 @@
+/* MENU INICIAL: cartaz da ilha + opções da partida */
+#lobby {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+}
+
+/* Cartaz */
+.poster {
+  position: relative;
+  overflow: hidden;
+  height: min(46vh, 380px);
+  min-height: 270px;
+  padding: calc(56px + env(safe-area-inset-top)) 20px 0;
+  text-align: center;
+  background: var(--s-sky);
+  container: poster / size;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flags {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 150;
+  overflow: visible;
+}
+.poster h1 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(44px, 12vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--s-title);
+  -webkit-text-stroke: 7px var(--s-title-edge);
+  paint-order: stroke fill;
+}
+.poster p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  margin: 0 auto;
+  padding: 0 20px;
+  max-width: 46ch;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #fff;
+}
+
+/* Cartaz mais alto que largo: o desenho é cortado dos lados e o barco vem para o meio */
+@container poster (max-aspect-ratio: 9/10) {
+  .scene {
+    --boat: -110px;
+  }
+}
+@container poster (max-aspect-ratio: 13/20) {
+  .scene {
+    --boat: -200px;
+  }
+}
+
+/* Opções */
+.setup {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--p1);
+}
+.mode {
+  display: grid;
+  gap: 16px;
+  padding: 18px 16px 20px;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--p2);
+}
+.seg button {
+  min-height: 44px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--mut);
+}
+.seg button.on,
+.pick button.on {
+  background: var(--sel);
+  color: var(--sel-ink);
+}
+.lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mut);
+}
+.inp {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--p3);
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 16px;
+  font-weight: 700;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.inp::placeholder {
+  color: var(--mut);
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pick button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--p2);
+  font-weight: 800;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 48px);
+  gap: 4px;
+}
+.faces button,
+.face {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.faces button.on {
+  background: var(--sel);
+}
+.names {
+  display: grid;
+  gap: 8px;
+}
+.names div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.names .face,
+.names .sel {
+  flex: none;
+  min-height: 48px;
+}
+.join {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.join .inp {
+  text-transform: uppercase;
+}
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+/* Grupos de regras que abrem e fecham */
+.groups {
+  padding: 0 16px 16px;
+}
+.group {
+  border-top: 2px solid var(--p2);
+}
+.group summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  cursor: pointer;
+  list-style: none;
+}
+.group summary::-webkit-details-marker {
+  display: none;
+}
+.group summary span {
+  flex: 1;
+}
+.group summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: solid var(--mut);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.group[open] summary::after {
+  transform: rotate(-135deg);
+}
+.group b {
+  display: block;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.group small,
+.rule small {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+.rules {
+  padding-bottom: 10px;
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.rule > span {
+  flex: 1;
+}
+.rule b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sw {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--p3);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sw::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+.sw:checked {
+  background: var(--ok);
+}
+.sw:checked::after {
+  transform: translateX(20px);
+}
+.sel {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 2px solid var(--p3);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.link {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--mut);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Botões de começar: sempre à mão */
+.start {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--p2);
+  background: var(--p1);
+}
+.start .btn {
+  min-height: 46px;
+  padding: 0 6px;
+}
+.start #btn-start,
+.start #btn-resume {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  font-size: 18px;
+}
+
+@media (min-width: 900px) {
+  #lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 520px);
+    overflow: hidden;
+  }
+  .poster {
+    height: 100%;
+    padding-top: clamp(70px, 13vh, 130px);
+  }
+  .poster h1 {
+    font-size: clamp(44px, 14cqw, 108px);
+    -webkit-text-stroke-width: clamp(7px, 1.6cqw, 12px);
+    white-space: nowrap;
+  }
+  .poster p {
+    bottom: 5vh;
+    font-size: 19px;
+    text-wrap: balance;
+  }
+  .setup {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .mode {
+    padding: 28px 28px 20px;
+  }
+  .groups {
+    flex: 1;
+    padding: 0 28px 16px;
+  }
+  .start {
+    padding: 14px 28px 20px;
+  }
+}
+
+/* Tipo de partida */
+.preset {
+  padding: 4px 0 16px;
+}
+.preset .hint {
+  margin-top: 8px;
+}
+
+/* No celular, a frase ocupa a água onde as aves pisam. */
+@media (max-width: 819px) {
+  #lobby .scene {
+    --d-waders: none;
+  }
+}
+.pages {
+  display: flex;
+  gap: 20px;
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.pages a {
+  padding: 8px 0;
+  color: var(--mut);
+  text-underline-offset: 3px;
+}
+
+/* Celular deitado: cartaz de um lado, opções do outro */
+@media (min-width: 620px) and (max-width: 899px) and (max-height: 560px) {
+  #lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    overflow: hidden;
+  }
+  .poster {
+    height: 100%;
+    min-height: 0;
+    padding: 58px 10px 0;
+  }
+  .poster h1 {
+    font-size: 13cqw;
+    white-space: nowrap;
+  }
+  .poster p {
+    font-size: 14px;
+  }
+  .setup {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+@media (max-height: 560px) and (min-width: 620px) {
+  .start {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    padding: 8px 14px;
+  }
+  .start .btn {
+    grid-column: span 2;
+    min-height: 40px;
+  }
+  .start #btn-start,
+  .start #btn-resume {
+    grid-column: span 3;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .start #btn-start:has(+ [hidden]),
+  .start [hidden] + #btn-resume {
+    grid-column: 1 / -1;
+  }
+}

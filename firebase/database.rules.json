@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$sala": {
+        ".read": "auth != null && $sala.matches(/^dono-[a-z]{4}$/)",
+        "$aparelho": {
+          ".write": "auth != null && auth.uid === $aparelho && $sala.matches(/^dono-[a-z]{4}$/)",
+          ".validate": "newData.hasChildren(['p', 't'])",
+          "p": { ".validate": "newData.isString() && newData.val().length <= 16384" },
+          "t": { ".validate": "newData.val() === now" },
+          "$outro": { ".validate": false }
+        }
+      }
+    }
+  }
+}

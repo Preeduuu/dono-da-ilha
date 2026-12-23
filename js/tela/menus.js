@@ -1,0 +1,63 @@
+function helpModal() {
+  const H = [
+    ['Objetivo', 'Seja o último com dinheiro, ou o mais rico quando acabar o limite de rodadas.'],
+    [
+      'Seu turno',
+      'Role os dados e ande. Passou pelo Início, ganha R$ 200. Dupla dá direito a jogar de novo; três duplas seguidas mandam para a Prisão.',
+    ],
+    [
+      'Comprar ou passar',
+      'Parou numa cidade, aeroporto ou companhia sem dono? Compre pelo preço ou encerre a vez. Se quiser, mande a leilão: todos dão lances e cada lance reinicia o tempo.',
+    ],
+    [
+      'Aluguel',
+      'Parou na cidade de outro, paga aluguel. Com o conjunto inteiro da cor, o aluguel dobra. Aeroportos rendem mais quanto mais você tem; companhias cobram 4× ou 10× os dados.',
+    ],
+    [
+      'Casas e hotéis',
+      'Com o conjunto fechado, toque na cidade para construir. Até 4 casas e depois um hotel. Com construção uniforme, as casas sobem por igual.',
+    ],
+    ['Prisão', 'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando.'],
+    [
+      'Sem dinheiro?',
+      'Se ficar devendo, venda casas (metade do preço), hipoteque cidades (50%) ou venda a cidade ao banco (70%, ou 20% se já estiver hipotecada). Se não der, é falência: você sai e suas cidades voltam sem dono, prontas para serem compradas de novo.',
+    ],
+    [
+      'Negociar',
+      'Toque em Negociar para trocar cidades e dinheiro. Os bots respondem na hora e dizem quanto falta para aceitar.',
+    ],
+    [
+      'Festas da rodada',
+      'A cada 3 rodadas uma festa muda a regra até a rodada acabar. O aviso fica no meio do tabuleiro.',
+    ],
+    [
+      'Ferryboat',
+      'Parou numa radiola ou aeroporto? Toque em Ferryboat, pague R$ 50 (grátis se for seu) e viaje até outro. Uma vez por turno.',
+    ],
+    [
+      'Missões secretas',
+      'Sua missão aparece na hora de rolar os dados e em Minhas cidades. Cumpriu, ganha o prêmio e recebe outra (até 3).',
+    ],
+    ['Vitória relâmpago', 'Se a regra estiver ligada, quem fechar 3 conjuntos de cor sem dever nada vence na hora.'],
+    ['Falar', 'O botão Falar solta uma frase no balão do seu peão. Vale até fora da sua vez, e mesmo depois de falir.'],
+    [
+      'Dado do Boi',
+      'O dado amarelo soma +1, +2 ou +3 casas, dá R$ 50, ou mostra o Boi, que te leva até a próxima propriedade à venda. Dupla conta só nos dois dados normais.',
+    ],
+  ];
+  openModal(
+    `<h3>Como jogar</h3><div class="help">${H.map((h) => `<div><b>${h[0]}</b><span>${h[1]}</span></div>`).join('')}</div><button class="btn gold" data-a="close">Entendi</button>`,
+  );
+}
+function menuModal() {
+  openModal(`<h3>Menu</h3><div class="go" style="display:grid;gap:10px">
+    <button class="btn gold" data-a="close">Continuar</button>
+    <button class="btn" data-a="help">Como jogar</button>
+    <button class="btn" data-a="skin">Visual: ${currentSkin()[1]}</button>
+    ${game && game.cfg.mode === 'local' && game.cfg.rot ? '<button class="btn" data-a="rotOff">Parar de girar a tela</button>' : ''}<button class="btn" data-a="rotate">Girar tela</button>
+    <button class="btn" data-a="tv">Modo TV (só tabuleiro)</button>
+    <button class="btn" data-a="tipsReset">Rever dicas para iniciantes</button>
+    <button class="btn" data-a="tutStart">Tutorial interativo</button>
+    <button class="btn" data-a="toLobby">Sair (a partida fica salva)</button>
+    <button class="btn bad" data-a="abandonAsk">Abandonar partida</button></div>`);
+}

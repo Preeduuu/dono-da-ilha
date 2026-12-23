@@ -1,0 +1,319 @@
+/* PAINEL: vez, ações, jogadores e histórico */
+#panel {
+  grid-area: 3/1;
+  border-top: 8px solid transparent;
+  background:
+    linear-gradient(var(--p1), var(--p1)) padding-box,
+    var(--brd-art) 0 0 / 16px auto border-box,
+    var(--brd) border-box;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Mensagem da vez */
+#msg {
+  min-height: 18px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--mut);
+  overflow-wrap: break-word;
+}
+#msg b {
+  color: var(--ink);
+}
+.msgm {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+/* Botões da vez */
+#act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+#act .btn {
+  flex: 1 1 0;
+  max-width: 260px;
+  min-height: 52px;
+  padding: 4px 10px;
+  font-size: 16px;
+  line-height: 1.15;
+  white-space: normal;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+}
+.tools .btn {
+  flex: 1 1 auto;
+  padding: 0 8px;
+}
+#btn-mine {
+  position: relative;
+}
+.build-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 2px solid var(--p1);
+}
+
+/* Jogadores */
+.chips {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(112px, 1fr);
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 2px 2px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 4px;
+  border-top: 3px solid transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.chip.cur {
+  border-top-color: var(--gold);
+  background: var(--p2);
+}
+.chip.bk {
+  opacity: 0.5;
+}
+.chip .av {
+  --av: 30px;
+}
+.chip .ci {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.chip .cn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.chip .cm {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--money);
+}
+.chip .cm.neg,
+.chip .tag {
+  color: var(--bad);
+}
+.chip .tag {
+  margin-left: 4px;
+  font-size: 12px;
+}
+.chip .cown {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--mut);
+}
+
+/* Dinheiro que sobe ou desce */
+.fl {
+  position: absolute;
+  right: 8px;
+  top: -6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  animation: fl 1.4s ease-out forwards;
+  pointer-events: none;
+}
+.fl.up {
+  background: #14713a;
+}
+.fl.dn {
+  background: #b3233f;
+}
+@keyframes fl {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+/* Histórico (só cabe em tela larga) */
+#hist {
+  display: none;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 2px solid var(--p2);
+  font-size: 13px;
+  color: var(--soft);
+}
+#hist h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mut);
+}
+#hist b {
+  color: inherit !important;
+  border-bottom: 3px solid var(--c);
+}
+
+/* Missão secreta */
+.mbox {
+  padding: 10px 12px;
+  border: 2px dashed var(--sel);
+  border-radius: 6px;
+  background: var(--p2);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.mbox small {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+@media (max-width: 420px) {
+  #act .btn {
+    font-size: 14.5px;
+  }
+}
+
+/* Celular baixinho */
+@media (max-height: 620px) and (max-aspect-ratio: 5/4) {
+  #panel {
+    gap: 7px;
+    padding-top: 9px;
+  }
+  #act .btn {
+    min-height: 44px;
+  }
+}
+
+/* Tela larga: painel ao lado do tabuleiro */
+@media (min-width: 760px) and (min-aspect-ratio: 5/4) {
+  #game {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #top {
+    grid-column: 1/3;
+  }
+  #panel {
+    grid-area: 2/2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 4px 12px 12px 0;
+    padding: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #panel > * {
+    flex: none;
+  }
+  #panel #hist {
+    flex: 1 1 0;
+    display: grid;
+    align-content: start;
+    min-height: 60px;
+    overflow-y: auto;
+  }
+  #act {
+    flex-direction: column;
+  }
+  #act .btn {
+    flex: none;
+    max-width: none;
+  }
+  .chips {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+  }
+  .chip {
+    padding: 8px 10px;
+    border-top: 0;
+    border-bottom: 1px solid var(--p3);
+    border-left: 4px solid transparent;
+  }
+  .chip.cur {
+    border-left-color: var(--gold);
+  }
+  .chips {
+    gap: 0;
+  }
+  .chip .ci {
+    grid-template-columns: minmax(0, 1fr) auto 72px;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .chip .cn {
+    font-size: 14px;
+  }
+  .chip .cown {
+    order: 1;
+  }
+  .chip .cm {
+    order: 2;
+    font-size: 15px;
+    text-align: right;
+  }
+}
+@media (min-width: 760px) and (min-aspect-ratio: 5/4) and (max-height: 720px) {
+  #panel {
+    padding: 10px;
+    gap: 7px;
+  }
+  #act .btn {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .chip {
+    padding: 5px 10px 5px 6px;
+  }
+}
+
+/* Quem só assiste não tem botões */
+#game.spect #act,
+#game.spect .tools,
+#game.spect #tip {
+  display: none !important;
+}
