@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://preeduuu.github.io/dono-da-ilha/sitemap.xml

@@ -1,0 +1,72 @@
+/* PÁGINAS DE TEXTO: como jogar e privacidade */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--p1);
+  color: var(--ink);
+  font:
+    500 17px/1.6 Asap,
+    sans-serif;
+}
+body > header {
+  padding: 18px 20px;
+  border-bottom: 14px solid transparent;
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--brd-art) 0 100% / 28px auto border-box,
+    var(--brd) border-box;
+}
+body > header a {
+  color: var(--on-bg);
+  font: 400 26px/1 var(--font-title);
+  text-decoration: none;
+}
+main {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+}
+h1 {
+  margin: 0 0 12px;
+  font: 400 40px/1.1 var(--font-title);
+}
+h2 {
+  margin: 34px 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+p,
+ol,
+ul {
+  margin: 0 0 14px;
+}
+li {
+  margin-bottom: 6px;
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.play {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px;
+  border-top: 2px solid var(--p2);
+}
