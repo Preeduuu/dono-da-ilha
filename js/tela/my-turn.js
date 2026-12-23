@@ -4,6 +4,8 @@
 //    olhando outra coisa.
 // =====================================================================
 const PAGE_TITLE = document.title;
+const ROLL_ANSWER_MS = 5000; // sem resposta do anfitrião nesse tempo, o botão volta
+let sentRoll = ''; // momento da partida em que este aparelho já pediu para rolar
 let calledTurn = ''; // vez que já foi anunciada, para não repetir a cada dupla
 
 /** O que o botão do meio faz agora, ou null se não é hora de rolar. */
@@ -17,6 +19,18 @@ function centerAction() {
   if (game.phase === 'end' && game.again && !jail) return { a: 'end', label: 'Rolar de novo' };
   return null;
 }
+const momentKey = () => `${game.round}-${game.turn}-${game.phase}-${game.rollN}`;
+/** No online, o pedido leva um instante: trava o botão para a pessoa não clicar duas vezes. */
+function waitForRoll() {
+  const key = momentKey();
+  sentRoll = key;
+  renderMyTurn();
+  setTimeout(() => {
+    if (sentRoll !== key) return;
+    sentRoll = '';
+    if (game) renderMyTurn();
+  }, ROLL_ANSWER_MS);
+}
 function renderMyTurn() {
   const action = centerAction(),
     p = currentPlayer(),
@@ -28,7 +42,9 @@ function renderMyTurn() {
   button.hidden = !action;
   if (action) {
     button.dataset.a = action.a;
-    button.textContent = action.label;
+    const waiting = sentRoll === momentKey();
+    button.disabled = waiting;
+    button.textContent = waiting ? 'Rolando…' : action.label;
     if (focusActions && document.activeElement === document.body) button.focus({ preventScroll: true });
   }
   document.title = mine && !shared ? `Sua vez! ${PAGE_TITLE}` : PAGE_TITLE;

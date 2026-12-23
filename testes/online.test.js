@@ -227,3 +227,27 @@ test('uma pessoa de fora não consegue tomar a mesa', async () => {
   assert.equal(role(host), 'host');
   assert.equal(guests[0].run('NET.host'), host.peer);
 });
+
+test('convidado: o botão trava enquanto a jogada viaja e volta se o anfitrião não responder', async () => {
+  const { table, host, guests } = await openTable(['Ana', 'Beto'], { cfg: { rnd: false } });
+  const [beto] = guests;
+  const button = () => beto.run("[$('#croll').hidden, $('#croll').disabled].join()");
+  const playUntilBeto = () => host.run('currentPlayer().name') === 'Ana' && table.play();
+  for (let k = 0; k < 200 && button() !== 'false,false'; k++) await table.wait(SECOND, playUntilBeto);
+  assert.equal(button(), 'false,false', 'a vez do Beto não chegou');
+
+  host.state = 'asleep';
+  beto.click('roll');
+  assert.equal(button(), 'false,true');
+  await table.wait(6 * SECOND);
+  assert.equal(button(), 'false,false');
+
+  host.state = 'on';
+  const before = moves(host);
+  beto.click('roll');
+  await table.wait(700); // os dados ainda estão rolando no aparelho do Beto
+  assert.ok(moves(host) > before);
+  beto.run('quitMatch()');
+  await table.wait(3 * SECOND); // um erro aqui derruba o teste
+  assert.equal(beto.run('game'), null);
+});

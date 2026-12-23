@@ -577,6 +577,7 @@ function netApply(g) {
     setTimeout(() => {
       w1.classList.remove('rolling');
       w2.classList.remove('rolling');
+      if (!game) return; // saiu da partida enquanto os dados rolavam
       shownDice = '';
       renderDice(true);
     }, 450);
@@ -689,6 +690,7 @@ function netIntercept(a, d) {
       closeModal(true);
     }
     netAct(a, {});
+    if (a === 'roll' || a === 'end') waitForRoll();
     return true;
   }
   if (a === 'tSend') {
