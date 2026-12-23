@@ -218,3 +218,11 @@ button {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--p3);
 }
+
+/* Nome de jogador num texto: a cor vai no sublinhado, a letra continua legível em qualquer visual. */
+.pn {
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 2px;
+}

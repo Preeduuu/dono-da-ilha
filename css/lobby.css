@@ -431,3 +431,6 @@
   font-size: 12px;
   opacity: 0.8;
 }
+#btn-back {
+  grid-column: 1 / -1;
+}

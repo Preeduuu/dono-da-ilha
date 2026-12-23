@@ -398,28 +398,41 @@
 }
 /* Dono da casa: fundo na cor da pessoa e uma faixa na borda de fora */
 .tile.own {
+  --own: 1.2cqw;
   background: color-mix(in srgb, var(--oc) 24%, var(--tile));
 }
 .tile.own.b {
-  box-shadow: inset 0 -0.8cqw 0 var(--oc);
+  box-shadow: inset 0 calc(-1 * var(--own)) 0 var(--oc);
 }
 .tile.own.t {
-  box-shadow: inset 0 0.8cqw 0 var(--oc);
+  box-shadow: inset 0 var(--own) 0 var(--oc);
 }
 .tile.own.l {
-  box-shadow: inset 0.8cqw 0 0 var(--oc);
+  box-shadow: inset var(--own) 0 0 var(--oc);
 }
 .tile.own.r {
-  box-shadow: inset -0.8cqw 0 0 var(--oc);
+  box-shadow: inset calc(-1 * var(--own)) 0 0 var(--oc);
 }
-.sg {
-  display: none;
-}
+/* O peão do dono na casa: dá para saber de quem é sem depender da cor. */
 .pr {
+  display: flex;
+  align-items: center;
+  gap: 0.3cqw;
   font:
     800 1.4cqw/1 Asap,
     sans-serif;
   color: var(--tmut);
+}
+.mk {
+  --c: var(--oc);
+  flex: none;
+  width: 2.1cqw;
+  height: 2.1cqw;
+}
+.mk svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .tile.own .pr {
   color: var(--tink);
@@ -545,40 +558,54 @@
 .cpot b {
   color: var(--center-gold);
 }
-.clog {
-  display: grid;
-  gap: 0.45cqw;
-  font:
-    700 2cqw/1.25 Asap,
-    sans-serif;
-}
-.clog b {
-  color: inherit !important;
-  text-decoration: underline;
-  text-decoration-color: var(--c);
-  text-decoration-thickness: 0.35cqw;
-  text-underline-offset: 0.3cqw;
-}
 @media (max-width: 600px) {
-  .clog {
-    font-size: 2.5cqw;
-  }
   .cpot {
     font-size: 2.7cqw;
   }
 }
-/* Tabuleiro inteiro em tela pequena: siglas e ícones grandes no lugar de letra miúda */
+/* Tabuleiro inteiro em tela pequena: sai o preço (está na ficha) e o nome cresce */
 @container (max-width: 480px) {
-  .tile:not(.corner) .nm,
-  .tile:not(.corner) .pr,
+  .tile:not(.corner) .pr > span,
   .corner .sub {
     display: none;
   }
-  .sg {
-    display: block;
-    font:
-      900 3.1cqw/1 Asap,
-      sans-serif;
+  .tile:not(.corner) .nm {
+    font-size: 2.45cqw;
+    font-stretch: 75%;
+    font-weight: 700;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .tile:is(.l, .r):not(.corner) .nm {
+    font-size: 2.35cqw;
+    line-height: 0.95;
+  }
+  .tile:is(.l, .r) .tb {
+    gap: 0;
+    padding-block: 0;
+  }
+  .tile.own.l .tb {
+    padding-left: var(--own);
+  }
+  .tile.own.r .tb {
+    padding-right: var(--own);
+  }
+  .tile.own .tb .ti {
+    display: none;
+  }
+  .tile:not(.corner) .ti + .nm:not(:has(+ .pr)) {
+    display: none;
+  }
+  .tile.own {
+    --own: 1.5cqw;
+  }
+  .mk {
+    width: 3.2cqw;
+    height: 3.2cqw;
+  }
+  .tile:is(.l, .r) .mk {
+    width: 2.8cqw;
+    height: 2.8cqw;
   }
   .scene {
     --art: 0.5;
@@ -588,8 +615,12 @@
     font-size: 2.6cqw;
   }
   .tile:not(.corner) .ti {
-    width: 5cqw;
-    height: 5cqw;
+    width: 4.6cqw;
+    height: 4.6cqw;
+  }
+  .tile:not(.corner) .ti:has(+ .nm + .pr) {
+    width: 3.2cqw;
+    height: 3.2cqw;
   }
   .tile .tbig {
     font-size: 2.7cqw !important;
@@ -630,10 +661,4 @@
   --f5: var(--s-halo);
   --s-ink: var(--s-sky);
   --s-quay: var(--s-sea);
-}
-/* Com o painel ao lado, o último acontecimento já está no histórico. */
-@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
-  .clog {
-    display: none;
-  }
 }

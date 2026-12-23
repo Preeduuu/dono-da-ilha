@@ -9,7 +9,7 @@
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/jogo.css?v=614722e7">
+  <link rel="stylesheet" href="css/jogo.css?v=80a31c2b">
   <link rel="canonical" href="https://preeduuu.github.io/dono-da-ilha/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
@@ -215,6 +215,7 @@
 
     <nav class="start" aria-label="Começar">
       <button class="btn gold" id="btn-start" data-a="start">Jogar agora</button>
+      <button class="btn ok" data-a="netReturn" id="btn-back" hidden>Voltar para a sala</button>
       <button class="btn ok" data-a="resume" id="btn-resume" hidden>Continuar partida</button>
       <button class="btn ghost" data-a="tutStart">Tutorial</button>
       <button class="btn ghost" data-a="help">Como jogar</button>
@@ -253,7 +254,6 @@
           </div>
           <div class="csea">
             <div class="cpot" id="cpot"></div>
-            <div class="clog" id="clog"></div>
           </div>
         </div>
         <div id="tok"></div>
@@ -270,7 +270,7 @@
         <button class="btn sm" data-a="mine" id="btn-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span id="btn-mine-label">Cidades</span></button>
         <button class="btn sm" data-a="shoutAsk" id="btn-shout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Falar</button>
       </div>
-      <div id="hist"></div>
+      <button id="hist" data-a="story" aria-label="Ver tudo o que já rolou"></button>
     </section>
   </div>
 
@@ -284,7 +284,7 @@
   <div id="tutb" hidden></div>
 </div>
 
-  <script src="js/jogo.js?v=530bdd83"></script>
+  <script src="js/jogo.js?v=6f22b401"></script>
   <script src="js/main.js"></script>
 <!-- No fim para não segurar a tela. As letras dos outros temas são baixadas em js/tela/skins.js -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wdth,wght@75..100,500..900&family=Shrikhand&display=swap">

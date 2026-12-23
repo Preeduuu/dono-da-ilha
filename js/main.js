@@ -11,7 +11,7 @@ function boot(data) {
   if (lobby.mode === 'online' && !hasRooms()) lobby.mode = 'bots';
   renderLobby();
   $('#ocode').value = store.get('donoIlha.lastCode') || '';
-  $('#btn-resume').hidden = !store.get(KEY_SAVE);
+  renderReturn();
   readInvite();
   if (lobby.mode === 'online') warmUpRooms();
   if (data && data.save) resumeSaved(data.save);

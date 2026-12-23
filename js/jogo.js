@@ -159,7 +159,8 @@ const CARDS = {
   ],
 };
 
-const PLAYER_COLORS = ['#ff4d6d', '#4dabf7', '#ffd43b', '#69db7c', '#c084fc', '#ff922b', '#20c997', '#f783ac'];
+/** Longe umas das outras até para quem confunde vermelho e verde. As primeiras são as mais diferentes. */
+const PLAYER_COLORS = ['#d91f2a', '#2563eb', '#ffd60a', '#34c759', '#c026d3', '#ff8c1a', '#67e8f9', '#7a4a21'];
 const BOT_NAMES = ['Bot Zé', 'Bot Socorro', 'Bot Tonho', 'Bot Lena', 'Bot Dica', 'Bot Chico', 'Bot Rosa'];
 const KEY_SAVE = 'donoIlha.save.v1',
   KEY_CONFIG = 'donoIlha.cfg.v1',
@@ -362,6 +363,13 @@ defineMap('ma', {
     'Alta temporada',
     'Mutirão de obras',
   ],
+  comments: {
+    buy: ['Égua, já comprou!', 'Agora é gente importante na ilha.'],
+    rent: ['Égua, essa doeu!', 'Lá se foi o dinheiro da juçara.'],
+    hotel: ['Vai lotar no São João.'],
+    jail: ['Perdeu o reggae de hoje.'],
+    broke: ['Nem para o guaraná Jesus sobrou.'],
+  },
   cards: {
     s: [
       ['Maré boa', 'A correnteza te levou.'],
@@ -587,6 +595,17 @@ defineMap('sexy', {
     pass: ['Mão de vaca do caralho!', 'Frouxo de merda!', 'Tá economizando pra quê, seu fodido?', 'Cagão!'],
     lost: ['Vaza, peso morto!', 'Nem pra perder tu presta, porra.', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
   },
+  comments: {
+    buy: [
+      'Mais um pardieiro na conta, seu safado.',
+      'Comprou com o lençol e tudo, porra.',
+      'A família vai adorar saber dessa merda.',
+    ],
+    house: ['Mais quarto pra tua clientela de corno.', 'Parede fina pra caralho.'],
+    hotel: ['Agora fodeu pra todo mundo.', 'Espelho no teto e facada na conta.'],
+    auction: ['Brigou por essa merda. Parabéns.'],
+    broke: ['Vaza, peso morto!', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
+  },
   cards: {
     s: [
       ['Mensagem de “tá acordado?”', 'Saiu correndo de cueca, seu desesperado.'],
@@ -713,6 +732,13 @@ defineMap('boteco', {
     'Final do campeonato',
     'Puxadinho novo',
   ],
+  comments: {
+    buy: ['Pagou a primeira rodada e o ponto.', 'Já pediu para tirar o pagode.'],
+    rent: ['Fiado não, só no Pix.', 'Os dez por cento já vieram na conta.'],
+    hotel: ['Agora tem até guardanapo de pano.'],
+    jail: ['Prometeu que nunca mais bebe.'],
+    broke: ['Vai lavar copo até amanhã.'],
+  },
   cards: {
     s: [
       ['Lembrou da chave', 'Ficou lá no começo.'],
@@ -836,6 +862,13 @@ defineMap('firma', {
     'Fechamento do mês',
     'Obra no andar',
   ],
+  comments: {
+    buy: ['Já marcou uma reunião para comemorar.', 'Mandou fazer crachá novo.'],
+    rent: ['Essa não passa no reembolso.', 'O financeiro quer falar com alguém.'],
+    hotel: ['Agora tem sala com puff colorido.'],
+    jail: ['Essa reunião podia ser um e-mail.'],
+    broke: ['Atualizou o perfil para “aberto a oportunidades”.'],
+  },
   cards: {
     s: [
       ['Volta do almoço', 'Bata o ponto.'],
@@ -953,6 +986,13 @@ defineMap('churrasco', {
     'Chegou visita',
     'Mutirão no quintal',
   ],
+  comments: {
+    buy: ['O cunhado disse que faria melhor.', 'Já está escolhendo a playlist.'],
+    rent: ['Levou só pão de alho e saiu pagando.', 'A vaquinha não cobria isso.'],
+    hotel: ['Agora cabe até o primo do primo.'],
+    jail: ['Alguém guarda um pedaço de picanha.'],
+    broke: ['Voltou para casa com a marmita vazia.'],
+  },
   cards: {
     s: [
       ['Esqueceu o refrigerante', 'Volte lá no portão.'],
@@ -1196,7 +1236,7 @@ const nameTag = (p) => `\u27e6${p.id}\u27e7`;
 const logToHtml = (h) =>
   escapeHtml(h).replace(/\u27e6(\d)\u27e7/g, (_, i) => {
     const p = game.players[+i];
-    return p ? `<b class="pn" style="--c:${p.color};color:${p.color}">${escapeHtml(p.name)}</b>` : '';
+    return p ? `<b class="pn" style="--c:${p.color}">${escapeHtml(p.name)}</b>` : '';
   });
 const ownsSet = (pid, g) => GROUP_TILES[g].every((i) => game.props[i].o === pid);
 const closedSets = (pid) => GROUPS.filter((_, g) => ownsSet(pid, g)).length;
@@ -1234,6 +1274,36 @@ function canSellHouse(pid, i) {
   if (game.cfg.even && P.h < Math.max(...houses(t.g))) return false;
   return true;
 }
+/**
+ * Em que cidades entram (step 1) ou saem (step -1) as próximas casas. A lista já respeita a construção uniforme.
+ * Começa por "first"; sem essa regra, fica só nela.
+ */
+function housePlan(g, step, max, first) {
+  const spots = first != null && !game.cfg.even ? [first] : GROUP_TILES[g];
+  const level = Object.fromEntries(spots.map((i) => [i, game.props[i].h]));
+  const plan = [];
+  while (plan.length < max) {
+    const open = spots.filter((i) => (step > 0 ? level[i] < 5 : level[i] > 0));
+    if (!open.length) break;
+    const next = open.sort((a, b) => step * (level[a] - level[b]) || (b === first) - (a === first))[0];
+    level[next] += step;
+    plan.push(next);
+  }
+  return plan;
+}
+function buildPlan(pid, g, first) {
+  if (!ownsSet(pid, g) || GROUP_TILES[g].some((i) => game.props[i].m)) return [];
+  return housePlan(g, 1, Math.floor(Math.max(0, game.players[pid].money) / houseCost(GROUP_TILES[g][0])), first);
+}
+const sellPlan = (pid, g, first) => (ownsSet(pid, g) ? housePlan(g, -1, Infinity, first) : []);
+const buildMany = (pid, g, count, first) =>
+  buildPlan(pid, g, first)
+    .slice(0, count)
+    .filter((i) => buildHouse(pid, i)).length;
+const sellMany = (pid, g, count, first) =>
+  sellPlan(pid, g, first)
+    .slice(0, count)
+    .filter((i) => sellHouse(pid, i)).length;
 function canMortgage(pid, i) {
   const t = TILES[i],
     P = game.props[i];
@@ -1648,8 +1718,11 @@ function startTurn() {
   applyRotation();
   follow();
 }
-/** O tempo da vez acabou: a vez passa, sem jogar pela pessoa. */
 function timeUp() {
+  passTurn(`Acabou o tempo de ${escapeHtml(currentPlayer().name)}: a vez passou`);
+}
+/** A vez passa, sem jogar pela pessoa. */
+function passTurn(why) {
   const p = currentPlayer();
   if (pendingCard) {
     const confirm = pendingCard;
@@ -1661,7 +1734,7 @@ function timeUp() {
   }
   if (!['roll', 'action', 'end'].includes(game.phase)) return; // devendo, a mesa espera a pessoa resolver
   if (!modalLock) closeModal();
-  toast(`Acabou o tempo de ${escapeHtml(p.name)}: a vez passou`, p);
+  toast(why, p);
   game.again = false;
   endTurn();
 }
@@ -1905,11 +1978,12 @@ function ferryModal() {
     { one, fem } = currentMap().station;
   openModal(
     `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para ${fem ? 'outra' : 'outro'} ${one}</h3></div>
+    <p>Quem chega viajando só visita: não dá para comprar o lugar nem mandar a leilão.</p>
     <div style="display:grid;gap:8px">${STATIONS.filter((i) => i !== p.pos)
       .map((i) => {
         const P = game.props[i],
           o = P.o != null ? game.players[P.o] : null;
-        return `<button class="btn ${o ? '' : 'ok'}" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : `À venda por ${formatMoney(TILES[i].p)}`}</small></button>`;
+        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
       })
       .join('')}</div>
     <button class="btn ghost" data-a="close">Ficar aqui</button>`,
@@ -1967,7 +2041,10 @@ function takeOver() {
 function finishLanding() {
   const p = currentPlayer();
   if (p.money < 0) return enterPhase('debt');
-  if (isOwn(p.pos) && game.props[p.pos].o == null) return enterPhase('action');
+  if (isOwn(p.pos) && game.props[p.pos].o == null) {
+    if (!game.ferried) return enterPhase('action');
+    log(`${nameTag(p)} chegou viajando: não pode comprar ${TILES[p.pos].n} nesta visita`);
+  }
   enterPhase('end');
 }
 
@@ -2574,10 +2651,8 @@ function botStep() {
       return botWants(p, p.pos) ? buy() : passBuy();
     case 'end': {
       if (canFerry(p)) {
-        const d = STATIONS.filter(
-          (i) => i !== p.pos && game.props[i].o == null && p.money - ferryCost(p) - TILES[i].p >= reserve(p),
-        );
-        if (d.length && Math.random() < 0.7) return takeFerry(d[0]);
+        const escape = botEscape(p);
+        if (escape != null) return takeFerry(escape);
       }
       if (canTakeOver(p)) {
         const i = p.pos,
@@ -2599,11 +2674,20 @@ function botStep() {
 /** Tomar custa o dobro: o Esperto só toma onde já tem cidade da cor; o Tranquilo decide no impulso. */
 const wantsTakeover = (p, i) =>
   isSmart(p) ? GROUP_TILES[TILES[i].g].some((j) => game.props[j].o === p.id) : Math.random() < 0.65;
+/** Quem viaja não compra: o bot só embarca para fugir de um aluguel caro logo à frente. */
+function botEscape(p) {
+  const cost = ferryCost(p);
+  const free = STATIONS.filter((i) => i !== p.pos && [null, p.id].includes(game.props[i].o)).sort(
+    (a, b) => worstRentAhead(p, a) - worstRentAhead(p, b),
+  );
+  if (!free.length || p.money - cost < reserve(p)) return null;
+  return worstRentAhead(p, free[0]) + cost + 40 < worstRentAhead(p) ? free[0] : null;
+}
 /** Maior aluguel que o jogador pode pagar no próximo lance. */
-function worstRentAhead(p) {
+function worstRentAhead(p, from = p.pos) {
   let worst = 0;
   for (let step = 2; step <= 12; step++) {
-    const i = (p.pos + step) % boardSize,
+    const i = (from + step) % boardSize,
       o = isOwn(i) ? game.props[i].o : null;
     if (o != null && o !== p.id) worst = Math.max(worst, rentOf(i, 7));
   }
@@ -2957,6 +3041,7 @@ function launch(state) {
   for (const k in lastMoney) delete lastMoney[k];
   $('#lobby').hidden = true;
   $('#game').hidden = false;
+  holdBack();
   manualRotation = null;
   applyRotation(currentPlayer(), true);
   applyMap(game.cfg.map);
@@ -3031,7 +3116,8 @@ function toLobby() {
   clearEffects();
   $('#game').hidden = true;
   $('#lobby').hidden = false;
-  $('#btn-resume').hidden = !store.get(KEY_SAVE);
+  renderReturn();
+  releaseBack();
 }
 
 ;
@@ -3557,6 +3643,14 @@ function gridPos(i) {
   return { r: i - 3 * L + 1, c: E, s: 'r' };
 }
 let tileEls = [];
+const VOWEL = '[aeiouáéíóúâêôãõà]',
+  ONSET = `(?:[bcdfgptv][rl]|[cln]h|[gq]u|[b-df-hj-np-tv-zç])${VOWEL}`,
+  SYLLABLE_END = new RegExp(`${VOWEL}(?:[lmnrsz](?!h))?(?=${ONSET})`, 'gi');
+/** Marca onde uma palavra comprida pode quebrar, para caber numa casa estreita. */
+const softBreaks = (name) =>
+  name.replace(/\p{L}{7,}/gu, (word) =>
+    word.replace(SYLLABLE_END, (end, at) => (at + end.length > 1 ? end + '\u00AD' : end)),
+  );
 function buildBoard() {
   const b = $('#board');
   b.dataset.map = game.cfg.map;
@@ -3573,7 +3667,7 @@ function buildBoard() {
     el.dataset.a = 'tile';
     el.dataset.i = i;
     el.setAttribute('aria-label', t.n);
-    const nm = escapeHtml(t.s || t.n),
+    const nm = escapeHtml(softBreaks(t.s || t.n)),
       sm = (t.s || t.n).split(' ').some((w) => w.length > 8) ? ' sm' : '';
     if (g.s === 'k') {
       el.classList.add('corner');
@@ -3581,7 +3675,7 @@ function buildBoard() {
       const col = { go: '#22c55e', jail: 'var(--tink)', free: '#f59e0b', gojail: '#4f7bff' }[t.k];
       el.innerHTML = `<span class="ti" style="--ic:${col}">${ICON[t.k]}</span><span class="nm">${nm}</span><span class="sub" ${t.k === 'free' ? 'id="potTile"' : ''}>${sub}</span>`;
     } else if (t.k === 'prop') {
-      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.sg}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
+      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
     } else {
       let ic = '';
       if (t.k === 'chance') ic = `<span class="ti" style="--ic:#1f8fd6">${ICON.wave}</span>`;
@@ -3608,7 +3702,8 @@ function renderTiles() {
     el.style.setProperty('--oc', o ? o.color : 'transparent');
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
-    el.querySelector('.pr').textContent = txt;
+    const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;
+    if (el.dataset.tag !== tag) el.querySelector('.pr').innerHTML = el.dataset.tag = tag;
     if (t.k === 'prop') {
       const h = P.h;
       el.querySelector('.band').innerHTML = h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h);
@@ -3788,19 +3883,129 @@ function renderDice(anim) {
 function renderCenter() {
   renderDice();
   $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
-  $('#clog').innerHTML = logToHtml(game.log[0] || '');
-  $('#hist').innerHTML =
-    '<h4>O que aconteceu</h4>' +
-    game.log
-      .slice(0, 6)
-      .map((l) => `<div>${logToHtml(l)}</div>`)
-      .join('');
+  renderStory();
   $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
     cf.innerHTML = `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`;
   } else cf.hidden = true;
+}
+
+;
+// =====================================================================
+// HISTÓRICO COMENTADO: o que aconteceu, com um palpite de quem está vendo
+// =====================================================================
+/** Momento de cada linha do histórico. Vale o primeiro trecho que aparecer nela. */
+const STORY_MOMENTS = [
+  ['win', 'venceu a partida'],
+  ['broke', 'faliu!'],
+  ['left', 'saiu da partida'],
+  ['stuck', 'segue preso'],
+  ['jail', 'foi para a Prisão'],
+  ['freed', 'saiu da Prisão'],
+  ['freed', 'de fiança'],
+  ['freed', 'usou o Habeas corpus'],
+  ['triple', '3 duplas'],
+  ['hotel', 'construiu um hotel'],
+  ['house', 'construiu casa'],
+  ['rent', 'de aluguel para'],
+  ['pass', 'não comprou'],
+  ['visit', 'chegou viajando'],
+  ['trip', 'pegou o ferryboat'],
+  ['takeover', ' tomou '],
+  ['auction', 'arrematou'],
+  ['noBid', 'Ninguém deu lance'],
+  ['buy', ' comprou '],
+  ['mortgage', 'hipotecou'],
+  ['sell', ' vendeu '],
+  ['deal', 'fecharam negócio'],
+  ['deal', ' trocou '],
+  ['refused', 'recusou a proposta'],
+  ['pot', ' levou o '],
+  ['vacation', 'está de Férias'],
+  ['double', 'joga de novo'],
+  ['mission', 'cumpriu a missão'],
+  ['tax', ' pagou '],
+];
+const COMMENTS = {
+  win: ['Podem chamar de dono da ilha.', 'E ainda vai contar isso por meses.'],
+  broke: ['Foi bom enquanto durou.', 'Sobrou só a história para contar.'],
+  left: ['Nem se despediu.'],
+  stuck: ['O dado não ajudou.', 'Vai decorar as paredes.'],
+  jail: ['Diz que foi engano. Sempre é.', 'Levaram até o cadarço.', 'Sem direito a selfie.'],
+  freed: ['Saiu sem olhar para trás.', 'A mesa sentiu saudade? Nem tanto.'],
+  triple: ['Sorte demais também dá problema.'],
+  hotel: ['Quem passar por ali vai chorar.', 'Cinco estrelas e nenhuma piedade.', 'Café da manhã à parte.'],
+  house: ['Cheirinho de tinta fresca.', 'O pedreiro já pediu adiantamento.', 'Agora parar ali sai mais caro.'],
+  rent: [
+    'Doeu até em quem só assistiu.',
+    'Visita rápida, conta longa.',
+    'Pagou sem olhar o extrato.',
+    'E ainda agradeceu.',
+  ],
+  pass: [
+    'Olhou, pensou e guardou a carteira.',
+    'Vai se arrepender na próxima volta.',
+    'Só estava dando uma olhadinha.',
+  ],
+  visit: ['Turista não assina escritura.', 'Tirou foto e foi embora.'],
+  trip: ['Mudou de ares.', 'Viagem curta, sem mala.'],
+  takeover: ['Nem pediu licença.', 'Lá se foi uma amizade.'],
+  auction: ['Dou-lhe uma, dou-lhe duas… vendido!', 'Levou na teimosia.'],
+  noBid: ['Que silêncio constrangedor.'],
+  buy: [
+    'Já quer mandar na rua toda.',
+    'Mais um para a coleção.',
+    'Assinou sem ler o contrato.',
+    'O corretor saiu sorrindo.',
+  ],
+  mortgage: ['O banco adorou a notícia.', 'Fim de mês chegou cedo.'],
+  sell: ['Virou dinheiro na hora.', 'Vão-se os anéis…'],
+  deal: ['Os dois acham que saíram ganhando.', 'Negócio fechado, confiança nem tanto.'],
+  refused: ['Nem leu até o fim.', 'Vai ter que caprichar mais.'],
+  pot: ['Estava no lugar certo.'],
+  vacation: ['Modo avião ligado.'],
+  double: ['O dado está de bom humor.', 'De novo? Assim cansa.'],
+  mission: ['Fez tudo caladinho.'],
+  tax: ['Dinheiro que vai e não volta.', 'Ninguém vai ver a cor disso de novo.'],
+};
+/** Rolar os dados e só parar numa casa não rendem conversa. */
+const DULL_LINE = /tirou \d\+\d$| parou em /;
+const textHash = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+/** O comentário sai do próprio texto: não muda ao redesenhar e é igual em todos os aparelhos. */
+function commentOn(line, before = '') {
+  const moment = STORY_MOMENTS.find(([, piece]) => line.includes(localize(piece)))?.[0];
+  if (!moment) return '';
+  const map = currentMap();
+  const lines = map.taunts?.[moment] ?? [...(map.comments?.[moment] ?? []), ...(COMMENTS[moment] ?? [])];
+  return localize(lines[textHash(line + before) % lines.length]);
+}
+function storyRow(line, before) {
+  const who = game.players[line.match(/\u27e6(\d)\u27e7/)?.[1]],
+    comment = commentOn(line, before);
+  return `<div class="story">${who ? avatar(who, 26) : `<i class="nar">${GUIDE_ICONS[game.cfg.map] || OX_ICON}</i>`}<p>${logToHtml(line)}${comment ? ` <em>${escapeHtml(comment)}</em>` : ''}</p></div>`;
+}
+const storyRows = (max) => {
+  const lines = game.log.filter((line) => !DULL_LINE.test(line));
+  return lines.slice(0, max).map((line, k) => storyRow(line, lines[k + 1]));
+};
+let shownStory = '';
+function renderStory() {
+  const html = storyRows(6).join('');
+  if (html === shownStory && $('#hist').innerHTML) return;
+  shownStory = html;
+  $('#hist').innerHTML = html;
+}
+function storyModal() {
+  openModal(
+    `<h3>O que já rolou</h3><div class="plist stories">${storyRows(40).join('')}</div><button class="btn ghost" data-a="close">Fechar</button>`,
+  );
+}
+/** Pela rede só chegam as últimas linhas: junta com as que este aparelho já tinha. */
+function joinLog(recent, known) {
+  const fresh = recent.findIndex((_, k) => recent.slice(k).every((line, j) => line === known[j]));
+  return [...(fresh < 0 ? recent : recent.slice(0, fresh)), ...known].slice(0, 40);
 }
 
 ;
@@ -4021,7 +4226,7 @@ function renderPanel() {
     m =
       NET.on && !p.isBot
         ? isAway(p)
-          ? `<b>${escapeHtml(p.name)}</b> caiu. Se não voltar em 1 minuto e meio, sai da partida.`
+          ? `<b>${escapeHtml(p.name)}</b> ${p.out ? 'saiu' : 'caiu'}. Se não voltar em 1 minuto e meio, sai da partida.`
           : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
@@ -4060,7 +4265,9 @@ function renderPanel() {
         m =
           game.again && !p.jail
             ? `${who}Você tirou dupla: jogue de novo.`
-            : `${who}Construa, negocie ou encerre a vez.`;
+            : game.ferried && isOwn(p.pos) && game.props[p.pos].o == null
+              ? `${who}Você chegou viajando: <b>${TILES[p.pos].n}</b> não pode ser comprado agora.`
+              : `${who}Construa, negocie ou encerre a vez.`;
         b =
           (game.again && !p.jail ? '' : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
           (canFerry(p)
@@ -4321,31 +4528,22 @@ function propCard(i) {
   let acts = '';
   if (mine) {
     const pid = o.id;
-    if (t.k === 'prop')
-      acts += `<div class="row"><button class="btn ok" data-a="build" data-i="${i}" ${canBuild(pid, i) ? '' : 'disabled'}>${P.h === 4 ? HOTEL_ICON + 'Hotel' : HOUSE_ICON + 'Casa'} +${formatMoney(houseCost(i))}</button><button class="btn" data-a="sell" data-i="${i}" ${canSellHouse(pid, i) ? '' : 'disabled'}>Vender +${formatMoney(houseCost(i) / 2)}</button></div>`;
-    acts += `<button class="btn ghost" data-a="sellcAsk" data-i="${i}" ${canSellCity(pid, i) ? '' : 'disabled'}>Vender ao banco +${formatMoney(bankValue(i))}</button>`;
+    if (t.k === 'prop') acts += houseShop(pid, t.g, i);
+    acts += `<div class="row"><button class="btn ghost" data-a="sellcAsk" data-i="${i}" ${canSellCity(pid, i) ? '' : 'disabled'}>Vender ao banco +${formatMoney(bankValue(i))}</button>`;
     if (game.cfg.mort)
       acts += P.m
         ? `<button class="btn gold" data-a="unmort" data-i="${i}" ${canRedeem(pid, i) ? '' : 'disabled'}>Resgatar hipoteca -${formatMoney(redeemCost(i))}</button>`
         : `<button class="btn" data-a="mort" data-i="${i}" ${canMortgage(pid, i) ? '' : 'disabled'}>Hipotecar +${formatMoney(mortgageValue(i))}</button>`;
+    acts += '</div>';
     const why = [];
     if (t.k === 'prop') {
-      const hs = GROUP_TILES[t.g].map((j) => game.props[j].h),
-        mx = Math.max(...hs),
-        mn = Math.min(...hs),
-        nm = (j) => escapeHtml(TILES[j].s || TILES[j].n);
+      const broke = game.players[pid].money < houseCost(i);
       if (!ownsSet(pid, t.g)) why.push(`Para construir, feche o conjunto ${GROUPS[t.g].n}.`);
       else if (GROUP_TILES[t.g].some((j) => game.props[j].m))
         why.push('Para construir, resgate antes as hipotecas do conjunto.');
       else if (P.h >= 5) why.push('Já tem hotel: não dá pra construir mais.');
-      else if (game.cfg.even && P.h > mn)
-        why.push(`Construção uniforme: construa antes em ${nm(GROUP_TILES[t.g].find((j) => game.props[j].h === mn))}.`);
-      else if (game.players[pid].money < houseCost(i)) why.push('Dinheiro insuficiente para construir.');
-      if (P.h === 0) why.push('Esta cidade não tem casas para vender.');
-      else if (game.cfg.even && P.h < mx)
-        why.push(
-          `Construção uniforme: venda antes em ${nm(GROUP_TILES[t.g].find((j) => game.props[j].h === mx))}, que tem mais casas.`,
-        );
+      else if (broke) why.push('Dinheiro insuficiente para construir.');
+      else if (game.cfg.even) why.push('Construção uniforme: as casas se dividem por igual no conjunto.');
       if (GROUP_TILES[t.g].some((j) => game.props[j].h > 0))
         why.push('Para hipotecar ou vender a cidade, venda antes todas as casas do conjunto.');
     }
@@ -4377,45 +4575,41 @@ function specialCard(i) {
     `<div class="ph" style="--g:#3d3270"><h3 class="f">${t.n}</h3></div><p style="text-align:center;color:var(--ink)">${txt}</p><button class="btn ghost" data-a="close">Fechar</button>`,
   );
 }
-// construção em rodada: 1 casa em cada cidade do conjunto (respeita a construção uniforme)
-function buildRound(pid, g) {
-  let n = 0;
-  const order = [...GROUP_TILES[g]].sort((a, b) => game.props[a].h - game.props[b].h);
-  const target = Math.min(...order.map((j) => game.props[j].h)) + 1;
-  for (const j of order) {
-    if (game.props[j].h < target && buildHouse(pid, j)) n++;
-  }
-  return n;
-}
-function sellRound(pid, g) {
-  let n = 0;
-  const order = [...GROUP_TILES[g]].sort((a, b) => game.props[b].h - game.props[a].h);
-  const target = Math.max(...order.map((j) => game.props[j].h)) - 1;
-  for (const j of order) {
-    if (game.props[j].h > target && sellHouse(pid, j)) n++;
-  }
-  return n;
+/** Quantidade escolhida em cada ficha: "i12" é uma cidade, "g3" um conjunto. */
+let pickedHouses = {};
+const levelName = (h) => (h === 5 ? 'hotel' : h);
+/** Seletor de quantidade com os botões de construir e vender. */
+function houseShop(pid, g, first) {
+  const key = first == null ? `g${g}` : `i${first}`,
+    target = first == null ? `data-g="${g}"` : `data-i="${first}"`,
+    [build, sell] = first == null ? ['bround', 'sround'] : ['build', 'sell'];
+  const toBuild = buildPlan(pid, g, first),
+    toSell = sellPlan(pid, g, first),
+    most = Math.max(toBuild.length, toSell.length);
+  if (!most) return '';
+  const n = Math.min(most, pickedHouses[key] || 1),
+    price = houseCost(GROUP_TILES[g][0]);
+  const step = (label, sign, side, to) =>
+    `<button data-a="qty" data-id="${key}" data-s="${side}" data-v="${to}" aria-label="${label}" ${to < 1 || to > most ? 'disabled' : ''}>${sign}</button>`;
+  const added = (i) => toBuild.slice(0, n).filter((j) => j === i).length;
+  const after = GROUP_TILES[g]
+    .filter(added)
+    .map((i) => `${escapeHtml(TILES[i].s || TILES[i].n)} ${levelName(game.props[i].h + added(i))}`);
+  return `<div class="shop"><div class="qty"><span>Quantas casas</span><span class="step">${step('Uma a menos', '\u2212', 'less', n - 1)}<b>${n}</b>${step('Uma a mais', '+', 'more', n + 1)}</span></div>
+    <div class="row"><button class="btn ok" data-a="${build}" ${target} data-n="${n}" ${n > toBuild.length ? 'disabled' : ''}>Construir por ${formatMoney(n * price)}</button><button class="btn" data-a="${sell}" ${target} data-n="${n}" ${n > toSell.length ? 'disabled' : ''}>Vender por ${formatMoney(n * Math.round(price / 2))}</button></div>
+    ${n <= toBuild.length ? `<small>Construindo, fica: ${after.join(', ')}</small>` : toBuild.length ? `<small>Dá para construir até ${toBuild.length}</small>` : ''}</div>`;
 }
 function setsPanel(pid) {
-  const gs = [];
-  for (let g = 0; g < 8; g++) if (ownsSet(pid, g)) gs.push(g);
-  if (!gs.length) return '';
-  return `<div><span class="lbl">Construir rápido</span><div class="plist">${gs
+  const sets = GROUPS.map((_, g) => g).filter((g) => ownsSet(pid, g));
+  if (!sets.length) return '';
+  return `<div><span class="lbl">Casas nos seus conjuntos</span>${sets
     .map((g) => {
-      const hs = GROUP_TILES[g].map((j) => game.props[j].h),
-        mn = Math.min(...hs),
-        mx = Math.max(...hs),
-        mort = GROUP_TILES[g].some((j) => game.props[j].m);
-      const n = GROUP_TILES[g].filter((j) => game.props[j].h === mn && game.props[j].h < 5).length,
-        price = houseCost(GROUP_TILES[g][0]),
-        cost = n * price,
-        canB = !mort && mn < 5 && game.players[pid].money >= price,
-        canS = mx > 0;
-      const lab = mn === 4 ? 'Hotel em cada' : '+1 casa em cada';
-      return `<div class="pi" style="cursor:default;flex-wrap:wrap"><span class="sq" style="--g:${GROUPS[g].c}"></span><span class="x">${escapeHtml(GROUPS[g].n)}<small style="display:block;color:var(--mut);font:700 11px Asap,sans-serif">${GROUP_TILES[g].map((j) => escapeHtml(TILES[j].s || TILES[j].n) + ' ' + (game.props[j].h === 5 ? 'hotel' : game.props[j].h)).join(' · ')}${mort ? ' · tem hipoteca' : ''}</small></span>
-      <button class="btn sm ok" data-a="bround" data-g="${g}" ${canB ? '' : 'disabled'}>${lab} ${mn < 5 ? formatMoney(cost) : ''}</button><button class="btn sm" data-a="sround" data-g="${g}" ${canS ? '' : 'disabled'}>Vender 1 de cada</button></div>`;
+      const mortgaged = GROUP_TILES[g].some((i) => game.props[i].m),
+        now = GROUP_TILES[g].map((i) => `${escapeHtml(TILES[i].s || TILES[i].n)} ${levelName(game.props[i].h)}`);
+      return `<div class="setbox"><b><span class="sq" style="--g:${GROUPS[g].c}"></span>${escapeHtml(GROUPS[g].n)}</b><small>Agora: ${now.join(', ')}</small>
+      ${mortgaged ? '<small>Para construir, resgate antes as hipotecas.</small>' : ''}${houseShop(pid, g) || (mortgaged ? '' : '<small>Falta dinheiro para construir.</small>')}</div>`;
     })
-    .join('')}</div></div>`;
+    .join('')}</div>`;
 }
 function portfolio(pid) {
   const p = game.players[pid],
@@ -4477,7 +4671,7 @@ function helpModal() {
     ],
     [
       'Casas e hotéis',
-      'Com o conjunto fechado, toque na cidade para construir. Até 4 casas e depois um hotel. Com construção uniforme, as casas sobem por igual.',
+      'Com o conjunto fechado, toque na cidade para construir. Escolha quantas casas quer no − e no +. São até 4 por cidade e depois um hotel. Com construção uniforme, elas se dividem por igual.',
     ],
     ['Prisão', 'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando.'],
     [
@@ -4494,7 +4688,7 @@ function helpModal() {
     ],
     [
       'Ferryboat',
-      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje.  Uma vez por turno.`,
+      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje. Quem chega viajando não pode comprar o lugar nessa visita. Uma vez por turno.`,
     ],
     [
       'Missões secretas',
@@ -5028,6 +5222,7 @@ function gameOver(reason) {
   playSound('win');
   burst(`${escapeHtml(winner.name)} venceu!`, '', winner.color, true);
   store.del(KEY_SAVE);
+  if (NET.on) forgetSeat();
   lastSave = null;
   recordMatch();
   render();
@@ -5282,6 +5477,34 @@ function startWithAd(start) {
 
 ;
 // =====================================================================
+// SAIR SEM QUERER: o botão voltar do celular e fechar a aba
+// =====================================================================
+const matchRunning = () => !!game && game.phase !== 'over';
+/** Põe um passo a mais no histórico: o primeiro "voltar" cai aqui, não fora do jogo. */
+function holdBack() {
+  try {
+    if (!history.state?.match) history.pushState({ match: 1 }, '');
+  } catch (e) {} // página aberta como arquivo ou dentro de outra
+}
+function releaseBack() {
+  try {
+    if (history.state?.match) history.back();
+  } catch (e) {}
+}
+addEventListener('popstate', () => {
+  if (!matchRunning()) return;
+  holdBack();
+  if (modalLock) return; // carta, leilão e proposta esperam resposta
+  if (!$('#ov').hidden) closeModal();
+  else if (NET.on) ACTIONS.quitAsk();
+  else menuModal();
+});
+addEventListener('beforeunload', (e) => {
+  if (NET.on && NET.started && matchRunning()) e.preventDefault();
+});
+
+;
+// =====================================================================
 // AÇÕES DOS BOTÕES (um único ouvinte de clique)
 // =====================================================================
 /** A vez é de um humano, e a jogada vem do aparelho dele. */
@@ -5307,6 +5530,7 @@ const ACTIONS = {
     renderMapPicker();
   },
   album: () => careerModal(),
+  story: () => storyModal(),
   shoutAsk: () => shoutModal(),
   shout: (d) => {
     closeModal();
@@ -5356,7 +5580,7 @@ const ACTIONS = {
     ),
   quitAsk: () =>
     openModal(
-      `<h3>Sair da partida?</h3><p>Suas cidades voltam ao banco e os outros podem comprar. Você não consegue voltar para esta partida.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
+      `<h3>Quer sair mesmo?</h3><p>Se sair sem querer, toque em Voltar para a sala, na tela inicial, em até 1 minuto e meio. Depois disso suas cidades voltam ao banco e os outros podem comprar.</p><div class="row"><button class="btn gold" data-a="close">Ficar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
     ),
   quit: () => quitMatch(),
   abandon: () => {
@@ -5434,13 +5658,25 @@ const ACTIONS = {
     if (isOwn(i)) propCard(i);
     else specialCard(i);
   },
+  qty: (d) => {
+    pickedHouses = { [d.id]: +d.v };
+    refreshModal();
+  },
   build: (d) => {
     if (!canManageNow()) return;
-    buildHouse(currentPlayer().id, +d.i) && (afterManage(), refreshModal());
+    const t = TILES[+d.i];
+    if (t?.k !== 'prop' || !buildMany(currentPlayer().id, t.g, +d.n || 1, +d.i)) return;
+    pickedHouses = {};
+    afterManage();
+    refreshModal();
   },
   sell: (d) => {
     if (!canManageNow()) return;
-    sellHouse(currentPlayer().id, +d.i) && (afterManage(), refreshModal());
+    const t = TILES[+d.i];
+    if (t?.k !== 'prop' || !sellMany(currentPlayer().id, t.g, +d.n || 1, +d.i)) return;
+    pickedHouses = {};
+    afterManage();
+    refreshModal();
   },
   mort: (d) => {
     if (!canManageNow()) return;
@@ -5448,14 +5684,16 @@ const ACTIONS = {
   },
   bround: (d) => {
     if (!canManageNow()) return;
-    const n = buildRound(currentPlayer().id, +d.g);
+    const n = buildMany(currentPlayer().id, +d.g, +d.n || 1);
+    pickedHouses = {};
     if (!n) ltoast('Não deu pra construir: falta dinheiro ou o conjunto tem hipoteca.');
     afterManage();
     refreshModal();
   },
   sround: (d) => {
     if (!canManageNow()) return;
-    sellRound(currentPlayer().id, +d.g);
+    sellMany(currentPlayer().id, +d.g, +d.n || 1);
+    pickedHouses = {};
     afterManage();
     refreshModal();
   },
@@ -6105,6 +6343,7 @@ function pack() {
       p.isBot ? 1 : 0,
       p.cid || '',
       AVATAR_KEYS.indexOf(p.av),
+      p.out ? 1 : 0, // tocou em Sair e ainda pode voltar
     ]),
     O: OWNABLE.map((i) => {
       const P = game.props[i];
@@ -6220,6 +6459,7 @@ function unpack(g) {
     isBot: !!a[8],
     cid: String(a[9] || ''),
     av: safeAvatar(AVATAR_KEYS[a[10]]),
+    out: !!a[11],
     seat: 'b',
   }));
   const props = {};
@@ -6445,8 +6685,9 @@ function forgetSecrets() {
 ;
 // =====================================================================
 // QUANDO ALGUÉM CAI NO ONLINE
-//     - Ninguém joga por ninguém. Quem cai tem um tempo para voltar; depois
-//       disso, ou se tocar em Sair, deixa a partida e o que era dele volta à venda.
+//     - Ninguém joga por ninguém. Quem cai ou toca em Sair tem um tempo para
+//       voltar; depois disso, deixa a partida e o que era dele volta à venda.
+//       Quem tocou em Sair perde a vez enquanto está fora, para a mesa andar.
 //     - Anfitrião fora: outro jogador assume a mesa do último momento
 //       estável da partida. Se o antigo voltar, entra como convidado.
 //     Cada anfitrião tem um número (ep) maior que o do anterior: é assim
@@ -6457,7 +6698,8 @@ const TICK_MS = 1000,
   FROZEN_MS = 5000, // relógio parado por mais que isso: este aparelho dormiu
   HOST_LOST_MS = 12000,
   NEXT_IN_LINE_MS = 6000, // espera extra de cada jogador na fila para assumir
-  PLAYER_AWAY_MS = 90000, // caiu e não voltou nesse tempo: saiu da partida
+  PLAYER_AWAY_MS = 90000, // saiu ou caiu e não voltou nesse tempo: saiu da partida
+  BACK_AFTER_MS = 3000, // o aparelho de quem sai ainda aparece na sala por um instante
   QUIT_GRACE_MS = 1000, // tempo para o último recado chegar antes de largar a sala
   MAY_YIELD_MS = 60000; // só devolve a mesa quem caiu ou assumiu há pouco
 
@@ -6502,26 +6744,41 @@ function watchAsHost(now) {
     else NET.away[p.cid] = NET.away[p.cid] || now;
   }
   for (const p of activePlayers()) {
-    const gone = now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS;
-    if (gone || NET.quitters.has(p.cid)) leaveMatch(p);
+    if (now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS) leaveMatch(p);
+    else if (p.out) holdSeat(p, now);
     if (game.phase === 'over') return;
   }
 }
-/** Sai da partida de propósito: avisa a mesa antes de largar a sala. */
+/** Um convidado tocou em Sair. */
+function stepOut(p) {
+  p.out = true;
+  NET.outAt[p.cid] = Date.now();
+  toast(`${escapeHtml(p.name)} saiu. Tem 1 minuto e meio para voltar antes de perder as cidades.`, p);
+}
+/** O lugar de quem saiu fica guardado, mas a mesa não espera por ele. */
+function holdSeat(p, now) {
+  if (!isAway(p)) {
+    if (now - (NET.outAt[p.cid] || 0) < BACK_AFTER_MS) return;
+    p.out = false;
+    toast(`${escapeHtml(p.name)} voltou para a partida`, p);
+    return render();
+  }
+  if (game.phase === 'offer' && game.offer.to === p.id) return answerOffer(false);
+  if (p === currentPlayer()) passTurn(`${escapeHtml(p.name)} saiu: a vez passou`);
+}
+/** Sai da partida de propósito: avisa a mesa antes de largar a sala. O lugar fica guardado por um tempo. */
 function quitMatch() {
   const room = NET.room,
-    me = myPlayer();
-  if (NET.started && me && !me.bk && game.phase !== 'over') {
-    if (NET.role === 'client') netAct('quit');
-    else if (leaveMatch(me)) {
-      clearTimeout(NET.pushT);
-      NET.pushT = null;
-      room.presence({ g: pack() }).catch(() => {});
-    }
-  }
-  store.del(KEY_SEAT);
-  store.del(KEY_SAVE);
-  lastSave = null;
+    me = myPlayer(),
+    playing = NET.started && me && !me.bk && game.phase !== 'over';
+  if (playing && NET.role === 'client') netAct('quit');
+  else if (playing) {
+    save();
+    me.out = true;
+    clearTimeout(NET.pushT);
+    NET.pushT = null;
+    room.presence({ g: pack() }).catch(() => {});
+  } else forgetSeat();
   NET.room = null; // netLeave não fecha a sala: o recado ainda está a caminho
   setTimeout(() => room?.leave().catch(() => {}), QUIT_GRACE_MS);
   toLobby();
@@ -6538,6 +6795,8 @@ function yieldIfReplaced(now) {
   clearAll();
   closeModal(true);
   tradeDraft = null;
+  store.del(KEY_SAVE); // a partida que vale agora é a do outro aparelho
+  lastSave = null;
   forgetSecrets();
   Object.assign(NET, { role: 'client', started: false, host: null, lastG: '', seq: now, q: [], ep: 0 });
   NET.room
@@ -6582,6 +6841,7 @@ function rebuildState(packed) {
 function takeTable() {
   const state = rebuildState(NET.stableG);
   state.wealth = game.wealth;
+  state.players.forEach((p, id) => (p.out ||= !!game.players[id]?.out));
   const now = Date.now();
   state.net = { code: NET.code, ep: NET.ep + 1 };
   tradeDraft = null;
@@ -6594,7 +6854,7 @@ function takeTable() {
     last: {},
     owners: {},
     away: {},
-    quitters: new Set(),
+    outAt: {},
     q: [],
     fx: [],
     fxN: 0,
@@ -6608,6 +6868,7 @@ function takeTable() {
   }
   NET.room.presence({ h: 1, code: NET.code, ep: NET.ep, hb: 0, q: null }).catch(() => {});
   launch(state);
+  rememberSeat();
   const me = myPlayer();
   log(`${nameTag(me)} assumiu a mesa${game.miss ? '. As missões secretas foram sorteadas de novo' : ''}`);
   toast(`${escapeHtml(me.name)} assumiu a mesa e a partida continua`, me);
@@ -6748,6 +7009,7 @@ function readInvite() {
 }
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
+  settleColor();
   if (NET.role === 'client' && netHostPeer()) NET.wmsg = null;
   msg = msg || NET.wmsg;
   let conn = true;
@@ -6826,7 +7088,8 @@ const NET = {
   lapsedAt: 0,
   warnedLost: false,
   away: {}, // cid -> desde quando está fora
-  quitters: new Set(), // cid de quem tocou em Sair
+  outAt: {}, // cid -> quando tocou em Sair
+  joinedAt: 0, // ordem de chegada na sala
   watch: null,
   lastSecrets: '',
   secretBox: '',
@@ -6849,7 +7112,57 @@ setCid(
 );
 // Quem fecha o navegador e volta com o mesmo código retoma o próprio lugar na mesa.
 const KEY_SEAT = 'donoIlha.seat';
-const rememberSeat = () => store.set(KEY_SEAT, JSON.stringify({ code: NET.code, cid: NET.cid }));
+const SEAT_LASTS_MS = 2 * 60 * 60 * 1000;
+const rememberSeat = () =>
+  store.set(KEY_SEAT, JSON.stringify({ code: NET.code, cid: NET.cid, role: NET.role, at: Date.now() }));
+/** Sala que a pessoa deixou no meio e para onde ainda pode voltar. */
+function seatToReturn() {
+  try {
+    const seat = JSON.parse(store.get(KEY_SEAT));
+    return /^[A-Z]{4}$/.test(seat?.code) && Date.now() - seat.at < SEAT_LASTS_MS ? seat : null;
+  } catch (e) {
+    return null;
+  }
+}
+/** Código da sala da partida salva neste aparelho, se ela for online. */
+function savedRoom() {
+  try {
+    return JSON.parse(store.get(KEY_SAVE))?.net?.code || '';
+  } catch (e) {
+    return '';
+  }
+}
+/** A partida online acabou ou não vale mais: tira o caminho de volta. */
+function forgetSeat() {
+  store.del(KEY_SEAT);
+  if (savedRoom()) store.del(KEY_SAVE);
+}
+/** Botões da tela inicial para continuar o que ficou no meio. */
+function renderReturn() {
+  const seat = hasRooms() ? seatToReturn() : null,
+    back = $('#btn-back');
+  back.hidden = !seat;
+  if (seat) back.textContent = `Voltar para a sala ${seat.code}`;
+  $('#btn-resume').hidden = !store.get(KEY_SAVE) || (!!seat && savedRoom() === seat.code);
+}
+async function returnToRoom() {
+  const seat = seatToReturn();
+  if (!seat) return renderReturn();
+  if (seat.role === 'host' && savedRoom() === seat.code && resumeSaved(store.get(KEY_SAVE))) return;
+  $('#oname').value ||= lobby.oname || 'Jogador';
+  $('#ocode').value = seat.code;
+  await netJoin();
+  if (!NET.room) return;
+  setTimeout(() => {
+    if (NET.role !== 'client' || NET.started || NET.code !== seat.code) return;
+    netLeave();
+    closeModal(true);
+    forgetSeat();
+    renderReturn();
+    ltoast(`A partida da sala ${seat.code} já acabou.`);
+  }, FIND_TABLE_MS);
+}
+const FIND_TABLE_MS = 25000; // cobre a troca de anfitrião, se quem saiu era quem mandava
 function reclaimSeat(code) {
   try {
     const seat = JSON.parse(store.get(KEY_SEAT));
@@ -6965,11 +7278,25 @@ function lobbyPeers() {
       col: safeColor(x.col),
       av: safeAvatar(x.av),
       role: x.role === 's' ? 's' : 'p',
+      at: +x.at || 0,
       host: !!x.h,
       me: pr.sameTab,
     });
   }
   return out;
+}
+/** Ninguém fica com a cor de outro: quem entrou por último troca sozinho para uma livre. */
+function settleColor() {
+  if (NET.role !== 'client' || NET.started) return;
+  const others = lobbyPeers().filter((x) => !x.me),
+    mine = PLAYER_COLORS[lobby.ocol || 0];
+  const cameFirst = (x) => x.host || x.at < NET.joinedAt || (x.at === NET.joinedAt && x.cid < NET.cid);
+  if (!others.some((x) => x.col === mine && cameFirst(x))) return;
+  const free = PLAYER_COLORS.findIndex((color) => !others.some((x) => x.col === color));
+  if (free < 0) return;
+  lobby.ocol = free;
+  NET.room.presence({ col: PLAYER_COLORS[free] }).catch(() => {});
+  ltoast('Essa cor já era de alguém na sala. Você ficou com outra.');
 }
 /** Os mesmos avisos servem aos dois papéis, porque eles podem trocar no meio da partida. */
 function listenToRoom() {
@@ -6991,6 +7318,7 @@ function listenToRoom() {
 }
 const guestCard = () => ({
   c: NET.cid,
+  at: NET.joinedAt,
   nm: lobby.oname || 'Jogador',
   col: PLAYER_COLORS[lobby.ocol || 0],
   av: lobby.av,
@@ -7049,6 +7377,7 @@ function netResumeHost(code) {
       fxN: 0,
     });
     reclaimSeat(code);
+    rememberSeat();
     forgetSecrets();
     NET.room.presence({ c: NET.cid }).catch(() => {});
     for (const pr of NET.room.peers()) {
@@ -7157,7 +7486,7 @@ function netExec(a, cid) {
   if (!game || game.phase === 'over' || !a || typeof a !== 'object') return;
   const sp = game.players.find((p) => p.cid === cid && !p.isBot && !p.bk);
   if (!sp) return;
-  if (a.a === 'quit') return void NET.quitters.add(cid); // watchAsHost tira a pessoa no primeiro momento parado
+  if (a.a === 'quit') return stepOut(sp);
   const TURN_ACTIONS = [
     'ferryGo',
     'take',
@@ -7185,7 +7514,11 @@ function netExec(a, cid) {
         if (game.phase === 'debt') bankrupt(sp);
         return;
       }
-      ACTIONS[a.a]({ i: String(+a.i || 0), g: String(Math.min(7, Math.max(0, +a.g || 0))) });
+      ACTIONS[a.a]({
+        i: String(+a.i || 0),
+        g: String(Math.min(7, Math.max(0, +a.g || 0))),
+        n: String(Math.min(20, Math.max(1, Math.round(+a.n) || 1))),
+      });
     } else if (a.a === 'bid') {
       if ([10, 50, 100].includes(+a.v)) placeBid(sp.id, +a.v);
     } else if (a.a === 'cardOk') {
@@ -7262,6 +7595,8 @@ async function netJoin() {
   });
   reclaimSeat(code);
   forgetSecrets();
+  // sempre depois de quem já está na sala, mesmo com o relógio do aparelho atrasado
+  NET.joinedAt = Math.max(Date.now(), ...NET.room.peers().map((p) => (+p.presence?.at || 0) + 1));
   NET.room.presence(guestCard()).catch(() => {});
   listenToRoom();
   waitRoom();
@@ -7328,7 +7663,9 @@ function netApply(g) {
   const prevRn = game ? game.rollN : 0,
     prevMap = game ? game.cfg.map : null;
   const wealth = first ? null : game.wealth; // cada aparelho anota o próprio gráfico: não gasta a rede
+  const known = first ? [] : game.log;
   game = unpack(g);
+  game.log = joinLog(game.log, known);
   game.wealth = wealth;
   noteWealth();
   showMyMission();
@@ -7336,6 +7673,7 @@ function netApply(g) {
   if (first) {
     NET.started = true;
     if (myPlayer()) rememberSeat();
+    holdBack();
     closeModal(true);
     clearAll();
     $('#lobby').hidden = true;
@@ -7389,6 +7727,7 @@ function clientTick() {
   if (a && bar) bar.style.width = Math.max(0, Math.min(100, (a.end - Date.now()) / 80)) + '%';
 }
 function clientOver() {
+  forgetSeat();
   recordMatch();
   showResults('', '<button class="btn gold" data-a="toLobby">Voltar ao menu</button>');
 }
@@ -7455,7 +7794,8 @@ function netIntercept(a, d) {
       return true;
     }
     if (['build', 'sell', 'mort', 'unmort'].includes(a)) {
-      netAct(a, { i: +d.i });
+      netAct(a, { i: +d.i, n: +d.n || 1 });
+      pickedHouses = {};
       setTimeout(() => refreshModal(), 300);
       return true;
     }
@@ -7465,7 +7805,8 @@ function netIntercept(a, d) {
       return true;
     }
     if (a === 'bround' || a === 'sround') {
-      netAct(a, { g: +d.g });
+      netAct(a, { g: +d.g, n: +d.n || 1 });
+      pickedHouses = {};
       setTimeout(() => refreshModal(), 350);
       return true;
     }
@@ -7579,7 +7920,7 @@ function netLeave() {
     hostLost: false,
     stableG: null,
     away: {},
-    quitters: new Set(),
+    outAt: {},
   });
   $('#game').classList.remove('spect');
 }
@@ -7590,6 +7931,7 @@ Object.assign(ACTIONS, {
   },
   netCreate: () => connectOnce(netCreate),
   netJoin: () => connectOnce(netJoin),
+  netReturn: () => connectOnce(returnToRoom),
   netInvite: () => netInvite(),
   netStart: () => netStart(),
   netCancel: () => {
