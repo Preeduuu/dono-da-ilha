@@ -610,6 +610,9 @@
     var(--brd-art) 0 0 / 11px auto border-box,
     var(--brd) border-box;
 }
+.mini :is(.scene, .flags) {
+  display: var(--board-scene);
+}
 .mini .f {
   position: relative;
   margin-bottom: 26px;

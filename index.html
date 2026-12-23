@@ -5,17 +5,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://www.gstatic.com/firebasejs/ https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dono da Ilha</title>
-  <meta name="description" content="Jogo de tabuleiro grátis com as cidades do Maranhão. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
+  <meta name="description" content="Jogo de tabuleiro grátis com mapas engraçados. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/jogo.css?v=31034b3a">
+  <link rel="stylesheet" href="css/jogo.css?v=fd3fd942">
   <link rel="canonical" href="https://preeduuu.github.io/dono-da-ilha/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://preeduuu.github.io/dono-da-ilha/">
   <meta property="og:title" content="Dono da Ilha">
-  <meta property="og:description" content="Jogo de tabuleiro grátis com as cidades do Maranhão. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
+  <meta property="og:description" content="Jogo de tabuleiro grátis com mapas engraçados. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
   <meta property="og:image" content="https://preeduuu.github.io/dono-da-ilha/capa.jpg">
   <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -37,7 +37,7 @@
     <svg class="scene" aria-hidden="true"><use href="#ilha"/></svg>
     <svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg>
     <h1 class="f">Dono da Ilha</h1>
-    <p>Compre as cidades do Maranhão, feche conjuntos, levante hotel e quebre a banca dos amigos. Égua!</p>
+    <p id="map-about">Compre as cidades do Maranhão, feche conjuntos, levante hotel e quebre a banca dos amigos. Égua!</p>
   </header>
 
   <div class="setup">
@@ -85,19 +85,24 @@
 
     <section class="groups" aria-label="Opções da partida">
         <div class="preset">
+          <span class="lbl">Mapa</span>
+          <div class="pick maps" id="pick-map"></div>
+          <select id="r-map" hidden></select>
+        </div>
+        <div class="preset">
           <span class="lbl">Tipo de partida</span>
           <div class="pick" id="pick-preset"></div>
           <p class="hint" id="preset-about"></p>
         </div>
         <details class="group">
-          <summary><span><b>Mecânicas extras</b><small>Festas, ferryboat, missões e Dado do Boi</small></span></summary>
+          <summary><span><b>Mecânicas extras</b><small>Festas, viagens, missões e terceiro dado</small></span></summary>
           <div class="rules">
             <label class="rule">
-              <span><b>Festas da rodada</b><small>A cada 3 rodadas, uma festa muda a regra até a rodada acabar: São João, Noite de reggae, Maré alta…</small></span>
+              <span><b>Festas da rodada</b><small>A cada 3 rodadas, uma festa muda a regra até a rodada acabar</small></span>
               <input type="checkbox" class="sw" id="r-fest" checked>
             </label>
             <label class="rule">
-              <span><b>Ferryboat</b><small>Parou numa radiola ou aeroporto? Pague R$ 50 (de graça se for seu) e viaje até outro</small></span>
+              <span><b>Viagem</b><small>Parou numa radiola, aeroporto ou parecido? Pague R$ 50 (de graça se for seu) e viaje até outro</small></span>
               <input type="checkbox" class="sw" id="r-ferry" checked>
             </label>
             <label class="rule">
@@ -105,7 +110,7 @@
               <input type="checkbox" class="sw" id="r-miss" checked>
             </label>
             <label class="rule">
-              <span><b>Dado do Boi</b><small>Terceiro dado: soma 1 a 3 casas, dá R$ 50 ou o boi te leva até a próxima propriedade à venda</small></span>
+              <span><b>Terceiro dado</b><small>Soma 1 a 3 casas, dá R$ 50 ou te leva até a próxima propriedade à venda</small></span>
               <input type="checkbox" class="sw" id="r-boi" checked>
             </label>
             <label class="rule">
@@ -180,22 +185,11 @@
               <span><b>Ordem aleatória</b><small>Sorteia quem começa</small></span>
               <input type="checkbox" class="sw" id="r-rnd" checked>
             </label>
-            <label class="rule">
-              <span><b>Largada justa</b><small>Quem joga depois começa com R$ 60 a mais por lugar na fila, para compensar as cidades que já saíram</small></span>
-              <input type="checkbox" class="sw" id="r-fair" checked>
-            </label>
           </div>
         </details>
         <details class="group">
-          <summary><span><b>Mapa, visual e ritmo</b><small>Tema, velocidade, tempo por turno e dicas</small></span></summary>
+          <summary><span><b>Visual e ritmo</b><small>Tema, velocidade, tempo por turno e dicas</small></span></summary>
           <div class="rules">
-            <label class="rule">
-              <span><b>Mapa</b><small>Troca as cidades do tabuleiro</small></span>
-              <select class="sel" id="r-map">
-                <option value="ma" selected>Maranhão</option>
-                <option value="br">Capitais do Brasil</option>
-              </select>
-            </label>
             <label class="rule">
               <span><b>Visual</b></span>
               <select class="sel" id="r-skin"></select>
@@ -208,7 +202,7 @@
               </select>
             </label>
             <label class="rule">
-              <span><b>Tempo por turno</b><small>Ao zerar, o jogo age por você</small></span>
+              <span><b>Tempo por turno</b><small>Ao zerar, a vez passa para o próximo</small></span>
               <select class="sel" id="r-timer">
                 <option value="0" selected>Sem limite</option>
                 <option value="45">45 s</option>
@@ -253,17 +247,16 @@
       <div id="board">
         <div class="center" id="center">
           <svg class="scene" aria-hidden="true"><use href="#ilha"/></svg>
-          <svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg>
           <div class="csky">
-            <div class="clogo f">Dono da Ilha</div>
+            <div class="ccall f" id="ccall" aria-live="assertive"></div>
             <div class="cdice">
               <div class="d3" id="w1"><div class="cube" id="d1"></div></div>
               <div class="d3" id="w2"><div class="cube" id="d2"></div></div>
               <div class="bdie" id="w3" hidden></div>
             </div>
-            <div class="cturn" id="cturn"></div>
+            <button class="btn gold" id="croll" data-a="roll" hidden></button>
+            <div class="cfest" id="cfest" hidden></div>
           </div>
-          <div class="cfest" id="cfest" hidden></div>
           <div class="csea">
             <div class="cpot" id="cpot"></div>
             <div class="clog" id="clog"></div>
@@ -280,7 +273,7 @@
       <div class="chips" id="chips"></div>
       <div class="tools">
         <button class="btn sm" data-a="trade" id="btn-trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>Negociar</button>
-        <button class="btn sm" data-a="mine" id="btn-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Minhas cidades</button>
+        <button class="btn sm" data-a="mine" id="btn-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span id="btn-mine-label">Cidades</span></button>
         <button class="btn sm" data-a="shoutAsk" id="btn-shout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Falar</button>
       </div>
       <div id="hist"></div>
@@ -297,7 +290,7 @@
   <div id="tutb" hidden></div>
 </div>
 
-  <script src="js/jogo.js?v=acef9b0f"></script>
+  <script src="js/jogo.js?v=e5bdb454"></script>
   <script src="js/main.js"></script>
 <!-- No fim para não segurar a tela. As letras dos outros temas são baixadas em js/tela/skins.js -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wdth,wght@75..100,500..900&family=Shrikhand&display=swap">

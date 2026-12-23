@@ -5,7 +5,8 @@
    Ações     --gold principal · --ok secundária · --sel item escolhido · --bad perigo (cada uma com sua tinta)
    Tabuleiro --brd moldura · --line fresta · --tile casa · --corner canto · --tink --tmut textos
    Cena      --s-* cores da ilustração · --f1 a --f5 bandeirinhas e enfeites
-              --d-* peças da paisagem que aparecem (js/scenery.js)
+              --d-* peças da paisagem que aparecem (js/tela/scenery.js)
+   Meio      --board-scene mostra (block) ou tira (none) o desenho do tabuleiro · --center-ink texto do meio
    Outros    --font-title letra dos títulos · --bg-art textura do fundo */
 
 :root,
@@ -67,6 +68,9 @@
   --f3: #1f9d8f;
   --f4: #ffffff;
   --f5: #ef7d2d;
+  --board-scene: block;
+  --center-ink: #ffffff;
+  --center-gold: #ffd866;
   --d-flags: inline;
   --d-lace: none;
   --d-blooms: none;
@@ -646,4 +650,123 @@
   --s-ink: #081224;
   --s-door: #1b7a41;
   --d-party: none;
+}
+
+/* MEIO LIMPO: no tabuleiro ficam só a cor do tema, os dados e o botão */
+[data-skin='papel'] {
+  --bg: #3c4a63;
+  --p2: #f0f3f8;
+  --p3: #d5dce8;
+  --ink: #1b2436;
+  --soft: #364257;
+  --mut: #56627a;
+  --gold: #ffc42e;
+  --ok: #2f5fb3;
+  --sel: #2f5fb3;
+  --brd: #d5dce8;
+  --line: #c3ccda;
+  --tile: #ffffff;
+  --corner: #edf1f7;
+  --tink: #1b2436;
+  --tmut: #56627a;
+  --s-sky: #eef2f8;
+  --s-halo: #ffffff;
+  --s-title: #1b2436;
+  --s-title-edge: #ffffff;
+  --center-ink: #1b2436;
+  --center-gold: #7a4b00;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='rosinha'] {
+  --bg: #a8325f;
+  --field: #fff5f8;
+  --p2: #fdeef3;
+  --p3: #f5cfdc;
+  --ink: #4a1229;
+  --soft: #652940;
+  --mut: #86475e;
+  --money: #8a3d00;
+  --gold: #ffb3c9;
+  --gold-ink: #4a1229;
+  --ok: #a8325f;
+  --sel: #a8325f;
+  --brd: #f5cfdc;
+  --line: #eeb7ca;
+  --tile: #fffdfe;
+  --corner: #fde6ee;
+  --tink: #4a1229;
+  --tmut: #86475e;
+  --s-sky: #ffe6ee;
+  --s-halo: #fff2f6;
+  --s-title: #a8325f;
+  --s-title-edge: #ffffff;
+  --s-sea: #8c2a50;
+  --center-ink: #4a1229;
+  --center-gold: #a8325f;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='grafite'] {
+  color-scheme: dark;
+  --bg: #101317;
+  --field: #101317;
+  --p1: #1b2026;
+  --p2: #262d35;
+  --p3: #38414c;
+  --ink: #f2f5f8;
+  --soft: #d2d9e0;
+  --mut: #a9b4c0;
+  --money: #8be28f;
+  --gold: #8be28f;
+  --gold-ink: #0c2410;
+  --ok: #2c6fbf;
+  --sel: #8be28f;
+  --sel-ink: #0c2410;
+  --bad: #c93a4b;
+  --focus: #ffffff;
+  --brd: #0a0c0f;
+  --line: #0a0c0f;
+  --tile: #242a32;
+  --corner: #2f3740;
+  --tink: #f2f5f8;
+  --tmut: #a9b4c0;
+  --s-sky: #1b2026;
+  --s-halo: #262d35;
+  --s-title: #8be28f;
+  --s-title-edge: #101317;
+  --s-sea: #0d1c26;
+  --s-quay: #38414c;
+  --center-gold: #8be28f;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='mesa'] {
+  --bg: #123f2e;
+  --p2: #eff5f1;
+  --p3: #cfdfd6;
+  --ink: #16261e;
+  --soft: #33473c;
+  --mut: #51665a;
+  --ok: #17624a;
+  --sel: #17624a;
+  --brd: #0b2a1f;
+  --line: #0b2a1f;
+  --corner: #e4efe8;
+  --tink: #16261e;
+  --tmut: #51665a;
+  --s-sky: #1c6b4f;
+  --s-halo: #2a7d5f;
+  --s-title: #ffffff;
+  --s-title-edge: #0b2a1f;
+  --s-sea: #0f4634;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
 }

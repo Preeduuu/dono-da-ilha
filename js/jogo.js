@@ -53,68 +53,8 @@ const TILES = [
   { n: 'Taxa de Luxo', s: 'Luxo', k: 'tax', a: 100 },
   { n: 'São Paulo', uf: 'SP', k: 'prop', g: 7, p: 400, r: [50, 200, 600, 1400, 1700, 2000] },
 ];
-// Mapas: mesmo preço por posição, nomes diferentes
 const TILE_BASE = TILES.map((t) => ({ n: t.n, s: t.s, uf: t.uf, ic: t.ic })),
   GROUP_BASE = GROUPS.map((g) => g.n);
-const MAPS = {
-  ma: {
-    g: ['Interior', 'Baixada', 'Lençóis', 'Mearim', 'Centro', 'Sul', 'Polos', 'Ilha'],
-    t: {
-      1: ['Zé Doca'],
-      3: ['Presidente Dutra', 'Pres. Dutra'],
-      5: ['Radiola Raiz', 'Radiola Raiz', 'spk'],
-      6: ['Alcântara'],
-      8: ['Pinheiro'],
-      9: ['Viana'],
-      11: ['Tutóia'],
-      13: ['Barreirinhas'],
-      14: ['Chapadinha'],
-      12: ['Arraial do Boi', 'Arraial', 'star'],
-      15: ['Radiola Maré Alta', 'Maré Alta', 'spk'],
-      16: ['Pedreiras'],
-      18: ['Coroatá'],
-      19: ['Bacabal'],
-      21: ['Barra do Corda'],
-      23: ['Grajaú'],
-      24: ['Santa Inês'],
-      25: ['Radiola Pedrada', 'Pedrada', 'spk'],
-      26: ['Carolina'],
-      27: ['Balsas'],
-      28: ['Ferry-boat da Baía', 'Ferry-boat', 'ship'],
-      20: ['Férias nos Lençóis', 'Lençóis'],
-      29: ['Açailândia'],
-      31: ['Caxias'],
-      32: ['Timon'],
-      34: ['Imperatriz'],
-      35: ['Radiola Ilha Bela', 'Ilha Bela', 'spk'],
-      37: ['São José de Ribamar', 'Ribamar'],
-      39: ['São Luís'],
-    },
-  },
-};
-function applyMap(id) {
-  TILES.forEach((t, i) => Object.assign(t, TILE_BASE[i]));
-  for (const t of TILES) {
-    if (t.k === 'chance') t.n = 'Maré';
-    if (t.k === 'chest') t.n = 'Arraial';
-  }
-  GROUPS.forEach((g, k) => (g.n = GROUP_BASE[k]));
-  const m = MAPS[id];
-  if (!m) return;
-  m.g.forEach((n, k) => (GROUPS[k].n = n));
-  for (const k in m.t) {
-    const t = TILES[k],
-      v = m.t[k];
-    t.n = v[0];
-    t.s = v[1];
-    if (t.k === 'prop') t.uf = undefined;
-    if (v[2]) t.ic = v[2];
-  }
-  for (const t of TILES) {
-    if (t.k === 'chance') t.n = 'Maré';
-    if (t.k === 'chest') t.n = 'Arraial';
-  }
-}
 const GROUP_TILES = GROUPS.map((_, g) =>
   TILES.map((t, i) => (t.g === g && t.k === 'prop' ? i : -1)).filter((i) => i >= 0),
 );
@@ -122,8 +62,7 @@ const STATIONS = [5, 15, 25, 35];
 const OWNABLE = TILES.map((t, i) => (['prop', 'air', 'util'].includes(t.k) ? i : -1)).filter((i) => i >= 0);
 // ---- Tabuleiro grande (6+ jogadores): uma cidade a mais em cada cor, 48 casas ----
 const TILES_40 = TILES.map((t) => ({ ...t })),
-  BASE_40 = TILE_BASE.map((b) => ({ ...b })),
-  MAP_TILES_40 = MAPS.ma.t;
+  BASE_40 = TILE_BASE.map((b) => ({ ...b }));
 const EXTRA_AFTER = [3, 9, 14, 19, 24, 29, 34, 39]; // a cidade nova entra depois dessas casas (última cidade de cada cor)
 const EXTRA_BR = [
   ['Boa Vista', 'RR'],
@@ -135,49 +74,6 @@ const EXTRA_BR = [
   ['Campo Grande', 'MS', 'C. Grande'],
   ['Campinas', 'SP'],
 ];
-const EXTRA_MA = [
-  ['Santa Luzia'],
-  ['São Bento'],
-  ['Santo Amaro'],
-  ['Lago da Pedra', 'L. da Pedra'],
-  ['Arame'],
-  ['Estreito'],
-  ['Codó'],
-  ['Paço do Lumiar', 'Paço'],
-];
-/** Siglas para o tabuleiro inteiro na tela do celular. No mapa do Brasil vale a sigla do estado. */
-const INITIALS = {
-  'Zé Doca': 'ZDC',
-  'Presidente Dutra': 'PDT',
-  'Santa Luzia': 'STL',
-  Alcântara: 'ALC',
-  Pinheiro: 'PIN',
-  Viana: 'VIA',
-  'São Bento': 'SBE',
-  Tutóia: 'TUT',
-  Barreirinhas: 'BAR',
-  Chapadinha: 'CHA',
-  'Santo Amaro': 'STA',
-  Pedreiras: 'PED',
-  Coroatá: 'COR',
-  Bacabal: 'BAC',
-  'Lago da Pedra': 'LDP',
-  'Barra do Corda': 'BDC',
-  Grajaú: 'GRA',
-  'Santa Inês': 'STI',
-  Arame: 'ARA',
-  Carolina: 'CAR',
-  Balsas: 'BAL',
-  Açailândia: 'AÇA',
-  Estreito: 'EST',
-  Caxias: 'CAX',
-  Timon: 'TIM',
-  Imperatriz: 'IMP',
-  Codó: 'COD',
-  'São José de Ribamar': 'RIB',
-  'São Luís': 'SLZ',
-  'Paço do Lumiar': 'PAÇ',
-};
 let boardSize = 40;
 const boardIndex = (i) => (boardSize === 40 ? i : i + EXTRA_AFTER.filter((j) => j < i).length); // posição antiga (40) -> posição no tabuleiro atual
 const jailPos = () => boardSize / 4,
@@ -212,13 +108,6 @@ function setBoard(big) {
   });
   TILES.splice(0, TILES.length, ...nt);
   TILE_BASE.splice(0, TILE_BASE.length, ...nb);
-  const mt = {};
-  for (const k in MAP_TILES_40) mt[boardIndex(+k)] = MAP_TILES_40[k];
-  if (big)
-    EXTRA_AFTER.forEach((j, k) => {
-      mt[boardIndex(j) + 1] = EXTRA_MA[k][1] ? [EXTRA_MA[k][0], EXTRA_MA[k][1]] : [EXTRA_MA[k][0]];
-    });
-  MAPS.ma.t = mt;
   GROUPS.forEach((_, g) =>
     GROUP_TILES[g].splice(
       0,
@@ -236,43 +125,37 @@ function setBoard(big) {
   if (b) b.classList.toggle('big', big);
 }
 
-// Cartas: Surpresa (s) e Tesouro (t)
+// Efeito das cartas dos dois baralhos. O título e a história de cada uma estão no mapa (js/mapas/), na mesma ordem.
 const CARDS = {
   s: [
-    { k: 'goto', to: 0, t: 'Maré boa', d: 'A correnteza te levou até o Início. Receba R$ 200.' },
-    { k: 'goto', to: 39, t: 'Bora pro Centro' },
-    { k: 'goto', to: 27, t: 'Excursão do colégio' },
-    { k: 'goto', to: 13, t: 'Passeio de fim de semana' },
-    { k: 'near', t: 'Chamado pro reggae' },
-    { k: 'back', v: 3, t: 'Maré alta!', d: 'A maré subiu e você teve que voltar 3 casas.' },
-    { k: 'jail', t: 'Blitz na Litorânea', d: 'Vá direto para a Prisão, sem passar pelo Início.' },
-    { k: 'money', v: 50, t: 'Pix do primo', d: 'Seu primo pagou o que devia. Receba R$ 50.' },
-    { k: 'money', v: -15, t: 'Flanelinha', d: 'Estacionou na Praia Grande. Pague R$ 15.' },
-    { k: 'money', v: 150, t: 'Boi campeão', d: 'Seu boi ganhou o concurso do arraial. Receba R$ 150.' },
-    { k: 'each', v: 50, t: 'Rodada de juçara', d: 'Você pagou a juçara de todo mundo: R$ 50 para cada jogador.' },
-    {
-      k: 'repair',
-      h: 25,
-      H: 100,
-      t: 'Azulejo caiu do casarão',
-      d: 'Reforma geral: pague R$ 25 por casa e R$ 100 por hotel.',
-    },
-    { k: 'free', t: 'Habeas corpus', d: 'Guarde esta carta. Ela tira você da Prisão.' },
+    { k: 'goto', to: 0 },
+    { k: 'goto', to: 39 },
+    { k: 'goto', to: 27 },
+    { k: 'goto', to: 13 },
+    { k: 'near' },
+    { k: 'back', v: 3 },
+    { k: 'jail' },
+    { k: 'money', v: 50 },
+    { k: 'money', v: -15 },
+    { k: 'money', v: 150 },
+    { k: 'each', v: 50 },
+    { k: 'repair', h: 25, H: 100 },
+    { k: 'free' },
   ],
   t: [
-    { k: 'goto', to: 0, t: 'Volta pra casa', d: 'Avance até o Início e receba R$ 200.' },
-    { k: 'money', v: 200, t: 'Erro do banco', d: 'Erro do banco a seu favor. Receba R$ 200.' },
-    { k: 'money', v: -50, t: 'Dentista', d: 'Consulta no dentista. Pague R$ 50.' },
-    { k: 'money', v: 50, t: 'Cuxá na feira', d: 'Seu arroz de cuxá fez sucesso na feira. Receba R$ 50.' },
-    { k: 'free', t: 'Habeas corpus', d: 'Guarde esta carta. Ela tira você da Prisão.' },
-    { k: 'jail', t: 'Malha fina', d: 'A Receita te pegou. Vá direto para a Prisão.' },
-    { k: 'collect', v: 10, t: 'Aniversário com radiola', d: 'Teve festa com radiola. Receba R$ 10 de cada jogador.' },
-    { k: 'money', v: 100, t: 'Restituição do IR', d: 'Receba R$ 100.' },
-    { k: 'money', v: -100, t: 'Mensalidade venceu', d: 'Pague R$ 100 da faculdade.' },
-    { k: 'money', v: 25, t: 'Tocou no bumba-meu-boi', d: 'Cachê de tocador de matraca. Receba R$ 25.' },
-    { k: 'repair', h: 40, H: 115, t: 'Obra na rua', d: 'Pague R$ 40 por casa e R$ 115 por hotel.' },
-    { k: 'money', v: 100, t: 'Herança da tia de Alcântara', d: 'Receba R$ 100.' },
-    { k: 'money', v: -50, t: 'Seguro do carro', d: 'Pague R$ 50.' },
+    { k: 'goto', to: 0 },
+    { k: 'money', v: 200 },
+    { k: 'money', v: -50 },
+    { k: 'money', v: 50 },
+    { k: 'free' },
+    { k: 'jail' },
+    { k: 'collect', v: 10 },
+    { k: 'money', v: 100 },
+    { k: 'money', v: -100 },
+    { k: 'money', v: 25 },
+    { k: 'repair', h: 40, H: 115 },
+    { k: 'money', v: 100 },
+    { k: 'money', v: -50 },
   ],
 };
 
@@ -302,6 +185,10 @@ const ICON = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 21h8"/></svg>',
   ship: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v3h4l1 6 3 1-2.5 6.5c-1.4 0-2.6-.6-3.5-1.5-.9.9-2.1 1.5-3.5 1.5s-2.6-.6-3.5-1.5C7.1 16.9 5.9 17.5 4.5 17.5L2 12l3-1 1-6h5zm-3 5l-.6 3.4L12 9l4.6 1.4L16 7zM2 20c1.4 0 2.6-.6 3.5-1.5.9.9 2.1 1.5 3.5 1.5s2.6-.6 3.5-1.5c.9.9 2.1 1.5 3.5 1.5s2.6-.6 3.5-1.5c.9.9 2.1 1.5 3.5 1.5v2c-1.4 0-2.6-.4-3.5-1-.9.6-2.1 1-3.5 1s-2.6-.4-3.5-1c-.9.6-2.1 1-3.5 1s-2.6-.4-3.5-1c-.9.6-2.1 1-3.5 1z"/></svg>',
   spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><circle cx="12" cy="14.5" r="4"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/><circle cx="12" cy="6.8" r="1.7"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6M3 16h18v3M21 16v-2a4 4 0 00-4-4h-6v6"/><circle cx="7" cy="12" r="1.8"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="8.5" r="5"/><path d="M11.7 11.800L4 21l-1-1 8-8.500M12 5l7 7"/></svg>',
+  lift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M6.5 11L8 8.5 9.5 11M14.5 13l1.5 2.5 1.5-2.5"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 17v-4l2-1 2-5h9l3 5 2 1v4z"/><path d="M6 12h12"/><circle cx="7.5" cy="17.5" r="2" fill="currentColor"/><circle cx="16.5" cy="17.5" r="2" fill="currentColor"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 4-2 5-1M2 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 4-2 5-1"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h20l-2 3H4zM4 7l2.5 5L9 7zM10 7l2 5 2-5zM15 7l2.5 5L20 7z"/></svg>',
@@ -310,6 +197,824 @@ const ICON = {
   sndOff:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
 };
+
+;
+// =====================================================================
+// MAPAS: cada arquivo de js/mapas/ é um mapa completo (lugares, cartas,
+//    falas e festas). Preço, aluguel e efeito das cartas são iguais em
+//    todos: o que muda é a história.
+//
+//    Um lugar é escrito como 'Nome completo|Nome na casa|SIGLA'. A sigla
+//    aparece no tabuleiro inteiro em tela de celular.
+// =====================================================================
+const MAPS = {};
+
+/**
+ * Registra um mapa. As palavras do jogo são trocadas pelas dele em todos os textos:
+ *   place (feminina)  cidade       jail (feminina)  Prisão      jailed  preso
+ *   pass (masculina)  Habeas corpus  ride (masculina) ferryboat   guide (masculina) Boi
+ */
+function defineMap(id, map) {
+  const { place, jail, jailed, pass, ride, guide } = map.words;
+  const capital = (word) => word[0].toUpperCase() + word.slice(1);
+  map.swaps = [
+    [/cidade/g, place],
+    [/Cidade/g, capital(place)],
+    [/Prisão/g, jail],
+    [/\bpreso\b/g, jailed],
+    [/Habeas corpus/g, pass],
+    [/ferryboat/g, ride],
+    [/Ferryboat/g, capital(ride)],
+    [/\bBoi\b/g, guide],
+  ];
+  MAPS[id] = map;
+}
+const mapOrDefault = (id) => (Object.hasOwn(MAPS, id) ? id : 'br');
+/** Mapa da partida em andamento. */
+const currentMap = () => MAPS[mapOrDefault(game?.cfg.map)];
+const swapWords = (map, text) => map.swaps.reduce((t, [from, to]) => t.replace(from, to), String(text));
+/** Passa um texto para o vocabulário do mapa em jogo. Fora da partida, devolve igual. */
+const localize = (text) => (game ? swapWords(currentMap(), text) : text);
+
+/** Provocação do mapa para o momento, já com espaço antes. Só os mapas que xingam têm. */
+function taunt(moment) {
+  const lines = currentMap().taunts?.[moment];
+  return lines ? ` ${lines[randomInt(lines.length)]}` : '';
+}
+/** A chamada da vez não muda enquanto a pessoa pensa. */
+function turnTaunt() {
+  const lines = currentMap().taunts?.turn;
+  return lines ? `${lines[(game.rollN || 0) % lines.length]} ` : 'Sua vez! ';
+}
+
+/** Escreve no tabuleiro os nomes do mapa. */
+function applyMap(id) {
+  const map = MAPS[mapOrDefault(id)];
+  const rename = (tile, spec) => {
+    const [name, short, code] = spec.split('|');
+    Object.assign(tile, { n: name, s: short, uf: undefined, sg: code });
+  };
+  TILES.forEach((tile, i) => Object.assign(tile, TILE_BASE[i], { sg: TILE_BASE[i].uf }));
+  GROUPS.forEach((group, g) => (group.n = map.groups?.[g] ?? GROUP_BASE[g]));
+  map.places?.forEach((specs, g) => GROUP_TILES[g].forEach((i, k) => rename(TILES[i], specs[k])));
+  STATIONS.forEach((i, k) => {
+    if (map.stations) rename(TILES[i], map.stations[k]);
+    TILES[i].ic = map.station.icon;
+  });
+  const others = (kind) => TILES.filter((tile) => tile.k === kind);
+  others('util').forEach((tile, k) => {
+    if (!map.utils) return;
+    rename(tile, map.utils[k]);
+    tile.ic = map.utils[k].split('|')[2];
+  });
+  others('tax').forEach((tile, k) => map.taxes && rename(tile, map.taxes[k]));
+  others('chance').forEach((tile) => (tile.n = map.decks.s));
+  others('chest').forEach((tile) => (tile.n = map.decks.t));
+  if (map.vacation) rename(TILES[vacationPos()], map.vacation);
+  for (const i of [jailPos(), goToJailPos()])
+    for (const key of ['n', 's']) if (TILES[i][key]) TILES[i][key] = swapWords(map, TILES[i][key]);
+}
+
+/** O que a carta faz, por extenso. O mapa só conta a história. */
+function cardEffect(card) {
+  const { station } = currentMap();
+  switch (card.k) {
+    case 'money':
+      return `${card.v > 0 ? 'Receba' : 'Pague'} ${formatMoney(Math.abs(card.v))}.`;
+    case 'goto':
+      return card.to === 0
+        ? `Avance até o Início e receba ${formatMoney(200)}.`
+        : `Avance até ${TILES[boardIndex(card.to)].n}. Se passar pelo Início, receba ${formatMoney(200)}.`;
+    case 'near':
+      return station.fem ? `Avance até a ${station.one} mais próxima.` : `Avance até o ${station.one} mais próximo.`;
+    case 'back':
+      return `Volte ${card.v} casas.`;
+    case 'jail':
+      return 'Vá direto para a Prisão, sem passar pelo Início.';
+    case 'each':
+      return `Pague ${formatMoney(card.v)} para cada jogador.`;
+    case 'collect':
+      return `Receba ${formatMoney(card.v)} de cada jogador.`;
+    case 'repair':
+      return `Pague ${formatMoney(card.h)} por casa e ${formatMoney(card.H)} por hotel.`;
+    case 'free':
+      return 'Guarde esta carta. Ela tira você da Prisão.';
+  }
+  return '';
+}
+/** Título e texto da carta no mapa em jogo. */
+function cardText(deck, id) {
+  const [title, story] = currentMap().cards[deck][id];
+  return { t: localize(title), d: localize(`${story ? `${story} ` : ''}${cardEffect(CARDS[deck][id])}`) };
+}
+
+;
+defineMap('ma', {
+  name: 'Maranhão',
+  about: 'Compre as cidades do Maranhão, feche conjuntos, levante hotel e quebre a banca dos amigos. Égua!',
+  scene: 'ilha',
+  words: { place: 'cidade', jail: 'Prisão', jailed: 'preso', pass: 'Habeas corpus', ride: 'ferryboat', guide: 'Boi' },
+  station: { one: 'radiola', many: 'radiolas', fem: true, icon: 'spk' },
+  decks: { s: 'Maré', t: 'Arraial' },
+  pot: 'Cofre dos Lençóis',
+  ouch: 'Égua!',
+  groups: ['Interior', 'Baixada', 'Lençóis', 'Mearim', 'Centro', 'Sul', 'Polos', 'Ilha'],
+  places: [
+    ['Zé Doca|Zé Doca|ZDC', 'Presidente Dutra|Pres. Dutra|PDT', 'Santa Luzia|Santa Luzia|STL'],
+    ['Alcântara|Alcântara|ALC', 'Pinheiro|Pinheiro|PIN', 'Viana|Viana|VIA', 'São Bento|São Bento|SBE'],
+    ['Tutóia|Tutóia|TUT', 'Barreirinhas|Barreirinhas|BAR', 'Chapadinha|Chapadinha|CHA', 'Santo Amaro|Santo Amaro|STA'],
+    ['Pedreiras|Pedreiras|PED', 'Coroatá|Coroatá|COR', 'Bacabal|Bacabal|BAC', 'Lago da Pedra|L. da Pedra|LDP'],
+    ['Barra do Corda|Barra do Corda|BDC', 'Grajaú|Grajaú|GRA', 'Santa Inês|Santa Inês|STI', 'Arame|Arame|ARA'],
+    ['Carolina|Carolina|CAR', 'Balsas|Balsas|BAL', 'Açailândia|Açailândia|AÇA', 'Estreito|Estreito|EST'],
+    ['Caxias|Caxias|CAX', 'Timon|Timon|TIM', 'Imperatriz|Imperatriz|IMP', 'Codó|Codó|COD'],
+    ['São José de Ribamar|Ribamar|RIB', 'São Luís|São Luís|SLZ', 'Paço do Lumiar|Paço|PAÇ'],
+  ],
+  stations: [
+    'Radiola Raiz|Radiola Raiz',
+    'Radiola Maré Alta|Maré Alta',
+    'Radiola Pedrada|Pedrada',
+    'Radiola Ilha Bela|Ilha Bela',
+  ],
+  utils: ['Arraial do Boi|Arraial|star', 'Ferry-boat da Baía|Ferry-boat|ship'],
+  vacation: 'Férias nos Lençóis|Lençóis',
+  shouts: [
+    'Égua!',
+    'Vixe Maria…',
+    'Paga o que me deve!',
+    'Tá pávulo, né?',
+    'Bora logo, criatura!',
+    'Essa cidade é minha',
+    'Chora não',
+    'Me vende essa aí',
+    'Só de boa',
+    'Agora lascou',
+  ],
+  festivals: [
+    'São João',
+    'Noite de reggae',
+    'Bumba-meu-boi',
+    'Maré alta',
+    'Feriado prolongado',
+    'Alta temporada',
+    'Mutirão de obras',
+  ],
+  cards: {
+    s: [
+      ['Maré boa', 'A correnteza te levou.'],
+      ['Bora pro Centro', ''],
+      ['Excursão do colégio', ''],
+      ['Passeio de fim de semana', ''],
+      ['Chamado pro reggae', ''],
+      ['Maré alta!', 'A água subiu e não deu pra passar.'],
+      ['Blitz na Litorânea', 'O documento ficou em casa.'],
+      ['Pix do primo', 'Seu primo pagou o que devia.'],
+      ['Flanelinha', 'Você estacionou na Praia Grande.'],
+      ['Boi campeão', 'Seu grupo ganhou o concurso do arraial.'],
+      ['Rodada de juçara', 'A juçara de todo mundo é por sua conta.'],
+      ['Azulejo caiu do casarão', 'Reforma geral.'],
+      ['Habeas corpus', ''],
+    ],
+    t: [
+      ['Volta pra casa', ''],
+      ['Erro do banco', 'Pela primeira vez, a seu favor.'],
+      ['Dentista', 'Era só uma limpeza.'],
+      ['Cuxá na feira', 'Seu arroz de cuxá fez sucesso.'],
+      ['Habeas corpus', ''],
+      ['Malha fina', 'A Receita te achou.'],
+      ['Aniversário com radiola', 'Teve festa até de manhã.'],
+      ['Restituição do imposto', 'Caiu na conta.'],
+      ['Mensalidade venceu', 'A faculdade não esquece.'],
+      ['Tocou no bumba-meu-boi', 'Cachê de tocador de matraca.'],
+      ['Obra na rua', 'E sobrou pra você.'],
+      ['Herança da tia de Alcântara', 'Ela gostava de você.'],
+      ['Seguro do carro', ''],
+    ],
+  },
+});
+
+;
+// As capitais e os aeroportos já são os nomes de base do tabuleiro (js/base/data.js).
+defineMap('br', {
+  name: 'Brasil',
+  about: 'De Rio Branco a São Paulo: compre as capitais, junte aeroportos e deixe os amigos sem um real.',
+  scene: 'ilha',
+  words: {
+    place: 'cidade',
+    jail: 'Prisão',
+    jailed: 'preso',
+    pass: 'Habeas corpus',
+    ride: 'avião',
+    guide: 'Caramelo',
+  },
+  station: { one: 'aeroporto', many: 'aeroportos', fem: false, icon: 'air' },
+  decks: { s: 'Surpresa', t: 'Tesouro' },
+  pot: 'Cofre das Férias',
+  ouch: 'Eita!',
+  shouts: [
+    'Eita!',
+    'Meu Deus do céu…',
+    'Faz o Pix aí!',
+    'Tá se achando, hein?',
+    'Anda, meu filho!',
+    'Essa é minha',
+    'Aceita que dói menos',
+    'Me vende essa aí',
+    'Suave na nave',
+    'Deu ruim',
+  ],
+  festivals: [
+    'Festa da padroeira',
+    'Promoção de passagem',
+    'Décimo terceiro',
+    'Greve no banco',
+    'Feriadão',
+    'Carnaval',
+    'Feirão da construção',
+  ],
+  cards: {
+    s: [
+      ['Vento a favor', ''],
+      ['Reunião na Paulista', ''],
+      ['Excursão pra Brasília', ''],
+      ['Reggae em São Luís', ''],
+      ['Última chamada', 'Seu portão mudou, corra.'],
+      ['Esqueceu a carteira', 'Teve que voltar.'],
+      ['Lei seca', 'Foi só um bombom de licor, seu guarda.'],
+      ['Pix errado', 'E a pessoa mandou ficar com o troco.'],
+      ['Taxa de conveniência', 'Conveniente pra quem?'],
+      ['Bolão da firma', 'Desta vez você tinha entrado.'],
+      ['Rodada de pão de queijo', 'Você se empolgou e pagou pra mesa toda.'],
+      ['Infiltração', 'O pedreiro disse que era coisa simples.'],
+      ['Habeas corpus', ''],
+    ],
+    t: [
+      ['Saudade de casa', ''],
+      ['Erro do banco', 'Pela primeira vez, a seu favor.'],
+      ['Mala extraviada', 'Você teve que comprar tudo de novo.'],
+      ['Vendeu brigadeiro', 'Acabou em dez minutos.'],
+      ['Habeas corpus', ''],
+      ['Malha fina', 'A Receita te achou.'],
+      ['Vaquinha de aniversário', 'O bolo foi você quem comeu.'],
+      ['Restituição do imposto', 'Caiu na conta.'],
+      ['IPVA atrasado', 'Com juros.'],
+      ['Achou na calça', 'Nota esquecida no bolso.'],
+      ['Condomínio extra', 'Assembleia que ninguém foi.'],
+      ['Herança do tio-avô', 'Você nem sabia que ele existia.'],
+      ['Assinatura esquecida', 'Era teste grátis em 2019.'],
+    ],
+  },
+});
+
+;
+// Humor de duplo sentido, sem nada explícito. "adult" põe o 18+ no menu e tira a propaganda deste mapa.
+defineMap('sexy', {
+  name: 'Sexy Shop',
+  adult: true,
+  about:
+    'Uma loja discreta, sacola sem logo e quatro motéis na mesma avenida. Compre as prateleiras antes que alguém te reconheça.',
+  scene: 'cena-sexy',
+  words: {
+    place: 'prateleira',
+    jail: 'Seca',
+    jailed: 'na seca',
+    pass: 'Contatinho',
+    ride: 'táxi discreto',
+    guide: 'Cupido',
+  },
+  station: { one: 'motel', many: 'motéis', fem: false, icon: 'bed' },
+  decks: { s: 'Tentação', t: 'Sigilo' },
+  pot: 'Cofrinho do Prazer',
+  ouch: 'Ui!',
+  groups: ['Embalagens', 'Óleos', 'Fantasias', 'Jogos a dois', 'Íntimos', 'Acessórios', 'A pilha', 'Área VIP'],
+  places: [
+    ['Sacola sem logo|Sacola|SAC', 'Cupom do amigo|Cupom|CUP', 'Balinha ardida|Balinha|BLA'],
+    [
+      'Óleo que esquenta|Esquenta|ESQ',
+      'Óleo que esfria|Esfria|ESF',
+      'Vela aromática|Vela|VEL',
+      'Gel de morango|Morango|MOR',
+    ],
+    [
+      'Fantasia de bombeiro|Bombeiro|BOM',
+      'Fantasia de enfermeira|Enfermeira|ENF',
+      'Fantasia de marinheiro|Marinheiro|MAR',
+      'Fantasia de super-herói|Super-herói|SUP',
+    ],
+    [
+      'Dado do casal|Dado|DAD',
+      'Baralho ousado|Baralho|BAR',
+      'Roleta do beijo|Roleta|ROL',
+      'Verdade ou desafio|Desafio|DES',
+    ],
+    [
+      'Cueca de elefante|Cueca|CUE',
+      'Meia arrastão|Arrastão|ARR',
+      'Calcinha da sorte|Da sorte|SOR',
+      'Pijama do vovô|Pijama|PIJ',
+    ],
+    [
+      'Algema de pelúcia|Algema|ALG',
+      'Venda de cetim|Venda|VEN',
+      'Chicotinho de enfeite|Chicotinho|CHI',
+      'Peninha|Peninha|PEN',
+    ],
+    ['O Discreto|Discreto|DIS', 'O Barulhento|Barulhento|BRL', 'Turbo 3000|Turbo 3000|TUR', 'O Sem Fio|Sem Fio|FIO'],
+    ['Cabine 69|Cabine 69|C69', 'Sala VIP|Sala VIP|VIP', 'Estoque secreto|Estoque|EST'],
+  ],
+  stations: [
+    'Motel Sigilo|Sigilo',
+    'Motel Te Vi Lá|Te Vi Lá',
+    'Motel Só um Cochilo|Só Cochilo',
+    'Motel Pernoite|Pernoite',
+  ],
+  utils: ['Pilhas e Cia.|Pilhas|bolt', 'Lavanderia 24h|Lavanderia|drop'],
+  taxes: ['Taxa de sigilo|Sigilo', 'Imposto da luxúria|Luxúria'],
+  vacation: 'Lua de mel|Lua de mel',
+  shouts: [
+    'Ui!',
+    'Que vergonha…',
+    'Paga, gostosura!',
+    'Tá animadinho, hein?',
+    'Vai logo que eu tô sem tempo, amor',
+    'Essa prateleira é minha',
+    'Chora no travesseiro',
+    'Me empresta essa aí?',
+    'É presente, tá?',
+    'Acabou a pilha',
+  ],
+  festivals: [
+    'Semana dos namorados',
+    'Pernoite em promoção',
+    'Brinde da casa',
+    'Dor de cabeça',
+    'Família em casa',
+    'Sexta à noite',
+    'Reforma do quarto',
+  ],
+  cards: {
+    s: [
+      ['Mensagem de "tá acordado?"', 'Você saiu correndo.'],
+      ['Convite pra área VIP', 'A senha é o seu nome.'],
+      ['Curiosidade', 'Você só ia dar uma olhadinha.'],
+      ['Emergência na enfermaria', 'Alguém pediu atendimento.'],
+      ['Clima esquentou', ''],
+      ['Era a sua sogra na porta', 'Meia-volta, disfarça.'],
+      ['Mandou no grupo da família', 'Não deu tempo de apagar.'],
+      ['Devolução sem perguntas', 'Tamanho errado, acontece.'],
+      ['Embrulho discreto', 'O papel pardo é cobrado à parte.'],
+      ['Vendedor do mês', 'Você explicou o produto bem demais.'],
+      ['Amigo secreto da firma', 'Seu presente parou a festa. Desculpas custam caro.'],
+      ['A cama quebrou', 'E a do vizinho de baixo também.'],
+      ['Contatinho', 'Sempre bom ter um guardado.'],
+    ],
+    t: [
+      ['Deu um calorão', ''],
+      ['Cobrança em dobro', 'O banco devolveu sem falar o nome da loja.'],
+      ['Mau jeito nas costas', 'Você disse ao médico que foi na academia.'],
+      ['Aula de dança sensual', 'Sua aluna mais nova tem 74 anos.'],
+      ['Contatinho', 'Sempre bom ter um guardado.'],
+      ['Esqueceu o aniversário de namoro', 'De novo.'],
+      ['Chá de lingerie', 'Todo mundo ajudou.'],
+      ['Vendeu a coleção', 'Sem uso, na caixa, juram.'],
+      ['Jantar romântico', 'E a pessoa pediu lagosta.'],
+      ['Troco no provador', 'Ninguém voltou pra buscar.'],
+      ['Espelho no teto', 'O pedreiro cobrou pelo silêncio.'],
+      ['Herança da tia moderna', 'O baú dela tinha senha.'],
+      ['Conta do motel', 'Quem mexeu no frigobar?'],
+    ],
+  },
+});
+
+;
+defineMap('boteco', {
+  name: 'Boteco',
+  about: 'Garanta as melhores mesas, dispute o karaokê e fuja da saideira. Fiado só amanhã.',
+  scene: 'cena-boteco',
+  words: {
+    place: 'mesa',
+    jail: 'Ressaca',
+    jailed: 'de ressaca',
+    pass: 'Café forte',
+    ride: 'mototáxi',
+    guide: 'Garçom',
+  },
+  station: { one: 'karaokê', many: 'karaokês', fem: false, icon: 'mic' },
+  decks: { s: 'Saideira', t: 'Fiado' },
+  pot: 'Caixinha do Garçom',
+  ouch: 'Garçom, socorro!',
+  groups: ['Tira-gosto', 'Espetinhos', 'Caldos', 'Frituras', 'Cachaças', 'Cervejas', 'Drinques', 'Balcão'],
+  places: [
+    ['Amendoim|Amendoim|AMD', 'Ovo colorido|Ovo colorido|OVO', 'Azeitona|Azeitona|AZE'],
+    [
+      'Espetinho de gato|De gato|GAT',
+      'Queijo coalho|Queijo|QUE',
+      'Coraçãozinho|Coração|COR',
+      'Pão de alho|Pão de alho|PÃO',
+    ],
+    ['Caldo de feijão|Feijão|FEI', 'Mocotó|Mocotó|MOC', 'Caldo de ovos|De ovos|CDO', 'Sarapatel|Sarapatel|SAR'],
+    ['Pastel de vento|De vento|PAS', 'Torresmo|Torresmo|TOR', 'Bolinho de ontem|De ontem|BOL', 'Mandioca|Mandioca|MAN'],
+    [
+      'Cachaça da Vó|Da Vó|VÓ',
+      'Amansa Sogra|Amansa Sogra|AMS',
+      'Mel com Limão|Mel e Limão|MEL',
+      'A do Santo|Do Santo|STO',
+    ],
+    ['Litrão|Litrão|LIT', 'Trincando|Trincando|TRI', 'Chope sem Espuma|Sem Espuma|CHO', 'Latinha Quente|Latinha|LAT'],
+    ['Caipirinha|Caipirinha|CAI', 'Rabo de Galo|Rabo de Galo|RAB', 'Batida de Coco|Batida|BAT', 'Quentão|Quentão|QTÃ'],
+    ['Banco do Seu Zé|Seu Zé|ZÉ', 'Cadeira Cativa|Cativa|CAT', 'Mesa de Sinuca|Sinuca|SIN'],
+  ],
+  stations: [
+    'Karaokê da Neide|Neide',
+    'Karaokê do Sofrido|Sofrido',
+    'Karaokê Desafinado|Desafinado',
+    'Karaokê Só Brega|Só Brega',
+  ],
+  utils: ['Freezer da Esquina|Freezer|bolt', 'Depósito de Gelo|Gelo|drop'],
+  taxes: ['Dez por cento|Os 10%', 'Couvert artístico|Couvert'],
+  vacation: 'Happy hour|Happy hour',
+  shouts: [
+    'Desce mais uma!',
+    'Traz a conta…',
+    'Cadê o meu, caloteiro?',
+    'Já tá alegrinho, né?',
+    'Bebe e joga!',
+    'Essa mesa é minha',
+    'Afoga no copo',
+    'Me passa essa mesa',
+    'Só mais uma e eu vou',
+    'Fechou a conta',
+  ],
+  festivals: [
+    'Rodízio da casa',
+    'Noite do karaokê',
+    'Rodada grátis',
+    'Fila no banheiro',
+    'Segunda-feira',
+    'Final do campeonato',
+    'Puxadinho novo',
+  ],
+  cards: {
+    s: [
+      ['Lembrou da chave', 'Ficou lá no começo.'],
+      ['Seu lugar de sempre', 'Já deixaram o copo.'],
+      ['Alguém pagou', 'E tá trincando.'],
+      ['Sopa cura tudo', ''],
+      ['Chamaram seu nome no palco', 'Você nem lembra de ter se inscrito.'],
+      ['Banheiro é pra lá', 'Você errou a porta.'],
+      ['Misturou tudo', 'Cerveja, cachaça e licor de menta.'],
+      ['Ganhou na purrinha', 'Três palitinhos e muita fé.'],
+      ['Couvert do violão', 'Ele tocou uma música só.'],
+      ['Campeão de sinuca', 'Na sorte, mas vale.'],
+      ['"Essa é por minha conta!"', 'Você gritou alto demais.'],
+      ['Cadeira de plástico', 'Quebraram todas dançando.'],
+      ['Café forte', 'Sem açúcar, pra acordar.'],
+    ],
+    t: [
+      ['Pediu a saideira', 'E ela te levou de volta.'],
+      ['Conta errada', 'Cobraram do outro e devolveram pra você.'],
+      ['Pendura de março', 'O dono anota tudo.'],
+      ['Vendeu espetinho', 'Você virou o churrasqueiro da noite.'],
+      ['Café forte', 'Sem açúcar, pra acordar.'],
+      ['Ligou pro ex', 'E cantou no telefone.'],
+      ['Aniversário no bar', 'Teve vela no torresmo.'],
+      ['Devolveram o casco', 'Eram muitos.'],
+      ['Quebrou o copo', 'Era a coleção da dona.'],
+      ['Gorjeta', 'Confundiram você com o garçom.'],
+      ['Goteira no salão', 'Cai bem em cima da sua mesa.'],
+      ['Aposta com o cunhado', 'Ele pagou, tem testemunha.'],
+      ['Multa do som', 'O vizinho ligou de novo.'],
+    ],
+  },
+});
+
+;
+defineMap('firma', {
+  name: 'A Firma',
+  about: 'Suba do almoxarifado à diretoria, cobre aluguel dos colegas e escape da reunião que podia ser um e-mail.',
+  scene: 'cena-firma',
+  words: {
+    place: 'sala',
+    jail: 'Reunião',
+    jailed: 'em reunião',
+    pass: 'Atestado',
+    ride: 'elevador',
+    guide: 'Chefe',
+  },
+  station: { one: 'elevador', many: 'elevadores', fem: false, icon: 'lift' },
+  decks: { s: 'E-mail', t: 'Cafezinho' },
+  pot: 'Caixinha da Firma',
+  ouch: 'Corta do meu bônus!',
+  groups: ['Subsolo', 'Recepção', 'Financeiro', 'Marketing', 'Informática', 'Vendas', 'RH', 'Diretoria'],
+  places: [
+    ['Almoxarifado|Almoxarife|ALM', 'Vaga do estagiário|Estagiário|EST', 'Arquivo morto|Arquivo|ARQ'],
+    [
+      'Catraca|Catraca|CAT',
+      'Crachá esquecido|Crachá|CRA',
+      'Sofá da espera|Sofá|SOF',
+      'Planta de plástico|Plantinha|PLA',
+    ],
+    [
+      'Planilha final|Planilha|PLN',
+      'Planilha final 2|Planilha 2|PL2',
+      'Agora vai final|Agora vai|AGV',
+      'Reembolso|Reembolso|REE',
+    ],
+    [
+      'Brainstorm|Brainstorm|BRA',
+      'Logo maior|Logo maior|LOG',
+      'Post do dia|Post do dia|POS',
+      'Coffee break|Coffee|COF',
+    ],
+    [
+      'Já reiniciou?|Reiniciou?|REI',
+      'Senha no post-it|Senha|SEN',
+      'Impressora|Impressora|IMP',
+      'Cabo solto|Cabo solto|CAB',
+    ],
+    ['Meta do mês|Meta|MET', 'Meta dobrada|Meta dobrada|MDB', 'Cliente chato|Cliente|CLI', 'Comissão|Comissão|COM'],
+    [
+      'Clima organizacional|Clima|CLM',
+      'Feedback|Feedback|FEE',
+      'Dinâmica de grupo|Dinâmica|DIN',
+      'Vale-refeição|Vale|VAL',
+    ],
+    ['Vaga coberta|Vaga coberta|VAG', 'Sala do dono|Sala do dono|DON', 'Frigobar|Frigobar|FRI'],
+  ],
+  stations: [
+    'Elevador Social|Social',
+    'Elevador de Serviço|Serviço',
+    'Elevador Quebrado|Quebrado',
+    'Elevador do Dono|Do Dono',
+  ],
+  utils: ['Ar-condicionado|Ar gelado|bolt', 'Bebedouro|Bebedouro|drop'],
+  taxes: ['Desconto em folha|Desconto', 'Vaquinha do bolo|Vaquinha'],
+  vacation: 'Férias vencidas|Férias',
+  shouts: [
+    'Conforme meu último e-mail…',
+    'Vou pedir as contas',
+    'Cadê meu reembolso?',
+    'Puxa-saco!',
+    'O prazo era ontem!',
+    'Essa sala é minha',
+    'Fala com o RH',
+    'Me repassa essa demanda',
+    'Já são seis horas?',
+    'Fui desligado',
+  ],
+  festivals: [
+    'Auditoria',
+    'Manutenção dos elevadores',
+    'Bônus coletivo',
+    'Folha atrasada',
+    'Sexta com feriado',
+    'Fechamento do mês',
+    'Obra no andar',
+  ],
+  cards: {
+    s: [
+      ['Volta do almoço', 'Bata o ponto.'],
+      ['O dono quer te ver', 'Leve um caderninho.'],
+      ['Dobraram a meta', 'E você nem tinha batido a primeira.'],
+      ['Versão nova da planilha', 'Esqueça todas as outras.'],
+      ['Vai subir?', ''],
+      ['Esqueceu o crachá', 'Volte pra buscar.'],
+      ['Convite: alinhamento rápido', 'Duração: três horas.'],
+      ['Reembolso aprovado', 'Só levou oito meses.'],
+      ['Multa da biblioteca da firma', 'Ninguém sabia que tinha uma.'],
+      ['Funcionário do mês', 'Sua foto está no elevador.'],
+      ['Respondeu a todos', 'Agora o almoço é por sua conta.'],
+      ['Troca das cadeiras', 'A ergonomia chegou.'],
+      ['Atestado', 'Dois dias, com carimbo.'],
+    ],
+    t: [
+      ['Esqueceu o celular na mesa', ''],
+      ['Depósito duplicado', 'O financeiro ainda não viu.'],
+      ['Café na camisa', 'Bem no dia da apresentação.'],
+      ['Vendeu trufa no setor', 'Até o diretor comprou.'],
+      ['Atestado', 'Dois dias, com carimbo.'],
+      ['"Tem cinco minutinhos?"', 'Nunca são cinco.'],
+      ['Vaquinha do seu aniversário', 'Teve bolo de padaria.'],
+      ['Hora extra', 'Desta vez pagaram.'],
+      ['Curso obrigatório', 'Por sua conta, claro.'],
+      ['Moedas da máquina de café', 'Ela devolveu a mais.'],
+      ['Mudança de layout', 'As paredes agora são de vidro.'],
+      ['Participação nos lucros', 'Existe mesmo.'],
+      ['Amigo secreto', 'Você tirou o chefe.'],
+    ],
+  },
+});
+
+;
+defineMap('churrasco', {
+  name: 'Churrasco em família',
+  about: 'Domingo na casa da vó: garanta uma cadeira na sombra, vigie a carne e não deixe sobrar a louça pra você.',
+  scene: 'cena-churrasco',
+  words: {
+    place: 'cadeira',
+    jail: 'Louça',
+    jailed: 'na louça',
+    pass: 'Lava-louças',
+    ride: 'Fusca do vô',
+    guide: 'Tio',
+  },
+  station: { one: 'carro', many: 'carros', fem: false, icon: 'car' },
+  decks: { s: 'Fofoca', t: 'Marmita' },
+  pot: 'Vaquinha da Carne',
+  ouch: 'Ô, minha Nossa Senhora!',
+  groups: ['Saladas', 'Farofas', 'Criançada', 'Tias', 'Cunhados', 'Carnes', 'Visitas', 'Casa da Vó'],
+  places: [
+    ['Alface murcha|Alface|ALF', 'Maionese no sol|Maionese|MAI', 'Vinagrete|Vinagrete|VIN'],
+    [
+      'Farofa de ovo|De ovo|FOV',
+      'Farofa com passas|Com passas|PSS',
+      'Farofa da tia|Da tia|FTI',
+      'Arroz de forno|Arroz|ARZ',
+    ],
+    [
+      'Piscina de plástico|Piscina|PIS',
+      'Bola no vizinho|Bola|BLA',
+      'Primo que chora|Primo|PRI',
+      'Videogame|Videogame|VID',
+    ],
+    [
+      '"E os namorados?"|Namorados?|NAM',
+      '"Como cresceu!"|Cresceu!|CRE',
+      '"Tá magrinho!"|Magrinho!|MAG',
+      '"Já casou?"|Já casou?|CAS',
+    ],
+    [
+      'Cunhado folgado|Folgado|FOL',
+      'Cunhado investidor|Investidor|INV',
+      'Cunhado do som|Do som|SOM',
+      'Cunhado que sumiu|Sumiu|SUM',
+    ],
+    ['Linguiça|Linguiça|LIN', 'Asinha|Asinha|ASI', 'Costela de 12h|Costela|COS', 'Coração de frango|Coração|COR'],
+    ['Vizinho do cheiro|Vizinho|VIZ', 'Namorada nova|Namorada|NOV', 'Primo rico|Primo rico|RIC', 'Penetra|Penetra|PEN'],
+    ['Rede da varanda|Rede|RED', 'Cozinha da Vó|Cozinha|VÓ', 'Quintal|Quintal|QUI'],
+  ],
+  stations: ['Uno com Escada|Uno', 'Kombi da Tia|Kombi', 'Corsa Rebaixado|Corsa', 'Carro do Ovo|Do Ovo'],
+  utils: ['Extensão da churrasqueira|Extensão|bolt', 'Mangueira do quintal|Mangueira|drop'],
+  taxes: ['Rateio da carne|Rateio', 'Gelo e carvão|Carvão'],
+  vacation: 'Soneca na rede|Soneca',
+  shouts: [
+    'Olha a carne!',
+    'Queimou tudo…',
+    'Cadê o dinheiro da carne?',
+    'Tá todo metido, né?',
+    'Joga, menino!',
+    'Essa cadeira é minha',
+    'Vai chorar pra vó',
+    'Me dá esse lugar aí',
+    'É pavê ou pacumê?',
+    'Sobrou a louça pra mim',
+  ],
+  festivals: [
+    'Mesa farta',
+    'Todo mundo de carro',
+    'A vó deu um dinheirinho',
+    'Acabou o gás',
+    'Soneca coletiva',
+    'Chegou visita',
+    'Mutirão no quintal',
+  ],
+  cards: {
+    s: [
+      ['Esqueceu o refrigerante', 'Volte lá no portão.'],
+      ['A vó te chamou', 'E quando ela chama, vai.'],
+      ['Cheiro de asinha', 'Você foi pelo faro.'],
+      ['Brincar com as crianças', 'Elas escolheram você.'],
+      ['Alguém trancou a rua', 'Tem que tirar o carro.'],
+      ['Assunto de política', 'Você deu três passos pra trás.'],
+      ['Elogiou a cozinha', 'Então ganhou a esponja.'],
+      ['Vendeu rifa pra família', 'Ninguém escapou.'],
+      ['Pegadinha do tio', 'Era pavê. Você pagou pra ver.'],
+      ['Campeão do dominó', 'Bateu de buchada.'],
+      ['Trouxe só o apetite', 'Agora vai buscar mais carne.'],
+      ['A bola quebrou a janela', 'Todas elas.'],
+      ['Lava-louças', 'Herança em vida.'],
+    ],
+    t: [
+      ['Despedida que não acaba', 'Você deu tchau e voltou pro começo.'],
+      ['Dinheiro no pote de sorvete', 'Desta vez não era feijão.'],
+      ['Multa por estacionar na grama', 'O vô não perdoa.'],
+      ['Vendeu a marmita', 'Que a tia tinha feito pra você.'],
+      ['Lava-louças', 'Herança em vida.'],
+      ['Foi o último a levantar', 'Regra é regra.'],
+      ['Parabéns pra você', 'Cantaram duas vezes.'],
+      ['O tio pagou o empréstimo', 'De 2008.'],
+      ['Compra do mês no cartão', 'O cunhado disse que ia pagar.'],
+      ['Moeda no sofá', 'Junto com um controle remoto.'],
+      ['Puxadinho do quintal', 'O cunhado conhece um pedreiro.'],
+      ['Primo rico bebeu demais', 'E saiu distribuindo.'],
+      ['Presente do afilhado', 'Você tinha esquecido.'],
+    ],
+  },
+});
+
+;
+// O mapa que xinga quem joga. É zoeira de amigo: nada sobre raça, religião, corpo ou orientação.
+// "taunts" são as provocações que acompanham os avisos (função taunt, em js/base/maps.js).
+defineMap('xingo', {
+  name: 'Boca Suja',
+  about: 'O tabuleiro que te xinga. Errou, pagou, demorou? Vai ouvir. Não jogue se você chora fácil, seu frouxo.',
+  scene: 'cena-xingo',
+  words: {
+    place: 'ofensa',
+    jail: 'Cadeia',
+    jailed: 'preso',
+    pass: 'Advogado de porta',
+    ride: 'busão',
+    guide: 'Mala',
+  },
+  station: { one: 'ônibus', many: 'ônibus', fem: false, icon: 'car' },
+  decks: { s: 'Bronca', t: 'Desaforo' },
+  pot: 'Cofre dos Trouxas',
+  ouch: 'Toma, trouxa!',
+  groups: ['Leves', 'Preguiçosos', 'Lisos', 'Da roça', 'Dos bichos', 'Sem noção', 'Pesados', 'Da sua mãe'],
+  places: [
+    ['Bobão|Bobão|BOB', 'Songamonga|Songamonga|SON', 'Pamonha|Pamonha|PAM'],
+    ['Encostado|Encostado|ENC', 'Lesma|Lesma|LES', 'Folgado|Folgado|FOL', 'Peso morto|Peso morto|PES'],
+    ['Pé-rapado|Pé-rapado|PÉ', 'Caloteiro|Caloteiro|CAL', 'Mão de vaca|Mão de vaca|MÃO', 'Falido|Falido|FAL'],
+    ['Cabeça oca|Cabeça oca|OCA', 'Jacu|Jacu|JAC', 'Tapado|Tapado|TAP', 'Porteira|Porteira|POR'],
+    ['Anta|Anta|ANT', 'Cabeça de bagre|Bagre|BAG', 'Jumento|Jumento|JUM', 'Mula manca|Mula manca|MUL'],
+    ['Sem noção|Sem noção|SEM', 'Cara de pau|Cara de pau|PAU', 'Metido|Metido|MET', 'Chato de galocha|Galocha|GAL'],
+    ['Traste|Traste|TRA', 'Desgraça|Desgraça|DES', 'Canalha|Canalha|CAN', 'Praga|Praga|PRA'],
+    ['Vergonha da mãe|Vergonha|VER', 'Filho da mãe|Da mãe|FDM', 'Preferido é o outro|O outro|OUT'],
+  ],
+  stations: ['Busão Lotado|Lotado', 'Busão Atrasado|Atrasado', 'Busão Sem Freio|Sem Freio', 'Busão Errado|Errado'],
+  utils: ['Curto-circuito|Curto|bolt', 'Balde de água fria|Água fria|drop'],
+  taxes: ['Imposto de otário|De otário', 'Multa por burrice|Burrice'],
+  vacation: 'Vai ver se eu tô na esquina|Na esquina',
+  shouts: [
+    'Seu bocó!',
+    'Que burrice a minha…',
+    'Paga, seu caloteiro!',
+    'Tá se achando, ô metido?',
+    'Joga, sua lesma!',
+    'Essa ofensa é minha, otário',
+    'Chora, bebê',
+    'Passa pra cá, mão de vaca',
+    'Tô nem aí pra vocês',
+    'Tô liso, me deixem',
+  ],
+  festivals: [
+    'Lavação de roupa suja',
+    'Greve de ônibus',
+    'Esmola pra todo mundo',
+    'Ninguém merece você',
+    'Bandeira branca',
+    'Barraco na rua',
+    'Vai trabalhar, vagabundo',
+  ],
+  taunts: {
+    turn: [
+      'Anda, sua lesma!',
+      'É tu, cabeça de bagre.',
+      'Acorda, pamonha!',
+      'Joga logo, criatura inútil.',
+      'Vai, faz besteira de novo.',
+      'Tua vez, projeto de rico.',
+    ],
+    broke: ['Fez uma pergunta e a carteira respondeu: não.', 'Tá liso, hein?', 'Nem pra isso tem dinheiro.'],
+    rent: ['Bem feito, seu trouxa!', 'Quem manda ser burro?', 'Chora mais que tá pouco.', 'Obrigado, otário!'],
+    jail: ['Já foi tarde!', 'Lugar de traste é aí.', 'Sua mãe já sabia.', 'Cela com seu nome na porta.'],
+    tax: ['Até o governo ri de você.', 'Otário paga dobrado.', 'Se fosse esperto, desviava.'],
+    pass: ['Mão de vaca!', 'Frouxo!', 'Economizando pra quê, ô miserável?'],
+    lost: ['Já vai tarde, peso morto!', 'Nem pra perder presta.', 'Pede dinheiro pra sua mãe.'],
+  },
+  cards: {
+    s: [
+      ['Volta pro começo, burro', 'Você nem devia ter saído.'],
+      ['Sua mãe tá chamando', 'E tá com o chinelo na mão.'],
+      ['Achou que era esperto', 'Vai passar vergonha em outro lugar.'],
+      ['Convite por pena', 'Só te chamaram porque sobrou lugar.'],
+      ['Corre, sedentário!', 'O busão não espera por traste.'],
+      ['Andou errado, anta', 'O mapa tava de cabeça pra baixo.'],
+      ['Xingou o guarda', 'Parabéns, gênio.'],
+      ['Ficaram com dó', 'Pega essa esmola e some.'],
+      ['Taxa de chatice', 'Seus amigos votaram. Foi unânime.'],
+      ['Até relógio parado acerta', 'Aproveita, que não vai se repetir.'],
+      ['Peça desculpas pra todo mundo', 'Você sabe o que fez.'],
+      ['Você mesmo construiu, né?', 'Dá pra ver. Tá tudo torto.'],
+      ['Advogado de porta', 'Tão ruim quanto o cliente.'],
+    ],
+    t: [
+      ['Some daqui', 'Vai dar uma volta.'],
+      ['O banco errou', 'Alguém tinha que ser mais tapado que você.'],
+      ['Consulta com especialista', 'Ele disse que burrice não tem cura.'],
+      ['Vendeu a dignidade', 'Valia menos do que você pensava.'],
+      ['Advogado de porta', 'Tão ruim quanto o cliente.'],
+      ['Seus amigos te entregaram', 'Nem demoraram.'],
+      ['Vaquinha pra você ir embora', 'Todo mundo contribuiu feliz.'],
+      ['Indenização por danos morais', 'Leu este tabuleiro inteiro, coitado.'],
+      ['Caiu no golpe do Pix', 'O príncipe não existia, bocó.'],
+      ['Achou moeda no chão', 'Finalmente um salário.'],
+      ['O vizinho reclamou da fachada', 'E da sua cara também.'],
+      ['Herança de quem não te conhecia', 'Só podia.'],
+      ['Aposta contra você mesmo', 'E ainda perdeu.'],
+    ],
+  },
+});
 
 ;
 // =====================================================================
@@ -457,6 +1162,10 @@ const SOUNDS = {
     [1047, 0.28],
   ],
   click: [[720, 0.03]],
+  turn: [
+    [587, 0.09],
+    [880, 0.18],
+  ],
   shout: [
     [500, 0.04],
     [760, 0.05],
@@ -511,7 +1220,7 @@ const currentPlayer = () => game.players[game.turn];
 const activePlayers = () => game.players.filter((p) => !p.bk);
 const isOwn = (i) => OWNABLE.includes(i);
 const ownedBy = (pid) => OWNABLE.filter((i) => game.props[i].o === pid);
-const houseCost = (i) => Math.round(GROUPS[TILES[i].g].hc * (festKey() === 'obra' ? 0.5 : 1));
+const houseCost = (i) => Math.round(GROUPS[TILES[i].g].hc * (festKey() === 'works' ? 0.5 : 1));
 const nameTag = (p) => `\u27e6${p.id}\u27e7`;
 const logToHtml = (h) =>
   escapeHtml(h).replace(/\u27e6(\d)\u27e7/g, (_, i) => {
@@ -699,27 +1408,28 @@ const canManageNow = () =>
 // FESTAS DA RODADA: mudam uma regra até a rodada acabar
 // =====================================================================
 const FESTIVALS = [
-  { k: 'sj', n: 'São João', d: () => `Aluguel em dobro nas cidades ${GROUPS[game.fest.g].n} até o fim da rodada.` },
+  { k: 'group', d: () => `Aluguel em dobro no conjunto ${GROUPS[game.fest.g].n} até o fim da rodada.` },
   {
-    k: 'reggae',
-    n: 'Noite de reggae',
-    d: () => `Aluguel ${game.cfg.map === 'ma' ? 'das radiolas' : 'dos aeroportos'} em dobro nesta rodada.`,
+    k: 'station',
+    d: () => `Aluguel ${currentMap().station.fem ? 'das' : 'dos'} ${currentMap().station.many} em dobro nesta rodada.`,
   },
-  { k: 'boi', n: 'Bumba-meu-boi', d: () => 'Festa na ilha: todo mundo recebeu R$ 100.' },
-  { k: 'mare', n: 'Maré alta', d: () => 'Quem passar pelo Início nesta rodada não recebe os R$ 200.' },
-  { k: 'feriado', n: 'Feriado prolongado', d: () => 'Aluguel pela metade em tudo nesta rodada.' },
-  { k: 'temp', n: 'Alta temporada', d: () => 'Turistas na ilha: aluguel das cidades +50% nesta rodada.' },
-  { k: 'obra', n: 'Mutirão de obras', d: () => 'Casas e hotéis custam metade do preço nesta rodada.' },
+  { k: 'gift', d: () => 'Todo mundo recebeu R$ 100.' },
+  { k: 'nosalary', d: () => 'Quem passar pelo Início nesta rodada não recebe os R$ 200.' },
+  { k: 'half', d: () => 'Aluguel pela metade em tudo nesta rodada.' },
+  { k: 'boom', d: () => 'Aluguel das cidades +50% nesta rodada.' },
+  { k: 'works', d: () => 'Casas e hotéis custam metade do preço nesta rodada.' },
 ];
+/** O nome da festa vem do mapa, na mesma ordem da lista acima. */
+const festName = () => currentMap().festivals[game.fest.i];
 const festKey = () => (game && game.fest ? FESTIVALS[game.fest.i].k : '');
 function festMultiplier(i) {
   const k = festKey(),
     t = TILES[i];
   if (!k) return 1;
-  if (k === 'sj') return t.k === 'prop' && t.g === game.fest.g ? 2 : 1;
-  if (k === 'reggae') return t.k === 'air' ? 2 : 1;
-  if (k === 'feriado') return 0.5;
-  if (k === 'temp') return t.k === 'prop' ? 1.5 : 1;
+  if (k === 'group') return t.k === 'prop' && t.g === game.fest.g ? 2 : 1;
+  if (k === 'station') return t.k === 'air' ? 2 : 1;
+  if (k === 'half') return 0.5;
+  if (k === 'boom') return t.k === 'prop' ? 1.5 : 1;
   return 1;
 }
 function startFest() {
@@ -733,9 +1443,9 @@ function startFest() {
   const owned = [0, 1, 2, 3, 4, 5, 6, 7].filter((g) => GROUP_TILES[g].some((j) => game.props[j].o != null));
   game.fest = { i, g: owned.length ? owned[randomInt(owned.length)] : randomInt(8) };
   const f = FESTIVALS[i];
-  if (f.k === 'boi') for (const q of activePlayers()) q.money += 100;
-  log(`Festa da rodada: ${f.n}. ${f.d()}`);
-  burst(f.n, f.d(), '#d6245c', true);
+  if (f.k === 'gift') for (const q of activePlayers()) q.money += 100;
+  log(`Festa da rodada: ${festName()}. ${f.d()}`);
+  burst(festName(), f.d(), '#d6245c', true);
   playSound('win');
 }
 
@@ -754,7 +1464,7 @@ const MISSIONS = [
   {
     k: 'air',
     r: 300,
-    n: () => `Ter 2 ${game.cfg.map === 'ma' ? 'radiolas' : 'aeroportos'}`,
+    n: () => `Ter 2 ${currentMap().station.many}`,
     ok: (p) => countKind(p.id, 'air') >= 2,
     pg: (p) => `${countKind(p.id, 'air')}/2`,
   },
@@ -845,42 +1555,25 @@ function canSeeMission(p) {
 
 ;
 // =====================================================================
-// CARTAS DE MARÉ E DE ARRAIAL
+// CARTAS DOS DOIS BARALHOS
 // =====================================================================
 let pendingCard = null;
 function drawCard(p, deck, done) {
   const d = game.decks[deck],
     id = d.shift(),
-    c0 = CARDS[deck][id];
-  const c = {
-    ...c0,
-    d:
-      c0.d ||
-      (c0.k === 'near'
-        ? game.cfg.map === 'ma'
-          ? 'Avance até a radiola mais próxima.'
-          : 'Avance até o aeroporto mais próximo.'
-        : `Avance até ${TILES[boardIndex(c0.to)].n}. Se passar pelo Início, receba R$ 200.`),
-  };
+    c = { ...CARDS[deck][id], ...cardText(deck, id) };
   if (c.k !== 'free') d.push(id);
-  log(`${nameTag(p)} tirou ${deck === 's' ? 'Maré' : 'Arraial'}: ${c.t}`);
+  log(`${nameTag(p)} tirou ${currentMap().decks[deck]}: ${c.t}`);
   playSound('card');
   if (!p.isBot && NET.on && !isMine(p)) {
-    const f0 = () => applyCard(p, c, deck, id, done);
-    pendingCard = f0;
+    pendingCard = () => applyCard(p, c, deck, id, done); // só anda quando a pessoa confirmar no aparelho dela
     game.ui = { k: 'card', pid: p.id, deck, t: c.t, d: c.d };
     toast(`${escapeHtml(p.name)}: ${c.t}`, p);
-    schedule(() => {
-      if (pendingCard === f0) {
-        if (game.ui && game.ui.k === 'card') game.ui = null;
-        pendingCard = null;
-        f0();
-      }
-    }, 2600);
+    netPush(); // sem isto a carta não chega ao aparelho de quem tirou
   } else if (!p.isBot) {
     pendingCard = () => applyCard(p, c, deck, id, done);
     openModal(
-      `<div class="cardv" style="--cc:${deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${deck === 's' ? 'Carta de Maré' : 'Carta de Arraial'}</small><h3 class="f">${c.t}</h3><p>${c.d}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
+      `<div class="cardv" style="--cc:${deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${currentMap().decks[deck]}</small><h3 class="f">${c.t}</h3><p>${c.d}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
       { lock: true },
     );
   } else {
@@ -984,32 +1677,22 @@ function startTurn() {
   applyRotation();
   follow();
 }
-/** Joga por quem deixou o tempo acabar ou saiu da sala. */
-function autoAct(why) {
+/** O tempo da vez acabou: a vez passa, sem jogar pela pessoa. */
+function timeUp() {
   const p = currentPlayer();
-  why = why || `Tempo esgotado: o jogo agiu por ${escapeHtml(p.name)}`;
-  resetClock();
-  if (pendingCard && game.ui && game.ui.k === 'card') {
-    game.ui = null;
-    const f = pendingCard;
+  if (pendingCard) {
+    const confirm = pendingCard;
     pendingCard = null;
-    toast(why, p);
-    return f();
+    game.ui = null;
+    closeModal(true);
+    resetClock();
+    return confirm(); // carta não tem escolha
   }
-  if (modalKind !== 'auction' && !modalLock) closeModal();
-  toast(why, p);
-  switch (game.phase) {
-    case 'roll':
-      return roll();
-    case 'action':
-      return passBuy();
-    case 'end':
-      return finishTurn();
-    case 'debt':
-      botRaise(p);
-      if (settleIfCovered(p)) return enterPhase('end');
-      return bankrupt(p);
-  }
+  if (!['roll', 'action', 'end'].includes(game.phase)) return; // devendo, a mesa espera a pessoa resolver
+  if (!modalLock) closeModal();
+  toast(`Acabou o tempo de ${escapeHtml(p.name)}: a vez passou`, p);
+  game.again = false;
+  endTurn();
 }
 
 let forcedDice = null; // o tutorial combina os dados do próximo lance
@@ -1145,7 +1828,7 @@ function walk(p, steps, dir, cb) {
     p.pos = (p.pos + dir + boardSize) % boardSize;
     n--;
     if (dir > 0 && p.pos === 0) {
-      if (festKey() === 'mare') log(`Maré alta: ${nameTag(p)} passou pelo Início sem receber`);
+      if (festKey() === 'nosalary') log(`${festName()}: ${nameTag(p)} passou pelo Início sem receber`);
       else {
         p.money += 200;
         log(`${nameTag(p)} passou pelo Início e recebeu ${formatMoney(200)}`);
@@ -1180,21 +1863,21 @@ function landOn(p, done) {
   if (t.k === 'tax') {
     charge(p, t.a, null);
     log(`${nameTag(p)} pagou ${formatMoney(t.a)} de ${t.n}`);
-    toast(`${escapeHtml(p.name)} pagou ${formatMoney(t.a)} de ${t.n}`, p);
+    toast(`${escapeHtml(p.name)} pagou ${formatMoney(t.a)} de ${t.n}.${taunt('tax')}`, p);
     playSound('bad');
   } else if (t.k === 'free') {
     if (game.cfg.pot && game.pot > 0) {
       const x = game.pot;
       game.pot = 0;
       p.money += x;
-      const cn = game.cfg.map === 'ma' ? 'Cofre dos Lençóis' : 'Cofre das Férias';
+      const cn = currentMap().pot;
       log(`${nameTag(p)} levou o ${cn}: ${formatMoney(x)}!`);
       burst('+' + formatMoney(x), `${escapeHtml(p.name)} levou o ${cn}`, '#e0820b', true);
       playSound('win');
     } else log(`${nameTag(p)} está de Férias`);
   } else if (t.k === 'gojail') {
     sendToJail(p);
-    toast(`${escapeHtml(p.name)} foi para a Prisão`, p);
+    toast(`${escapeHtml(p.name)} foi para a Prisão.${taunt('jail')}`, p);
   } else if (t.k === 'chance') return drawCard(p, 's', done);
   else if (t.k === 'chest') return drawCard(p, 't', done);
   else if (isOwn(i)) {
@@ -1211,11 +1894,16 @@ function landOn(p, done) {
         statsOf(o.id).rr += r;
         game.tileRent[i] = (game.tileRent[i] || 0) + r;
         if (r >= 150 && !p.isBot)
-          burst('-' + formatMoney(r), `Égua! Aluguel de ${t.n} para ${escapeHtml(o.name)}`, '#e5384f', false);
+          burst(
+            '-' + formatMoney(r),
+            `${currentMap().ouch} Aluguel de ${t.n} para ${escapeHtml(o.name)}`,
+            '#e5384f',
+            false,
+          );
         else if (r >= 150 && !o.isBot)
           burst('+' + formatMoney(r), `${escapeHtml(p.name)} pagou aluguel em ${t.n}`, '#16a34a', true);
         log(`${nameTag(p)} pagou ${formatMoney(r)} de aluguel para ${nameTag(o)}`);
-        toast(`${escapeHtml(p.name)} pagou ${formatMoney(r)} para ${escapeHtml(o.name)}`, p);
+        toast(`${escapeHtml(p.name)} pagou ${formatMoney(r)} para ${escapeHtml(o.name)}.${taunt('rent')}`, p);
         playSound('bad');
         vibrate(30);
         if (r >= 150) {
@@ -1243,9 +1931,9 @@ function ferryModal() {
   const p = currentPlayer();
   if (!canFerry(p)) return;
   const c = ferryCost(p),
-    nm = game.cfg.map === 'ma' ? 'radiola' : 'aeroporto';
+    { one, fem } = currentMap().station;
   openModal(
-    `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para outra ${nm}</h3></div>
+    `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para ${fem ? 'outra' : 'outro'} ${one}</h3></div>
     <div style="display:grid;gap:8px">${STATIONS.filter((i) => i !== p.pos)
       .map((i) => {
         const P = game.props[i],
@@ -1355,7 +2043,7 @@ function buy() {
   vibrate(15);
   if (!p.isBot) {
     seeTip('action');
-    if (!(t.k === 'prop' && ownsSet(p.id, t.g))) burst('É teu!', t.n, tileColor(i), true);
+    if (!(t.k === 'prop' && ownsSet(p.id, t.g))) burst('É teu!', t.n, tileColor(i), false);
   }
   checkSet(p.id, i);
   botComment(p, 'paid');
@@ -1366,10 +2054,11 @@ function passBuy() {
   const p = currentPlayer();
   if (!p.isBot) seeTip('action');
   log(`${nameTag(p)} não comprou ${TILES[p.pos].n}`);
+  if (!p.isBot && taunt('pass')) toast(`${escapeHtml(p.name)} não comprou.${taunt('pass')}`, p);
   enterPhase('end');
-  if (!p.isBot && game.phase === 'end') finishTurn();
+  if (!p.isBot && game.phase === 'end') endTurn(); // com dupla, a pessoa ainda toca em Rolar de novo
 }
-/** Encerra a vez do humano. Se ele tirou dupla, já rola de novo. */
+/** Encerra a vez. Com dupla o botão diz "Rolar de novo", então os dados já saem. */
 function finishTurn() {
   if (game.phase !== 'end') return;
   const p = currentPlayer(),
@@ -1411,8 +2100,8 @@ function useFree() {
 function dropDeadOffers() {
   if (game.tq) game.tq = game.tq.filter((q) => !game.players[q.from].bk && !game.players[q.to].bk);
 }
-function bankrupt(p) {
-  // tudo volta para o banco, livre para comprar de novo
+/** Tira o jogador da partida: tudo o que era dele volta ao banco, livre para comprar de novo. */
+function removePlayer(p) {
   for (const i of ownedBy(p.id)) {
     game.props[i] = { o: null, h: 0, m: false };
     delete game.paid[i];
@@ -1422,17 +2111,49 @@ function bankrupt(p) {
   p.bk = true;
   p.money = 0;
   p.jail = false;
-  game.debts = [];
-  game.again = false;
   game.out.push(p.id);
+  dropDeadOffers();
+}
+function bankrupt(p) {
+  removePlayer(p);
   log(`${nameTag(p)} faliu!`);
   burst('Quebrou!', `${escapeHtml(p.name)} faliu`, '#4a4362', false);
-  toast(`${escapeHtml(p.name)} faliu. As cidades voltaram ao banco e podem ser compradas de novo.`, p);
+  toast(`${escapeHtml(p.name)} faliu. As cidades voltaram ao banco e podem ser compradas de novo.${taunt('lost')}`, p);
   playSound('bad');
   vibrate([40, 60, 40]);
+  closeSeat(p);
+}
+/** Depois que alguém sai: acaba a partida, passa a vez ou só segue o jogo. */
+function closeSeat(p) {
   if (activePlayers().length <= 1) return gameOver();
   if (game.cfg.mode === 'bots' && !activePlayers().some((q) => !q.isBot)) return gameOver('Você faliu');
-  endTurn();
+  if (p === currentPlayer()) {
+    game.debts = [];
+    game.again = false;
+    return endTurn();
+  }
+  for (const debt of game.debts) if (debt.to === p.id) debt.to = null;
+  render();
+  save();
+}
+/** Alguém deixou a partida. Devolve false se o jogo está no meio de uma jogada e é preciso tentar de novo. */
+function leaveMatch(p) {
+  if (p.bk) return true;
+  if (game.phase === 'offer' && game.offer.to === p.id) answerOffer(false);
+  if (pendingCard && p === currentPlayer()) {
+    pendingCard = null;
+    game.ui = null;
+  } else if (!STABLE.has(game.phase)) return false;
+  const had = ownedBy(p.id).length;
+  removePlayer(p);
+  p.left = true;
+  log(`${nameTag(p)} saiu da partida`);
+  toast(
+    `${escapeHtml(p.name)} saiu${had ? '. As cidades voltaram ao banco e podem ser compradas de novo' : ' da partida'}.`,
+    p,
+  );
+  closeSeat(p);
+  return true;
 }
 
 ;
@@ -1469,7 +2190,7 @@ function clockTick() {
     return;
   }
   renderClock(left);
-  if (left <= 0) autoAct();
+  if (left <= 0) timeUp();
 }
 
 ;
@@ -2169,9 +2890,6 @@ function save() {
     store.set(KEY_SAVE, lastSave);
   } catch (e) {}
 }
-/** Quem joga primeiro escolhe as cidades antes. Com R$ 60 a mais por lugar na fila, a chance de vencer se iguala
- *  (medido com testes/equilibrio.js). */
-const FAIR_START_BONUS = 60;
 function newState(cfg, players) {
   const big = players.length >= 6;
   setBoard(big);
@@ -2179,7 +2897,6 @@ function newState(cfg, players) {
   for (const i of OWNABLE) props[i] = { o: null, h: 0, m: false };
   const log0 = ['A partida começou. Boa sorte!'];
   const paid = {};
-  if (cfg.fair) players.forEach((p, order) => (p.money += order * FAIR_START_BONUS));
   if (cfg.duel) {
     cfg = { ...cfg, lim: cfg.lim && cfg.lim < 25 ? cfg.lim : 25 };
     const pool = shuffle(OWNABLE.filter((i) => TILES[i].k === 'prop'));
@@ -2263,7 +2980,7 @@ function launch(state) {
   game.stats = game.stats || {};
   game.tileRent = game.tileRent || {};
   game.paid = game.paid || {};
-  game.cfg.map = game.cfg.map || 'br';
+  game.cfg.map = mapOrDefault(game.cfg.map);
   if (game.miss && !Object.keys(game.miss).length)
     for (const p of game.players) game.miss[p.id] = p.bk || game.missN[p.id] >= 3 ? null : drawMission(p);
   for (const k in lastMoney) delete lastMoney[k];
@@ -2651,7 +3368,7 @@ const INK_WOBBLE = `<filter id="tremido" x="-5%" y="-5%" width="110%" height="11
 /** O grão é um azulejo pequeno repetido: calcular o ruído na cena inteira travava os celulares. */
 const GRAIN_TILE = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 1.55"/></filter><rect width="160" height="160" filter="url(#g)"/></svg>`;
 const PRINT_EFFECTS = `${INK_WOBBLE}<pattern id="grao" width="160" height="160" patternUnits="userSpaceOnUse"><image width="160" height="160" href="data:image/svg+xml,${encodeURIComponent(GRAIN_TILE)}"/></pattern>`;
-const SCENE = `<symbol id="ilha" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice">
+const SCENE = `<symbol id="ilha" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice"><g style="transform:translateY(var(--drop,0px))">
   <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
   <g style="filter:var(--wobble)">${piece('sun', `${SUN_RAYS}<circle cx="${SUN.x}" cy="${SUN.y}" r="${SUN.r}" fill="var(--s-sun)"/>`, 'inline')}${piece('clouds', CLOUDS, 'inline')}
   ${piece('doily', drawDoily())}${piece('mesas', MESAS)}${piece('dunes', DUNES, 'inline')}
@@ -2660,13 +3377,118 @@ const SCENE = `<symbol id="ilha" viewBox="0 0 800 800" preserveAspectRatio="xMid
   ${piece('party', LAMP + RADIOLA + BOI, 'inline')}${piece('garden', GARDEN)}${piece('cactus', cactus(50, 568, 1.05) + cactus(752, 568, 0.8) + cactus(-90, 568, 0.9) + cactus(900, 568, 1))}
   <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.500"/><rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
   ${piece('waves', WAVES, 'inline')}${piece('pitch', PITCH)}${piece('birds', FLOCK)}${piece('waders', WADERS)}${piece('ship', SHIP)}${piece('boat', SAILBOAT, 'inline')}</g>
-  <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/>
+  <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/></g>
 </symbol>`;
 const GARLAND = `<symbol id="enfeite" viewBox="0 0 800 150" preserveAspectRatio="xMidYMin meet"><g style="filter:var(--wobble)">
   ${piece('flags', FLAGS, 'inline')}${piece('bulbs', BULBS)}${piece('lace', LACE_EDGE)}
   ${piece('blooms', `${BRANCH}<g transform="translate(800 0) scale(-1 1)">${BRANCH}</g>`)}</g>
 </symbol>`;
 $('#art').innerHTML += PRINT_EFFECTS + SCENE + GARLAND;
+
+;
+// =====================================================================
+// CENAS DOS MAPAS ENGRAÇADOS: um desenho por mapa, com as cores do tema.
+//    Mesmo quadro da ilha (scenery.js): rua em y = 566 e chão embaixo,
+//    onde ficam o cofre e o último acontecimento. Na partida o desenho encolhe
+//    e desce (--art e --drop, em css/board.css) para caber embaixo dos dados.
+// =====================================================================
+const OUTLINE = 'stroke="var(--s-ink)" stroke-width="3" stroke-linejoin="round"';
+const block = (x, y, w, h, fill, extra = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${OUTLINE} ${extra}/>`;
+const lettering = (x, y, size, text, fill = 'var(--s-trim)') =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${fill}" style="font-family:var(--font-title)">${text}</text>`;
+/** Toldo listrado com a barra recortada. */
+const awning = (x, y, w, stripes, a, b) => {
+  const s = w / stripes;
+  return `<g ${OUTLINE}>${drawTimes(stripes, (k) => `<path d="M${x + k * s} ${y}h${s}v44q${-s / 2} 22 ${-s} 0z" fill="${k % 2 ? b : a}"/>`)}</g>`;
+};
+const HEART = 'M0 30C-44 0 -34 -34 -12 -34Q0 -34 0 -20Q0 -34 12 -34C34 -34 44 0 0 30z';
+
+const SEXY_SHOP = `${block(130, 326, 540, 240, 'var(--s-wall3)')}
+  ${block(170, 270, 460, 66, 'var(--s-ink)', 'rx="8"')}${lettering(400, 320, 46, 'Sexy Shop', 'var(--f1)')}
+  <path d="${HEART}" transform="translate(196 304) scale(.5)" fill="var(--f2)"/><path d="${HEART}" transform="translate(604 304) scale(.5)" fill="var(--f2)"/>
+  ${awning(130, 340, 540, 12, 'var(--f2)', 'var(--s-trim)')}
+  ${block(166, 418, 236, 122, 'var(--s-glass)')}
+  <path d="M168 420h64q-6 70 -64 118zM400 420h-64q6 70 64 118z" fill="var(--f2)" ${OUTLINE}/>
+  <path d="${HEART}" transform="translate(284 486) scale(1.1)" fill="var(--f1)" ${OUTLINE}/>
+  ${block(446, 414, 104, 152, 'var(--s-ink)')}
+  ${drawTimes(7, (k) => `<path d="M${453 + k * 14} 416q${k % 2 ? 7 : -7} 74 0 148" stroke="var(--f${(k % 2) + 1})" stroke-width="9" fill="none"/>`)}
+  <circle cx="610" cy="462" r="36" fill="var(--s-trim)" ${OUTLINE}/>${lettering(610, 474, 32, '18+', 'var(--s-ink)')}
+  <path d="M590 566v-46h44v46z" fill="#b98a57" ${OUTLINE}/><path d="M600 520q0 -16 12 -16t12 16" fill="none" ${OUTLINE}/>`;
+
+const beer = (x, y) =>
+  `<path d="M${x} ${y}v-34q0 -8 5 -12v-14h9v14q5 4 5 12v34z" fill="var(--s-roof)" ${OUTLINE}/><path d="M${x + 1} ${y - 26}h17v14h-17z" fill="var(--f1)"/>`;
+const plasticTable = (x) => `${beer(x + 10, 508)}${beer(x + 52, 508)}
+  <path d="M${x - 6} 508h96v10h-96zM${x + 6} 518l-8 48M${x + 78} 518l8 48" fill="var(--f1)" ${OUTLINE}/>
+  <path d="M${x - 46} 470v96M${x - 46} 528h34v38M${x + 130} 470v96M${x + 130} 528h-34v38" fill="none" stroke="var(--f1)" stroke-width="9" stroke-linejoin="round"/>`;
+const BOTECO = `${block(110, 336, 580, 230, 'var(--s-wall2)')}
+  ${block(210, 268, 380, 70, 'var(--s-roof)', 'rx="6"')}${lettering(400, 322, 48, 'Boteco')}
+  ${awning(110, 346, 580, 10, 'var(--f3)', 'var(--s-trim)')}
+  ${block(286, 416, 228, 150, 'var(--s-door)')}
+  <path d="M296 452h208M296 486h208" stroke="var(--s-trunk)" stroke-width="7"/>
+  ${drawTimes(8, (k) => `<path d="M${304 + k * 25} 449v-17q0 -4 4 -6v-6h5v6q4 2 4 6v17z" fill="var(--f${(k % 3) + 1})"/>`)}
+  ${block(276, 508, 248, 58, 'var(--s-trunk)')}
+  ${block(548, 412, 116, 62, 'var(--s-ink)')}${lettering(606, 438, 19, 'Fiado só')}${lettering(606, 462, 19, 'amanhã')}
+  ${plasticTable(150)}${plasticTable(566)}`;
+
+const officeWindow = (col, row) => {
+  const lit = (col * 7 + row * 5) % 4 === 0;
+  return `<rect x="${258 + col * 50}" y="${306 + row * 42}" width="36" height="28" fill="${lit ? 'var(--f1)' : 'var(--s-glass)'}" stroke="var(--s-ink)" stroke-width="2"/>`;
+};
+const FIRMA = `${block(60, 430, 170, 136, 'var(--s-wall4)')}${block(570, 400, 180, 166, 'var(--s-wall1)')}
+  ${drawTimes(6, (k) => `<rect x="${80 + (k % 3) * 48}" y="${450 + Math.floor(k / 3) * 44}" width="32" height="26" fill="var(--s-glass)"/><rect x="${590 + (k % 3) * 50}" y="${422 + Math.floor(k / 3) * 46}" width="34" height="28" fill="var(--s-glass)"/>`)}
+  ${block(234, 286, 332, 280, 'var(--s-trim)')}
+  ${block(270, 250, 260, 52, 'var(--s-door)')}${lettering(400, 291, 40, 'A Firma')}
+  ${drawTimes(24, (k) => officeWindow(k % 6, Math.floor(k / 6)))}
+  ${block(340, 482, 120, 84, 'var(--s-dune2)')}<path d="M400 482v84" ${OUTLINE}/>
+  <path d="M360 516l8 -11l8 11zM424 509l8 11l8 -11z" fill="var(--s-ink)"/>
+  <path d="M260 566v-30M260 536q-24 -6 -24 -30q22 2 24 30q4 -34 26 -34q0 28 -26 34" fill="var(--s-leaf)" ${OUTLINE}/>
+  <path d="M500 566v-30M500 536q-24 -6 -24 -30q22 2 24 30q4 -34 26 -34q0 28 -26 34" fill="var(--s-leaf)" ${OUTLINE}/>`;
+
+const skewer = (y) => `<path d="M512 ${y}h176" stroke="var(--s-ink)" stroke-width="4"/>
+  ${drawTimes(4, (k) => `<rect x="${538 + k * 30}" y="${y - 11}" width="25" height="22" rx="7" fill="${k % 2 ? 'var(--f5)' : 'var(--s-roof)'}" stroke="var(--s-ink)" stroke-width="2"/>`)}`;
+const CHURRASCO = `${block(96, 412, 250, 154, 'var(--s-wall2)')}
+  <path d="M70 416L221 318L372 416z" fill="var(--s-roof)" ${OUTLINE}/>
+  ${block(196, 470, 58, 96, 'var(--s-door)')}${block(122, 452, 50, 46, 'var(--s-glass)')}${block(280, 452, 50, 46, 'var(--s-glass)')}
+  <path d="M356 440Q440 482 520 430" fill="none" ${OUTLINE}/>
+  <path d="M384 455l40 11l-4 50l-36 -9zM440 466l42 -10l5 40l-42 9z" fill="var(--f3)" ${OUTLINE}/>
+  <path d="M590 300q-30 -30 0 -58t0 -56M632 306q-26 -28 4 -54t-2 -52" fill="none" stroke="var(--s-halo)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M556 402l24 -92h56l24 92z" fill="var(--s-wall1)" ${OUTLINE}/>
+  ${block(530, 400, 156, 166, 'var(--s-wall1)')}
+  <path d="M530 432h156M530 536h156M582 402v30M634 402v30M556 536v30M608 536v30M660 536v30" stroke="var(--s-ink)" stroke-width="2"/>
+  ${block(546, 440, 124, 90, 'var(--s-ink)')}<path d="M552 528q14 -34 24 -8q12 -34 24 -4q14 -30 24 2q14 -26 40 10z" fill="var(--f2)"/>
+  ${skewer(458)}${skewer(486)}
+  <path d="M396 528h104v9h-104zM408 537v29M488 537v29" fill="var(--s-trim)" ${OUTLINE}/><path d="M424 528q24 -30 48 0z" fill="var(--s-leaf)" ${OUTLINE}/>`;
+
+const balloon = (x, y, w, h, tail, text, size, fill, ink) =>
+  `<path d="M${x} ${y}h${w}v${h}h${-w * 0.55}l${tail} 34l${-tail * 0.4 - w * 0.12} -34H${x}z" fill="${fill}" ${OUTLINE}/>${lettering(x + w / 2, y + h * 0.7, size, text, ink)}`;
+/** Balão de gibi com pontas, para o palavrão que ninguém lê. */
+const burstBalloon = (cx, cy, points) =>
+  `M${drawTimes(points * 2, (k) => {
+    const turn = (k / points) * Math.PI,
+      far = k % 2 ? 0.76 : 1 + wobble(k + 3, 0.16);
+    return `${k ? 'L' : ''}${(cx + Math.cos(turn) * 236 * far).toFixed(0)} ${(cy + Math.sin(turn) * 124 * far).toFixed(0)}`;
+  })}z`;
+const BOCA_SUJA = `<path d="${burstBalloon(408, 372, 15)}" fill="var(--f1)" ${OUTLINE}/>${lettering(408, 400, 82, '#@%&amp;!', 'var(--s-ink)')}
+  ${balloon(66, 488, 176, 58, -26, 'Bocó!', 38, 'var(--s-trim)', 'var(--s-ink)')}${balloon(556, 484, 176, 58, 26, 'Anta!', 38, 'var(--f2)', 'var(--s-trim)')}
+  <g transform="translate(396 526) rotate(-14)" ${OUTLINE}><path d="M-58 -13L34 -46V46L-58 15z" fill="var(--f2)"/><path d="M34 -46q22 46 0 92z" fill="var(--s-trim)"/><path d="M-76 -14h20v29h-20z" fill="var(--s-ink)"/><path d="M-34 24l8 32h18l-6 -24z" fill="var(--s-ink)"/></g>`;
+
+const mapScene = (
+  id,
+  art,
+) => `<symbol id="${id}" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice"><g style="transform:translateY(var(--drop,0px))">
+  <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
+  <g style="filter:var(--wobble)"><g style="transform:scale(var(--art,1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
+  <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.5"/></g>
+  <rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
+  <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/></g>
+</symbol>`;
+$('#art').innerHTML +=
+  mapScene('cena-sexy', SEXY_SHOP) +
+  mapScene('cena-boteco', BOTECO) +
+  mapScene('cena-firma', FIRMA) +
+  mapScene('cena-churrasco', CHURRASCO) +
+  mapScene('cena-xingo', BOCA_SUJA);
 
 ;
 // =====================================================================
@@ -2783,6 +3605,15 @@ const avatarPicker = (chosen, color) =>
 // =====================================================================
 const SKIN_GROUPS = [
   {
+    name: 'Meio limpo, sem desenho',
+    skins: [
+      ['papel', 'Papel', 'Branco e azul, bem claro'],
+      ['rosinha', 'Rosinha', 'Rosa clarinho'],
+      ['grafite', 'Grafite', 'Escuro com verde'],
+      ['mesa', 'Mesa de jogo', 'Feltro verde liso'],
+    ],
+  },
+  {
     name: 'Da ilha',
     skins: [
       ['azulejo', 'Azulejo', 'Casarões e azulejo azul'],
@@ -2830,10 +3661,11 @@ function loadSkinFonts(keys) {
   document.head.append(link);
 }
 const SKINS = SKIN_GROUPS.flatMap((group) => group.skins);
-const currentSkin = () => SKINS.find(([key]) => key === document.documentElement.dataset.skin) || SKINS[0];
+const DEFAULT_SKIN = SKINS.find(([key]) => key === 'azulejo');
+const currentSkin = () => SKINS.find(([key]) => key === document.documentElement.dataset.skin) || DEFAULT_SKIN;
 
 function applySkin(key) {
-  if (!SKINS.some(([k]) => k === key)) key = SKINS[0][0];
+  if (!SKINS.some(([k]) => k === key)) key = DEFAULT_SKIN[0];
   document.documentElement.dataset.skin = key;
   loadSkinFonts([key]);
   store.set(KEY_SKIN, key);
@@ -2865,16 +3697,19 @@ $('#r-skin').innerHTML = SKIN_GROUPS.map(
 // LOG E AVISOS
 // =====================================================================
 function log(h) {
-  game.log.unshift(h);
+  game.log.unshift(localize(h));
   if (game.log.length > 40) game.log.pop();
 }
+/** Um aviso por vez: o que passou fica no histórico. */
+const MAX_TOASTS = 1;
 function ltoast(h, p) {
   toast(h, p, 1);
 }
 function toast(h, p, local) {
+  h = localize(h);
   if (!local && NET.role === 'host') netFx({ k: 't', h, p: p ? p.id : -1 });
   const box = $('#toasts');
-  while (box.children.length >= 3) box.firstChild.remove();
+  while (box.children.length >= MAX_TOASTS) box.firstChild.remove();
   const d = document.createElement('div');
   d.className = 'toast';
   d.innerHTML = (p ? `${avatar(p)}` : '') + `<span>${h}</span>`;
@@ -2893,6 +3728,8 @@ function clearEffects() {
   for (const id of ['#burst', '#fly', '#toasts']) $(id).innerHTML = '';
 }
 function burst(title, sub, color, conf) {
+  title = localize(title);
+  sub = localize(sub);
   if (NET.role === 'host') netFx({ k: 'b', t: title, s: sub, c: color, f: conf ? 1 : 0 });
   const b = $('#burst');
   b.innerHTML = '';
@@ -2974,6 +3811,9 @@ function gridPos(i) {
 let tileEls = [];
 function buildBoard() {
   const b = $('#board');
+  b.dataset.map = game.cfg.map;
+  $('#center .scene').innerHTML = `<use href="#${currentMap().scene}"/>`;
+  $('#btn-mine-label').textContent = localize('Cidades');
   b.querySelectorAll('.tile').forEach((e) => e.remove());
   tileEls = [];
   TILES.forEach((t, i) => {
@@ -2993,7 +3833,7 @@ function buildBoard() {
       const col = { go: '#22c55e', jail: 'var(--tink)', free: '#f59e0b', gojail: '#4f7bff' }[t.k];
       el.innerHTML = `<span class="ti" style="--ic:${col}">${ICON[t.k]}</span><span class="nm">${nm}</span><span class="sub" ${t.k === 'free' ? 'id="potTile"' : ''}>${sub}</span>`;
     } else if (t.k === 'prop') {
-      el.innerHTML = `<i class="ob"></i><div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.uf || INITIALS[t.n]}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
+      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.sg}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
     } else {
       let ic = '';
       if (t.k === 'chance') ic = `<span class="ti" style="--ic:#1f8fd6">${ICON.wave}</span>`;
@@ -3003,7 +3843,7 @@ function buildBoard() {
       else if (t.k === 'air') ic = `<span class="ti" style="--ic:var(--tmut)">${ICON[t.ic || 'air']}</span>`;
       else if (t.k === 'util')
         ic = `<span class="ti" style="--ic:${{ bolt: '#eab308', star: '#e0457b', ship: '#1f8fd6' }[t.ic] || '#0ea5e9'}">${ICON[t.ic]}</span>`;
-      el.innerHTML = `${isOwn(i) ? '<i class="ob"></i>' : ''}<div class="tb">${ic}<span class="nm${sm}">${nm}</span>${isOwn(i) ? '<span class="pr"></span>' : t.k === 'tax' ? `<span class="pr">-${shortMoney(t.a)}</span>` : ''}</div>`;
+      el.innerHTML = `<div class="tb">${ic}<span class="nm${sm}">${nm}</span>${isOwn(i) ? '<span class="pr"></span>' : t.k === 'tax' ? `<span class="pr">-${shortMoney(t.a)}</span>` : ''}</div>`;
     }
     b.insertBefore(el, $('#tok'));
     tileEls[i] = el;
@@ -3018,10 +3858,6 @@ function renderTiles() {
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
     el.style.setProperty('--oc', o ? o.color : 'transparent');
-    if (o && el.dataset.face !== o.av) {
-      el.dataset.face = o.av;
-      el.querySelector('.ob').innerHTML = avatarArt(o.av);
-    }
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     el.querySelector('.pr').textContent = txt;
@@ -3103,7 +3939,6 @@ function renderTokens() {
       el.dataset.p = p.id;
       el.innerHTML = `<b><i>${avatarArt(p.av)}</i></b>`;
       el.style.setProperty('--c', p.color);
-      wrap.appendChild(el);
     }
     if (p.bk) {
       el.hidden = true;
@@ -3155,11 +3990,25 @@ function renderTokens() {
     const x = cx - size / 2,
       y = cy - size / 2;
     el.style.transform = `translate(${x}px,${y}px)`;
+    if (!el.isConnected) wrap.appendChild(el); // nasce já na casa, sem deslizar do canto
     el.classList.toggle('me', p === currentPlayer() && game.phase !== 'over');
   }
 }
 const OX_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5c1.5 2.5 3.5 3.5 5.5 3.5h7C17.5 8.5 19.5 7.5 21 5c.4 2.8-.6 5-3 6v4.5c0 2.5-2.7 4.5-6 4.5s-6-2-6-4.5V11C3.6 10 2.6 7.8 3 5zm6.3 7.2a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zm5.4 0a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>';
+/** Quem aparece no terceiro dado. Sem ícone próprio, vai o boi. */
+const GUIDE_ICONS = {
+  br: '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="18.5" cy="11" rx="2.2" ry="3"/><path d="M12 11.500c3 0 6 4 6 6.500s-2.500 3-6 2.500c-3.500.5-6 0-6-2.500s3-6.500 6-6.500z"/></svg>',
+  sexy: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C1 13 3.500 4 8.500 4 11 4 12 6.500 12 7c0-.5 1-3 3.500-3C20.500 4 23 13 12 21z"/></svg>',
+  boteco:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17h18v2.500H3zM4 15.500a8 8 0 0116 0zM10.800 4.500h2.400v3h-2.400z"/></svg>',
+  firma:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.500 3h7l-1.500 4.500L17 17l-5 5-5-5 3-9.500z"/></svg>',
+  churrasco:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v20h-2z"/><rect x="6.500" y="4.500" width="11" height="4.500" rx="2"/><rect x="6.500" y="10" width="11" height="4.500" rx="2"/><rect x="6.500" y="15.500" width="11" height="4" rx="2"/></svg>',
+  xingo:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2h4a1.500 1.500 0 011.500 1.500V19a1.500 1.500 0 01-1.500 1.500H4A1.500 1.500 0 012.500 19V8.500A1.500 1.500 0 014 7zm2 0h4V5h-4z"/></svg>',
+};
 function renderBoi() {
   const w = $('#w3');
   if (!w) return;
@@ -3168,14 +4017,15 @@ function renderBoi() {
   const v = game.boi || 0;
   w.classList.toggle('money', v === 6);
   w.classList.toggle('idle', !v);
-  w.innerHTML = !v ? OX_ICON : v <= 3 ? '+' + v : v === 6 ? 'R$50' : OX_ICON;
+  const guide = GUIDE_ICONS[game.cfg.map] || OX_ICON;
+  w.innerHTML = !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide;
   w.title = !v
-    ? 'Dado do Boi'
+    ? `Dado do ${currentMap().words.guide}`
     : v <= 3
       ? `Anda +${v}`
       : v === 6
         ? 'Ganha R$ 50'
-        : 'O Boi leva até a próxima propriedade à venda';
+        : `O ${currentMap().words.guide} leva até a próxima propriedade à venda`;
 }
 function renderDice(anim) {
   renderBoi();
@@ -3190,28 +4040,20 @@ function renderDice(anim) {
   rotateDie(1, game.dice[1], anim);
 }
 function renderCenter() {
-  const p = currentPlayer();
   renderDice();
-  $('#cturn').innerHTML =
-    game.phase === 'over' ? 'Fim de jogo' : `${avatar(p)}${escapeHtml(p.name)}${p.jail ? ' (preso)' : ''}`;
-  $('#cpot').innerHTML = game.cfg.pot
-    ? `${game.cfg.map === 'ma' ? 'Cofre dos Lençóis' : 'Cofre das Férias'}: <b>${formatMoney(game.pot)}</b>`
-    : '';
-  $('#clog').innerHTML = game.log
-    .slice(0, 4)
-    .map((l) => `<div>${logToHtml(l)}</div>`)
-    .join('');
+  $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
+  $('#clog').innerHTML = logToHtml(game.log[0] || '');
   $('#hist').innerHTML =
-    '<h4>Histórico</h4>' +
+    '<h4>O que aconteceu</h4>' +
     game.log
-      .slice(0, 14)
+      .slice(0, 6)
       .map((l) => `<div>${logToHtml(l)}</div>`)
       .join('');
   $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
-    cf.innerHTML = `<b>${FESTIVALS[game.fest.i].n}</b>${FESTIVALS[game.fest.i].d()}`;
+    cf.innerHTML = `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`;
   } else cf.hidden = true;
 }
 
@@ -3286,20 +4128,26 @@ addEventListener('resize', fitSoon);
 addEventListener('orientationchange', fitSoon);
 if (window.visualViewport) visualViewport.addEventListener('resize', fitSoon);
 setTimeout(fitScreen, 0);
-function scrollToTile(el) {
-  const area = $('#barea'),
-    board = $('#board');
+/** Põe uma parte do tabuleiro no meio da tela. */
+function scrollToPart(el) {
+  const area = $('#barea');
+  let left = el.offsetWidth / 2,
+    top = el.offsetHeight / 2;
+  for (let at = el; at && at !== area; at = at.offsetParent) {
+    left += at.offsetLeft;
+    top += at.offsetTop;
+  }
   area.scrollTo({
-    left: board.offsetLeft + el.offsetLeft + el.offsetWidth / 2 - area.clientWidth / 2,
-    top: board.offsetTop + el.offsetTop + el.offsetHeight / 2 - area.clientHeight / 2,
+    left: left - area.clientWidth / 2,
+    top: top - area.clientHeight / 2,
     behavior: 'smooth',
   });
 }
-/** Com zoom, mantém à vista quem joga (ou a casa que o tutorial está mostrando). */
+/** Com zoom, mantém à vista o botão de rolar, quem joga ou o que o tutorial está mostrando. */
 function follow() {
   if (!zoom || !game || pinching) return;
-  const el = tutorialTile() || tileEls[currentPlayer().pos];
-  if (el) scrollToTile(el);
+  const el = tutorialTile() || (centerAction() ? $('.csky') : tileEls[currentPlayer().pos]);
+  if (el) scrollToPart(el);
 }
 let zoomLevel = 1,
   pinching = false;
@@ -3355,7 +4203,7 @@ function renderChips() {
   box.innerHTML = game.players
     .map(
       (p) =>
-        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? 'preso' : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, 'cidade')}</span></span></button>`,
+        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span></span></button>`,
     )
     .join('');
   const up = [],
@@ -3373,7 +4221,7 @@ function renderChips() {
     chip.appendChild(f);
   }
   const av = (id) => box.querySelector(`[data-id="${id}"] .av`),
-    bank = () => (game.cfg.pot ? $('#cpot') : $('#cturn'));
+    bank = () => $('.cdice');
   if (dn.length && up.length) fly(av(dn[0][0]), av(up[0][0]), dn[0][1]);
   else if (dn.length) fly(av(dn[0][0]), bank(), dn[0][1]);
   else if (up.length) fly(bank(), av(up[0][0]), up[0][1]);
@@ -3426,7 +4274,9 @@ function renderPanel() {
   } else if (!me) {
     m =
       NET.on && !p.isBot
-        ? `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
+        ? isAway(p)
+          ? `<b>${escapeHtml(p.name)}</b> caiu. Se não voltar em 1 minuto e meio, sai da partida.`
+          : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
       ? NET.role === 'client'
@@ -3438,17 +4288,15 @@ function renderPanel() {
       case 'roll':
         if (p.jail) {
           m = `${who}Você está preso (tentativa ${p.jt + 1}/3). Tire dupla, pague ou use o Habeas corpus.`;
-          b = `<button class="btn gold" data-a="roll">Tentar dupla</button><button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
+          b = `<button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
         } else {
           m =
-            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || 'Sua vez! '}Role os dados.`) +
+            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`) +
             (canSeeMission(p) ? `<span class="msgm">Missão secreta: ${missionText(p)}</span>` : '');
-          b = `<button class="btn gold" data-a="roll">${game.doubles > 0 ? 'Rolar de novo' : 'Rolar dados'}</button>`;
         }
         break;
       case 'moving':
         m = '…';
-        b = `<button class="btn gold" disabled>Rolando…</button>`;
         break;
       case 'action': {
         const t = TILES[p.pos],
@@ -3468,9 +4316,7 @@ function renderPanel() {
             ? `${who}Você tirou dupla: jogue de novo.`
             : `${who}Construa, negocie ou encerre a vez.`;
         b =
-          (game.again && !p.jail
-            ? `<button class="btn gold" data-a="end">Rolar de novo</button>`
-            : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
+          (game.again && !p.jail ? '' : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
           (canFerry(p)
             ? `<button class="btn" data-a="ferry">Ferryboat${ferryCost(p) ? '' : ' (grátis)'}</button>`
             : '') +
@@ -3496,6 +4342,8 @@ function renderPanel() {
         m = 'Proposta recebida';
         break;
     }
+  m = localize(m);
+  b = localize(b);
   if (m !== shownPanel.msg) msg.innerHTML = m;
   if (b !== shownPanel.act) replaceActions(act, b);
   shownPanel = { msg: m, act: b };
@@ -3517,7 +4365,7 @@ function renderPanel() {
   } else if (dot) dot.remove();
 }
 const TIP_TEXT = {
-  roll: 'Toque em Rolar dados. A soma dos dados é quantas casas você anda.',
+  roll: 'Toque em Rolar dados, no meio do tabuleiro. A soma dos dados é quantas casas você anda.',
   jail: 'Você está preso! Tente tirar dupla de graça, pague R$ 50 ou use o Habeas corpus.',
   action: 'Casa sem dono! Comprando, você cobra aluguel de quem parar aqui. Não quer? Encerre a vez ou mande a leilão.',
   end: 'Toque em qualquer casa do tabuleiro para ver aluguel e dono. Quando terminar, encerre a vez.',
@@ -3557,7 +4405,7 @@ function renderTip() {
     return;
   }
   el.hidden = false;
-  el.innerHTML = `<span>${TIP_TEXT[k]}</span><button data-a="tipOk" data-k="${k}">Ok</button><button data-a="tipOff">Desligar</button>`;
+  el.innerHTML = `<span>${localize(TIP_TEXT[k])}</span><button data-a="tipOk" data-k="${k}">Ok</button><button data-a="tipOff">Desligar</button>`;
 }
 function render() {
   if (!game) return;
@@ -3566,9 +4414,59 @@ function render() {
   renderCenter();
   renderChips();
   renderPanel();
+  renderMyTurn();
   renderTip();
   renderUI();
   if (NET.role === 'host') netPush();
+}
+
+;
+// =====================================================================
+// SUA VEZ: o aviso e o botão de rolar, no meio do tabuleiro.
+//    Também toca um som, vibra e muda o título da aba, para quem estava
+//    olhando outra coisa.
+// =====================================================================
+const PAGE_TITLE = document.title;
+let calledTurn = ''; // vez que já foi anunciada, para não repetir a cada dupla
+
+/** O que o botão do meio faz agora, ou null se não é hora de rolar. */
+function centerAction() {
+  if (!game || !isMine(currentPlayer())) return null;
+  const { jail } = currentPlayer();
+  if (game.phase === 'roll') {
+    if (jail) return { a: 'roll', label: 'Tentar dupla' };
+    return { a: 'roll', label: game.doubles > 0 ? 'Rolar de novo' : 'Rolar dados' };
+  }
+  if (game.phase === 'end' && game.again && !jail) return { a: 'end', label: 'Rolar de novo' };
+  return null;
+}
+function renderMyTurn() {
+  const action = centerAction(),
+    p = currentPlayer(),
+    mine = isMine(p) && game.phase !== 'over',
+    shared = game.cfg.mode === 'local',
+    button = $('#croll');
+  $('#board').classList.toggle('mine', mine);
+  $('#ccall').textContent = !action ? '' : shared ? `Vez de ${p.name}` : 'Sua vez!';
+  button.hidden = !action;
+  if (action) {
+    button.dataset.a = action.a;
+    button.textContent = action.label;
+    if (focusActions && document.activeElement === document.body) button.focus({ preventScroll: true });
+  }
+  document.title = mine && !shared ? `Sua vez! ${PAGE_TITLE}` : PAGE_TITLE;
+  callPlayer(mine && game.phase === 'roll');
+}
+function callPlayer(starting) {
+  const turn = `${game.round}-${game.turn}`;
+  if (!starting) {
+    if (!isMine(currentPlayer())) calledTurn = '';
+    return;
+  }
+  if (calledTurn === turn) return;
+  calledTurn = turn;
+  playSound('turn');
+  vibrate([60, 50, 60]);
 }
 
 ;
@@ -3589,7 +4487,7 @@ function openModal(html, { lock = false, kind = null, ref = null } = {}) {
   modalLock = lock;
   modalKind = kind;
   modalRef = ref;
-  sheet.innerHTML = html;
+  sheet.innerHTML = localize(html);
   $('#ov').hidden = false;
   if (restore) restore();
   else {
@@ -3650,7 +4548,7 @@ function propCard(i) {
     rows = [25, 50, 100, 200]
       .map(
         (v, k) =>
-          `<tr class="${n === k + 1 ? 'on' : ''}"><td>${k + 1} ${game && game.cfg.map === 'ma' ? 'radiola' : 'aeroporto'}${k ? 's' : ''}</td><td>${formatMoney(v)}</td></tr>`,
+          `<tr class="${n === k + 1 ? 'on' : ''}"><td>${k + 1} ${currentMap().station[k ? 'many' : 'one']}</td><td>${formatMoney(v)}</td></tr>`,
       )
       .join('');
   } else {
@@ -3692,7 +4590,7 @@ function propCard(i) {
     if (P.m && game.players[pid].money < redeemCost(i)) why.push('Dinheiro insuficiente para resgatar a hipoteca.');
     if (why.length) acts += `<div class="note" style="font-size:13px">${why.join('<br>')}</div>`;
   }
-  const html = `<div class="ph" style="--g:${col}"><small>${t.k === 'prop' ? escapeHtml(GROUPS[t.g].n) + (t.uf ? ' · ' + t.uf : '') : t.k === 'air' ? (t.ic === 'spk' ? 'Radiola de reggae' : 'Aeroporto') : t.ic === 'bolt' || t.ic === 'drop' ? 'Companhia' : 'Atração'}</small><h3 class="f">${t.n}</h3></div>
+  const html = `<div class="ph" style="--g:${col}"><small>${t.k === 'prop' ? escapeHtml(GROUPS[t.g].n) + (t.uf ? ' · ' + t.uf : '') : t.k === 'air' ? `<span class="cap">${currentMap().station.one}</span>` : t.ic === 'bolt' || t.ic === 'drop' ? 'Companhia' : 'Atração'}</small><h3 class="f">${t.n}</h3></div>
     ${o ? `<div class="who">${avatar(o)}Dono: ${escapeHtml(o.name)}${paidTxt(i) ? ', ' + paidTxt(i) : ''}${P.m ? ', hipotecada' : ''}${P.h ? `, ${P.h === 5 ? 'hotel' : P.h + ' casa' + (P.h > 1 ? 's' : '')}` : ''}</div>` : '<div class="who">Sem dono</div>'}
     <table class="rt">${rows}</table>
     <div class="facts"><div><small>Preço</small>${formatMoney(t.p)}</div><div><small>${t.k === 'prop' ? 'Casa/hotel' : 'Hipoteca'}</small>${t.k === 'prop' ? formatMoney(houseCost(i)) : formatMoney(mortgageValue(i))}</div><div><small>${t.k === 'prop' ? 'Hipoteca' : 'Resgate'}</small>${t.k === 'prop' ? formatMoney(mortgageValue(i)) : formatMoney(redeemCost(i))}</div></div>
@@ -3706,12 +4604,12 @@ function specialCard(i) {
     jail: 'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.',
     free:
       game && game.cfg.pot
-        ? `Quem parar aqui leva o Cofre das Férias: ${formatMoney(game.pot)} agora.`
+        ? `Quem parar aqui leva o ${currentMap().pot}: ${formatMoney(game.pot)} agora.`
         : 'Descanse. Nada acontece.',
     gojail: 'Vá direto para a Prisão, sem passar pelo Início.',
-    chance: 'Tire uma carta de Maré: a sorte vai e volta.',
-    chest: 'Tire uma carta de Arraial.',
-    tax: `Pague ${formatMoney(t.a || 0)}${game && game.cfg.pot ? ' (vai pro Cofre das Férias)' : ''}.`,
+    chance: `Tire uma carta de ${currentMap().decks.s}: pode ajudar ou atrapalhar.`,
+    chest: `Tire uma carta de ${currentMap().decks.t}.`,
+    tax: `Pague ${formatMoney(t.a || 0)}${game && game.cfg.pot ? ` (vai pro ${currentMap().pot})` : ''}.`,
   }[t.k];
   openModal(
     `<div class="ph" style="--g:#3d3270"><h3 class="f">${t.n}</h3></div><p style="text-align:center;color:var(--ink)">${txt}</p><button class="btn ghost" data-a="close">Fechar</button>`,
@@ -3800,6 +4698,7 @@ function renderAuction() {
 
 ;
 function helpModal() {
+  const { station } = currentMap();
   const H = [
     ['Objetivo', 'Seja o último com dinheiro, ou o mais rico quando acabar o limite de rodadas.'],
     [
@@ -3808,11 +4707,11 @@ function helpModal() {
     ],
     [
       'Comprar ou passar',
-      'Parou numa cidade, aeroporto ou companhia sem dono? Compre pelo preço ou encerre a vez. Se quiser, mande a leilão: todos dão lances e cada lance reinicia o tempo.',
+      `Parou numa cidade, ${station.one} ou companhia sem dono? Compre pelo preço ou encerre a vez. Se quiser, mande a leilão: todos dão lances e cada lance reinicia o tempo.`,
     ],
     [
       'Aluguel',
-      'Parou na cidade de outro, paga aluguel. Com o conjunto inteiro da cor, o aluguel dobra. Aeroportos rendem mais quanto mais você tem; companhias cobram 4× ou 10× os dados.',
+      `Parou na cidade de outro, paga aluguel. Com o conjunto inteiro da cor, o aluguel dobra. Juntar ${station.many} aumenta o aluguel ${station.fem ? 'delas' : 'deles'}; companhias cobram 4× ou 10× os dados.`,
     ],
     [
       'Casas e hotéis',
@@ -3833,11 +4732,11 @@ function helpModal() {
     ],
     [
       'Ferryboat',
-      'Parou numa radiola ou aeroporto? Toque em Ferryboat, pague R$ 50 (grátis se for seu) e viaje até outro. Uma vez por turno.',
+      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje.  Uma vez por turno.`,
     ],
     [
       'Missões secretas',
-      'Sua missão aparece na hora de rolar os dados e em Minhas cidades. Cumpriu, ganha o prêmio e recebe outra (até 3).',
+      'Sua missão aparece na hora de rolar os dados e no botão Cidades. Cumpriu, ganha o prêmio e recebe outra (até 3).',
     ],
     ['Vitória relâmpago', 'Se a regra estiver ligada, quem fechar 3 conjuntos de cor sem dever nada vence na hora.'],
     ['Falar', 'O botão Falar solta uma frase no balão do seu peão. Vale até fora da sua vez, e mesmo depois de falir.'],
@@ -3859,8 +4758,11 @@ function menuModal() {
     <button class="btn" data-a="tv">Modo TV (só tabuleiro)</button>
     <button class="btn" data-a="tipsReset">Rever dicas para iniciantes</button>
     <button class="btn" data-a="tutStart">Tutorial interativo</button>
-    <button class="btn" data-a="toLobby">Sair (a partida fica salva)</button>
-    <button class="btn bad" data-a="abandonAsk">Abandonar partida</button></div>`);
+    ${
+      NET.on
+        ? '<button class="btn bad" data-a="quitAsk">Sair da partida</button>'
+        : '<button class="btn" data-a="toLobby">Sair (a partida fica salva)</button><button class="btn bad" data-a="abandonAsk">Abandonar partida</button>'
+    }</div>`);
 }
 
 ;
@@ -3898,12 +4800,11 @@ const SWITCHES = {
   miss: 'r-miss',
   boi: 'r-boi',
   third: 'r-third',
-  fair: 'r-fair',
   trio: 'r-trio',
 };
 /** Tipos de partida: o que muda em relação ao padrão do menu. */
 const PRESETS = {
-  completa: { name: 'Completa', about: 'Com festas, missões e ferryboat. Até 35 rodadas.', rules: {} },
+  completa: { name: 'Completa', about: 'Com festas, missões e viagens. Até 35 rodadas.', rules: {} },
   rapida: {
     name: 'Rápida',
     about: 'Até 20 rodadas, mais dinheiro, e quem fechar 3 conjuntos leva.',
@@ -3992,7 +4893,7 @@ function loadLobby() {
   $('#oname').value = lobby.oname;
   for (const key in SWITCHES) if (key in cfg) $('#' + SWITCHES[key]).checked = !!cfg[key];
   for (const key in NUMBERS) if (key in cfg) $('#' + NUMBERS[key]).value = String(cfg[key]);
-  if (cfg.map in MAPS || cfg.map === 'br') $('#r-map').value = cfg.map;
+  if (Object.hasOwn(MAPS, cfg.map)) $('#r-map').value = cfg.map;
 }
 function resetLobby() {
   store.del(KEY_CONFIG);
@@ -4006,8 +4907,26 @@ function resetLobby() {
   renderLobby();
   ltoast('Padrões restaurados');
 }
+$('#r-map').innerHTML = Object.entries(MAPS)
+  .map(([id, map]) => `<option value="${id}" ${id === 'ma' ? 'selected' : ''}>${map.name}</option>`)
+  .join('');
+/** O cartaz do menu mostra o mapa escolhido. */
+function renderMapPicker() {
+  const chosen = mapOrDefault($('#r-map').value),
+    { about, scene } = MAPS[chosen];
+  $('#pick-map').innerHTML = Object.entries(MAPS)
+    .map(
+      ([id, { name, adult }]) =>
+        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}${adult ? ' <small>18+</small>' : ''}</button>`,
+    )
+    .join('');
+  $('#lobby').dataset.map = chosen;
+  $('#lobby .poster .scene').innerHTML = `<use href="#${scene}"/>`;
+  $('#map-about').textContent = about;
+}
 function renderLobby() {
   renderPresets();
+  renderMapPicker();
   $('#third-row').hidden = lobby.mode !== 'local';
   $('#m-bots').classList.toggle('on', lobby.mode === 'bots');
   $('#m-local').classList.toggle('on', lobby.mode === 'local');
@@ -4053,8 +4972,9 @@ const TUTORIAL_STEPS = [
     next: true,
   },
   {
-    t: () => 'Toque em Rolar dados. Neste tutorial eu combinei os dados pra você cair no lugar certo.',
-    el: () => $('#act [data-a=roll]'),
+    t: () =>
+      'Toque em Rolar dados, no meio do tabuleiro. Neste tutorial eu combinei os dados pra você cair no lugar certo.',
+    el: () => $('#croll'),
     enter: () => {
       forcedDice = [3, 5];
     },
@@ -4066,8 +4986,7 @@ const TUTORIAL_STEPS = [
     done: () => game.props[8].o === humanPlayer().id,
   },
   {
-    t: () =>
-      `Conjunto fechado! Repare que suas casas ganharam a sua cor e a sua carinha. Agora toque em ${TILES[8].n} no tabuleiro.`,
+    t: () => `Conjunto fechado! Repare que suas casas ganharam a sua cor. Agora toque em ${TILES[8].n} no tabuleiro.`,
     el: () => tileEls[8],
     done: () => modalKind === 'prop',
   },
@@ -4117,7 +5036,6 @@ function startTutorial() {
     tips: false,
     lim: 0,
     auc: true,
-    fair: false,
     trio: false,
   };
   const base = { money: cfg.cash, pos: 0, jail: false, jt: 0, free: [], bk: false };
@@ -4162,7 +5080,7 @@ function showTutorialStep() {
     b = $('#tutb');
   b.hidden = false;
   b.innerHTML =
-    `<small>Tutorial ${tutorial.k + 1} de ${TUTORIAL_STEPS.length}</small><p>${st0.t()}</p>` +
+    `<small>Tutorial ${tutorial.k + 1} de ${TUTORIAL_STEPS.length}</small><p>${localize(st0.t())}</p>` +
     (st0.final
       ? `<div class="row"><button class="btn gold" data-a="tutDone">Continuar jogando</button><button class="btn" data-a="tutLobby">Voltar ao menu</button></div>`
       : `<div class="row">${st0.next ? '<button class="btn gold" data-a="tutNext">Próximo</button>' : ''}<button class="btn ghost" data-a="tutLobby">Sair do tutorial</button></div>`);
@@ -4483,18 +5401,8 @@ function careerModal() {
 // GRITOS: frases prontas que saem do peão. Servem para quem espera a vez,
 //    para quem já faliu e para os bots. Só o número da frase vai pela rede.
 // =====================================================================
-const SHOUTS = [
-  'Égua!',
-  'Vixe Maria…',
-  'Paga o que me deve!',
-  'Tá pávulo, né?',
-  'Bora logo, criatura!',
-  'Essa cidade é minha',
-  'Chora não',
-  'Me vende essa aí',
-  'Só de boa',
-  'Agora lascou',
-];
+/** As frases são do mapa. A posição de cada uma na lista diz a situação em que os bots a usam. */
+const shouts = () => currentMap().shouts;
 const SHOUT_WAIT_MS = 2500;
 /** O que os bots dizem em cada situação. */
 const BOT_SHOUTS = { paid: [5, 6, 8], broke: [1, 9], rich: [2, 3] };
@@ -4509,14 +5417,16 @@ function speaker() {
 function shoutModal() {
   if (!speaker()) return;
   openModal(
-    `<h3>Falar pra mesa</h3><div class="shouts">${SHOUTS.map((text, k) => `<button data-a="shout" data-v="${k}">${text}</button>`).join('')}</div>`,
+    `<h3>Falar pra mesa</h3><div class="shouts">${shouts()
+      .map((text, k) => `<button data-a="shout" data-v="${k}">${text}</button>`)
+      .join('')}</div>`,
     { kind: 'shouts' },
   );
 }
 /** Mostra o balão e, no anfitrião, avisa os outros aparelhos. Devolve false se for cedo demais. */
 function shout(pid, index) {
   const player = game?.players[pid];
-  if (!player || !SHOUTS[index]) return false;
+  if (!player || !shouts()[index]) return false;
   const now = Date.now();
   if (now - (lastShoutAt[pid] || 0) < SHOUT_WAIT_MS) return false;
   lastShoutAt[pid] = now;
@@ -4524,7 +5434,7 @@ function shout(pid, index) {
     netFx({ k: 'r', p: pid, v: index });
     netPush();
   }
-  showShout(player, SHOUTS[index]);
+  showShout(player, shouts()[index]);
   return true;
 }
 /** O peão pode estar fora da tela (falido, ou com o tabuleiro aproximado em outro canto). */
@@ -4601,9 +5511,10 @@ function showAdBreak(name, next) {
   }, AD_WAIT_MS);
 }
 
-/** A primeira partida da visita começa sem anúncio. */
+/** A primeira partida da visita começa sem anúncio, e o mapa 18+ nunca tem: o Google não aceita. */
 function startWithAd(start) {
-  if (matchesStarted++) showAdBreak('nova_partida', start);
+  const adult = MAPS[mapOrDefault($('#r-map').value)].adult;
+  if (matchesStarted++ && !adult) showAdBreak('nova_partida', start);
   else start();
 }
 
@@ -4629,6 +5540,10 @@ const ACTIONS = {
     renderLobby();
   },
   preset: (d) => applyPreset(d.v),
+  map: (d) => {
+    $('#r-map').value = d.v;
+    renderMapPicker();
+  },
   album: () => careerModal(),
   shoutAsk: () => shoutModal(),
   shout: (d) => {
@@ -4677,6 +5592,11 @@ const ACTIONS = {
     openModal(
       `<h3>Abandonar a partida?</h3><p>O jogo salvo será apagado.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="abandon">Abandonar</button></div>`,
     ),
+  quitAsk: () =>
+    openModal(
+      `<h3>Sair da partida?</h3><p>Suas cidades voltam ao banco e os outros podem comprar. Você não consegue voltar para esta partida.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
+    ),
+  quit: () => quitMatch(),
   abandon: () => {
     store.del(KEY_SAVE);
     lastSave = null;
@@ -5419,7 +6339,7 @@ function pack() {
       p.jail ? 1 : 0,
       p.jt,
       p.free.map((f) => f.d).join(''),
-      p.bk ? 1 : 0,
+      p.bk ? (p.left ? 2 : 1) : 0, // 2: saiu da partida
       p.isBot ? 1 : 0,
       p.cid || '',
       AVATAR_KEYS.indexOf(p.av),
@@ -5511,7 +6431,7 @@ function unpack(g) {
     mort: !!cf[4],
     even: !!cf[5],
     lim: +cf[6] || 0,
-    map: cf[7] === 'ma' ? 'ma' : 'br',
+    map: mapOrDefault(cf[7]),
     timer: +cf[8] || 0,
     take: !!cf[9],
     fest: !!cf[10],
@@ -5534,6 +6454,7 @@ function unpack(g) {
     jt: +a[5] || 0,
     free: readFreeCards(a[6]),
     bk: !!a[7],
+    left: a[7] === 2,
     isBot: !!a[8],
     cid: String(a[9] || ''),
     av: safeAvatar(AVATAR_KEYS[a[10]]),
@@ -5762,7 +6683,8 @@ function forgetSecrets() {
 ;
 // =====================================================================
 // QUANDO ALGUÉM CAI NO ONLINE
-//     - Convidado fora: o jogo age por ele até voltar.
+//     - Ninguém joga por ninguém. Quem cai tem um tempo para voltar; depois
+//       disso, ou se tocar em Sair, deixa a partida e o que era dele volta à venda.
 //     - Anfitrião fora: outro jogador assume a mesa do último momento
 //       estável da partida. Se o antigo voltar, entra como convidado.
 //     Cada anfitrião tem um número (ep) maior que o do anterior: é assim
@@ -5773,7 +6695,8 @@ const TICK_MS = 1000,
   FROZEN_MS = 5000, // relógio parado por mais que isso: este aparelho dormiu
   HOST_LOST_MS = 12000,
   NEXT_IN_LINE_MS = 6000, // espera extra de cada jogador na fila para assumir
-  PLAYER_AWAY_MS = 20000,
+  PLAYER_AWAY_MS = 90000, // caiu e não voltou nesse tempo: saiu da partida
+  QUIT_GRACE_MS = 1000, // tempo para o último recado chegar antes de largar a sala
   MAY_YIELD_MS = 60000; // só devolve a mesa quem caiu ou assumiu há pouco
 
 const playerByCid = (cid) => game && game.players.find((p) => cid && p.cid === cid && !p.isBot);
@@ -5816,9 +6739,30 @@ function watchAsHost(now) {
     if (!isAway(p)) delete NET.away[p.cid];
     else NET.away[p.cid] = NET.away[p.cid] || now;
   }
-  const p = currentPlayer();
-  if (now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS && (STABLE.has(game.phase) || pendingCard))
-    autoAct(`${escapeHtml(p.name)} está fora: o jogo agiu no lugar`);
+  for (const p of activePlayers()) {
+    const gone = now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS;
+    if (gone || NET.quitters.has(p.cid)) leaveMatch(p);
+    if (game.phase === 'over') return;
+  }
+}
+/** Sai da partida de propósito: avisa a mesa antes de largar a sala. */
+function quitMatch() {
+  const room = NET.room,
+    me = myPlayer();
+  if (NET.started && me && !me.bk && game.phase !== 'over') {
+    if (NET.role === 'client') netAct('quit');
+    else if (leaveMatch(me)) {
+      clearTimeout(NET.pushT);
+      NET.pushT = null;
+      room.presence({ g: pack() }).catch(() => {});
+    }
+  }
+  store.del(KEY_SEAT);
+  store.del(KEY_SAVE);
+  lastSave = null;
+  NET.room = null; // netLeave não fecha a sala: o recado ainda está a caminho
+  setTimeout(() => room?.leave().catch(() => {}), QUIT_GRACE_MS);
+  toLobby();
 }
 function yieldIfReplaced(now) {
   if (now - NET.lapsedAt > MAY_YIELD_MS) return false;
@@ -5888,6 +6832,7 @@ function takeTable() {
     last: {},
     owners: {},
     away: {},
+    quitters: new Set(),
     q: [],
     fx: [],
     fxN: 0,
@@ -5967,7 +6912,7 @@ function renderUI() {
     if (u && u.k === 'card' && me && u.pid === me.id) {
       if (modalKind !== 'ncard')
         openModal(
-          `<div class="cardv" style="--cc:${u.deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${u.deck === 's' ? 'Carta de Maré' : 'Carta de Arraial'}</small><h3 class="f">${escapeHtml(plainText(u.t))}</h3><p>${escapeHtml(plainText(u.d))}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
+          `<div class="cardv" style="--cc:${u.deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${currentMap().decks[u.deck]}</small><h3 class="f">${escapeHtml(plainText(u.t))}</h3><p>${escapeHtml(plainText(u.d))}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
           { lock: true, kind: 'ncard' },
         );
     } else if (modalKind === 'ncard') closeModal(true);
@@ -6119,6 +7064,7 @@ const NET = {
   lapsedAt: 0,
   warnedLost: false,
   away: {}, // cid -> desde quando está fora
+  quitters: new Set(), // cid de quem tocou em Sair
   watch: null,
   lastSecrets: '',
   secretBox: '',
@@ -6389,6 +7335,7 @@ function showWhoIsAway() {
   if (away === shownAway) return;
   shownAway = away;
   renderChips();
+  renderPanel();
 }
 function netStart() {
   const ps = [];
@@ -6448,6 +7395,7 @@ function netExec(a, cid) {
   if (!game || game.phase === 'over' || !a || typeof a !== 'object') return;
   const sp = game.players.find((p) => p.cid === cid && !p.isBot && !p.bk);
   if (!sp) return;
+  if (a.a === 'quit') return void NET.quitters.add(cid); // watchAsHost tira a pessoa no primeiro momento parado
   const TURN_ACTIONS = [
     'ferryGo',
     'take',
@@ -6665,7 +7613,8 @@ function netApply(g) {
     NET.seenFx = f.n;
     if (f.k === 't') toast(escapeHtml(plainText(f.h)), game.players[f.p], 1);
     else if (f.k === 'b') burst(escapeHtml(plainText(f.t)), escapeHtml(plainText(f.s)), safeColor(f.c), !!f.f);
-    else if (f.k === 'r' && game.players[f.p] && Object.hasOwn(SHOUTS, f.v)) showShout(game.players[f.p], SHOUTS[f.v]);
+    else if (f.k === 'r' && game.players[f.p] && isIntIn(f.v, 0, shouts().length - 1))
+      showShout(game.players[f.p], shouts()[f.v]);
   }
   render();
   if (game.phase === 'over' && modalKind !== 'over') clientOver();
@@ -6715,6 +7664,7 @@ const REMOTE_ACTIONS = new Set([
 ]);
 function netIntercept(a, d) {
   if (NET.role !== 'client') return hostLocalUI(a);
+  if (a === 'quit') return false;
   if (a === 'toLobby' || a === 'abandon' || a === 'again') {
     netLeave();
     return false;
@@ -6865,6 +7815,7 @@ function netLeave() {
     hostLost: false,
     stableG: null,
     away: {},
+    quitters: new Set(),
   });
   $('#game').classList.remove('spect');
 }

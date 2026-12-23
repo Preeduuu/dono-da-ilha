@@ -441,3 +441,13 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Mapas */
+.maps small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+/* As bandeirinhas são da ilha; os outros mapas têm a própria cena */
+#lobby:not([data-map='ma'], [data-map='br']) .poster .flags {
+  display: none;
+}

@@ -196,8 +196,7 @@ button {
   height: var(--av, 28px);
 }
 .av svg,
-.tk svg,
-.ob svg {
+.tk svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -227,7 +226,8 @@ button {
    Ações     --gold principal · --ok secundária · --sel item escolhido · --bad perigo (cada uma com sua tinta)
    Tabuleiro --brd moldura · --line fresta · --tile casa · --corner canto · --tink --tmut textos
    Cena      --s-* cores da ilustração · --f1 a --f5 bandeirinhas e enfeites
-              --d-* peças da paisagem que aparecem (js/scenery.js)
+              --d-* peças da paisagem que aparecem (js/tela/scenery.js)
+   Meio      --board-scene mostra (block) ou tira (none) o desenho do tabuleiro · --center-ink texto do meio
    Outros    --font-title letra dos títulos · --bg-art textura do fundo */
 
 :root,
@@ -289,6 +289,9 @@ button {
   --f3: #1f9d8f;
   --f4: #ffffff;
   --f5: #ef7d2d;
+  --board-scene: block;
+  --center-ink: #ffffff;
+  --center-gold: #ffd866;
   --d-flags: inline;
   --d-lace: none;
   --d-blooms: none;
@@ -870,6 +873,125 @@ button {
   --d-party: none;
 }
 
+/* MEIO LIMPO: no tabuleiro ficam só a cor do tema, os dados e o botão */
+[data-skin='papel'] {
+  --bg: #3c4a63;
+  --p2: #f0f3f8;
+  --p3: #d5dce8;
+  --ink: #1b2436;
+  --soft: #364257;
+  --mut: #56627a;
+  --gold: #ffc42e;
+  --ok: #2f5fb3;
+  --sel: #2f5fb3;
+  --brd: #d5dce8;
+  --line: #c3ccda;
+  --tile: #ffffff;
+  --corner: #edf1f7;
+  --tink: #1b2436;
+  --tmut: #56627a;
+  --s-sky: #eef2f8;
+  --s-halo: #ffffff;
+  --s-title: #1b2436;
+  --s-title-edge: #ffffff;
+  --center-ink: #1b2436;
+  --center-gold: #7a4b00;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='rosinha'] {
+  --bg: #a8325f;
+  --field: #fff5f8;
+  --p2: #fdeef3;
+  --p3: #f5cfdc;
+  --ink: #4a1229;
+  --soft: #652940;
+  --mut: #86475e;
+  --money: #8a3d00;
+  --gold: #ffb3c9;
+  --gold-ink: #4a1229;
+  --ok: #a8325f;
+  --sel: #a8325f;
+  --brd: #f5cfdc;
+  --line: #eeb7ca;
+  --tile: #fffdfe;
+  --corner: #fde6ee;
+  --tink: #4a1229;
+  --tmut: #86475e;
+  --s-sky: #ffe6ee;
+  --s-halo: #fff2f6;
+  --s-title: #a8325f;
+  --s-title-edge: #ffffff;
+  --s-sea: #8c2a50;
+  --center-ink: #4a1229;
+  --center-gold: #a8325f;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='grafite'] {
+  color-scheme: dark;
+  --bg: #101317;
+  --field: #101317;
+  --p1: #1b2026;
+  --p2: #262d35;
+  --p3: #38414c;
+  --ink: #f2f5f8;
+  --soft: #d2d9e0;
+  --mut: #a9b4c0;
+  --money: #8be28f;
+  --gold: #8be28f;
+  --gold-ink: #0c2410;
+  --ok: #2c6fbf;
+  --sel: #8be28f;
+  --sel-ink: #0c2410;
+  --bad: #c93a4b;
+  --focus: #ffffff;
+  --brd: #0a0c0f;
+  --line: #0a0c0f;
+  --tile: #242a32;
+  --corner: #2f3740;
+  --tink: #f2f5f8;
+  --tmut: #a9b4c0;
+  --s-sky: #1b2026;
+  --s-halo: #262d35;
+  --s-title: #8be28f;
+  --s-title-edge: #101317;
+  --s-sea: #0d1c26;
+  --s-quay: #38414c;
+  --center-gold: #8be28f;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
+[data-skin='mesa'] {
+  --bg: #123f2e;
+  --p2: #eff5f1;
+  --p3: #cfdfd6;
+  --ink: #16261e;
+  --soft: #33473c;
+  --mut: #51665a;
+  --ok: #17624a;
+  --sel: #17624a;
+  --brd: #0b2a1f;
+  --line: #0b2a1f;
+  --corner: #e4efe8;
+  --tink: #16261e;
+  --tmut: #51665a;
+  --s-sky: #1c6b4f;
+  --s-halo: #2a7d5f;
+  --s-title: #ffffff;
+  --s-title-edge: #0b2a1f;
+  --s-sea: #0f4634;
+  --brd-art: none;
+  --board-scene: none;
+  --d-flags: none;
+}
+
 /* MENU INICIAL: cartaz da ilha + opções da partida */
 #lobby {
   position: fixed;
@@ -1314,6 +1436,16 @@ button {
   }
 }
 
+/* Mapas */
+.maps small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+/* As bandeirinhas são da ilha; os outros mapas têm a própria cena */
+#lobby:not([data-map='ma'], [data-map='br']) .poster .flags {
+  display: none;
+}
+
 /* TABULEIRO: barra do topo, casas, centro ilustrado e peões */
 #stage {
   position: fixed;
@@ -1433,11 +1565,8 @@ button {
   grid-template-columns: 1.55fr repeat(9, minmax(0, 1fr)) 1.55fr;
   grid-template-rows: 1.55fr repeat(9, minmax(0, 1fr)) 1.55fr;
   gap: 2px;
-  padding: clamp(5px, 1.7%, 14px);
-  background:
-    linear-gradient(var(--line), var(--line)) content-box,
-    var(--brd-art) 0 0 / clamp(11px, 2cqw, 22px) auto,
-    var(--brd);
+  padding: 3px;
+  background: var(--line);
   border-radius: 6px;
   container-type: inline-size;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
@@ -1492,36 +1621,6 @@ button {
 }
 .tile.own .nm {
   text-shadow: 0 0 0.4cqw var(--tile);
-}
-.ob {
-  --c: var(--oc);
-  position: absolute;
-  width: 2.7cqw;
-  height: 2.7cqw;
-  border-radius: 50%;
-  border: 0.2cqw solid #fff;
-  box-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.4);
-  display: none;
-  z-index: 1;
-}
-.tile.own .ob {
-  display: block;
-}
-.tile.b .ob {
-  right: 0.35cqw;
-  bottom: 0.35cqw;
-}
-.tile.t .ob {
-  right: 0.35cqw;
-  top: 0.35cqw;
-}
-.tile.l .ob {
-  left: 0.35cqw;
-  bottom: 0.35cqw;
-}
-.tile.r .ob {
-  right: 0.35cqw;
-  bottom: 0.35cqw;
 }
 .tile.mort {
   filter: grayscale(0.85);
@@ -1698,9 +1797,6 @@ button {
   }
 }
 
-.cturn .av {
-  --av: 4.4cqw;
-}
 #tok {
   position: absolute;
   inset: 0;
@@ -1748,8 +1844,21 @@ button {
     transform: translateY(-22%);
   }
 }
+/* Dono da casa: fundo na cor da pessoa e uma faixa na borda de fora */
 .tile.own {
-  background: color-mix(in srgb, var(--oc) 26%, var(--tile));
+  background: color-mix(in srgb, var(--oc) 24%, var(--tile));
+}
+.tile.own.b {
+  box-shadow: inset 0 -0.8cqw 0 var(--oc);
+}
+.tile.own.t {
+  box-shadow: inset 0 0.8cqw 0 var(--oc);
+}
+.tile.own.l {
+  box-shadow: inset 0.8cqw 0 0 var(--oc);
+}
+.tile.own.r {
+  box-shadow: inset -0.8cqw 0 0 var(--oc);
 }
 .sg {
   display: none;
@@ -1774,26 +1883,16 @@ button {
   grid-area: 2/2/11/11;
   position: relative;
   overflow: hidden;
-  color: #fff;
-}
-.center .flags {
-  top: -0.4cqw;
+  background: var(--s-sky);
+  color: var(--center-ink);
 }
 .csky {
   position: absolute;
-  inset: 7% 0 auto;
+  inset: 0;
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: 2.1cqw;
-}
-.clogo {
-  font-size: 7.4cqw;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--s-title);
-  -webkit-text-stroke: 1.1cqw var(--s-title-edge);
-  paint-order: stroke fill;
-  padding-top: 2cqw;
+  gap: 1.8cqw;
 }
 .cdice {
   display: flex;
@@ -1801,7 +1900,7 @@ button {
   gap: 3cqw;
 }
 .cdice .d3 {
-  --d: 9.6cqw;
+  --d: 8.6cqw;
 }
 .bdie {
   width: 9.6cqw;
@@ -1821,40 +1920,63 @@ button {
 .bdie.idle svg {
   opacity: 0.55;
 }
-.cturn {
-  display: flex;
-  align-items: center;
-  gap: 1cqw;
-  padding: 0.7cqw 2.2cqw 0.7cqw 0.8cqw;
-  border-radius: 99px;
-  background: #10182e;
-  font:
-    800 2.7cqw/1.1 Asap,
-    sans-serif;
+/* Sua vez */
+#board.mine {
+  outline: 4px solid var(--gold);
 }
+.ccall {
+  min-height: 1em;
+  font-size: max(24px, 6cqw);
+  line-height: 1;
+  color: var(--s-title);
+  -webkit-text-stroke: max(4px, 1cqw) var(--s-title-edge);
+  paint-order: stroke fill;
+}
+/* Escondido, o botão guarda o lugar: os dados ficam parados no meio */
+#croll[hidden] {
+  display: block;
+  visibility: hidden;
+}
+#croll {
+  min-width: max(150px, 24cqw);
+  min-height: max(46px, 7cqw);
+  padding: 0 3cqw;
+  font-size: max(17px, 2.8cqw);
+  animation: call 1.1s ease-in-out infinite;
+}
+@keyframes call {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #croll {
+    animation: none;
+  }
+}
+/* A festa fica no alto, longe dos dados */
 .cfest {
   position: absolute;
-  left: 50%;
-  top: 56%;
-  transform: translate(-50%, -50%);
+  top: 2.5cqw;
   width: max-content;
-  max-width: 84%;
-  padding: 1.1cqw 2.2cqw;
-  border-radius: 1.4cqw;
-  background: #c01f52;
+  max-width: 88%;
+  padding: 0.9cqw 2cqw;
+  background: #10182e;
+  color: #fff;
   text-align: center;
   font:
-    700 2.1cqw/1.25 Asap,
+    700 2cqw/1.25 Asap,
     sans-serif;
-  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.35);
 }
 .cfest b {
-  display: block;
-  font: 400 3cqw/1.2 var(--font-title);
+  color: #ffd866;
+}
+.cfest b::after {
+  content: '. ';
 }
 .csea {
   position: absolute;
-  inset: 77% 3cqw 1.5cqw;
+  inset: 89.5% 3cqw 0;
   display: grid;
   align-content: start;
   gap: 0.7cqw;
@@ -1866,7 +1988,7 @@ button {
     sans-serif;
 }
 .cpot b {
-  color: #ffd866;
+  color: var(--center-gold);
 }
 .clog {
   display: grid;
@@ -1875,17 +1997,8 @@ button {
     700 2cqw/1.25 Asap,
     sans-serif;
 }
-.clog div:nth-child(2) {
-  opacity: 0.85;
-}
-.clog div:nth-child(3) {
-  opacity: 0.7;
-}
-.clog div:nth-child(4) {
-  display: none;
-}
 .clog b {
-  color: #fff !important;
+  color: inherit !important;
   text-decoration: underline;
   text-decoration-color: var(--c);
   text-decoration-thickness: 0.35cqw;
@@ -1894,9 +2007,6 @@ button {
 @media (max-width: 600px) {
   .clog {
     font-size: 2.5cqw;
-  }
-  .clog div:nth-child(3) {
-    display: none;
   }
   .cpot {
     font-size: 2.7cqw;
@@ -1915,6 +2025,9 @@ button {
       900 3.1cqw/1 Asap,
       sans-serif;
   }
+  .scene {
+    --art: 0.5;
+  }
   .corner .nm {
     font-size: 2.6cqw;
   }
@@ -1925,14 +2038,25 @@ button {
   .tile .tbig {
     font-size: 2.7cqw !important;
   }
-  .cturn {
-    font-size: 3.6cqw;
-  }
 }
 
-/* As aves da água ficariam atrás do cofre e do histórico. */
+/* Na partida a paisagem é só fundo: saem as peças miúdas. */
 #board .scene {
+  display: var(--board-scene);
+  --art: 0.58;
+  --drop: 130px;
   --d-waders: none;
+  --d-waves: none;
+  --d-clouds: none;
+  --d-party: none;
+  --d-boat: none;
+  --d-palms: none;
+}
+/* Com o painel ao lado, o último acontecimento já está no histórico. */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .clog {
+    display: none;
+  }
 }
 
 /* PAINEL: vez, ações, jogadores e histórico */
@@ -1976,6 +2100,7 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+  min-height: 52px; /* na hora de rolar não há botão aqui, e o tabuleiro não pode pular */
 }
 #act .btn {
   flex: 1 1 0;
@@ -2154,7 +2279,7 @@ button {
 }
 
 /* Celular baixinho */
-@media (max-height: 620px) and (max-aspect-ratio: 5/4) {
+@media (max-height: 620px) and (max-width: 639px) {
   #panel {
     gap: 7px;
     padding-top: 9px;
@@ -2165,9 +2290,9 @@ button {
 }
 
 /* Tela larga: painel ao lado do tabuleiro */
-@media (min-width: 760px) and (min-aspect-ratio: 5/4) {
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
   #game {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 34vw, 340px);
     grid-template-rows: auto minmax(0, 1fr);
   }
   #top {
@@ -2181,7 +2306,7 @@ button {
     margin: 4px 12px 12px 0;
     padding: 16px;
     border-radius: 4px;
-    overflow: hidden;
+    overflow-y: auto;
   }
   #panel > * {
     flex: none;
@@ -2234,7 +2359,7 @@ button {
     text-align: right;
   }
 }
-@media (min-width: 760px) and (min-aspect-ratio: 5/4) and (max-height: 720px) {
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) and (max-height: 720px) {
   #panel {
     padding: 10px;
     gap: 7px;
@@ -2245,6 +2370,31 @@ button {
   }
   .chip {
     padding: 5px 10px 5px 6px;
+  }
+}
+
+/* Celular deitado: painel compacto, com Negociar, Cidades e Falar logo à vista */
+@media (min-width: 640px) and (max-height: 560px) {
+  #act {
+    min-height: 44px;
+  }
+  .tools {
+    order: 1;
+  }
+  .chips {
+    order: 2;
+  }
+  #panel #hist {
+    display: none;
+  }
+  .chip {
+    padding: 2px 6px;
+  }
+  .chip .cown {
+    display: none;
+  }
+  .chip .ci {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 
@@ -2866,6 +3016,9 @@ button {
     linear-gradient(var(--s-sky), var(--s-sky)) padding-box,
     var(--brd-art) 0 0 / 11px auto border-box,
     var(--brd) border-box;
+}
+.mini :is(.scene, .flags) {
+  display: var(--board-scene);
 }
 .mini .f {
   position: relative;
