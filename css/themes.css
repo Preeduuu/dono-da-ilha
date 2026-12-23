@@ -3,17 +3,16 @@
    Página    --bg fundo · --on-bg texto sobre o fundo · --field campos de texto
    Painéis   --p1 painel · --p2 bloco · --p3 borda e botão neutro · --ink --soft --mut textos
    Ações     --gold principal · --ok secundária · --sel item escolhido · --bad perigo (cada uma com sua tinta)
-   Tabuleiro --brd moldura · --line fresta · --tile casa · --corner canto · --tink --tmut textos
-   Cena      --s-* cores da ilustração · --f1 a --f5 bandeirinhas e enfeites
+   Tabuleiro --line fresta · --tile casa · --corner canto · --tink --tmut textos
+   Cena      --s-* cores da ilustração · --f1 a --f5 cores soltas
               --d-* peças da paisagem que aparecem (js/tela/scenery.js)
    Meio      --board-scene mostra (block) ou tira (none) o desenho do tabuleiro · --center-ink texto do meio
-   Outros    --font-title letra dos títulos · --bg-art textura do fundo */
+   Outros    --font-title letra dos títulos */
 
 :root,
 [data-skin] {
   color-scheme: light;
   --font-title: Shrikhand, Georgia, serif;
-  --bg-art: none;
   --bg: #1b4c9c;
   --on-bg: #ffffff;
   --field: #f1f5fc;
@@ -33,8 +32,6 @@
   --bad: #c42645;
   --bad-ink: #ffffff;
   --focus: #e2571e;
-  --brd: #f6f9ff;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 1l10 10-10 10L1 11z' fill='none' stroke='%231b4c9c' stroke-width='2'/%3E%3Ccircle cx='11' cy='11' r='3.4' fill='%23f7b51c'/%3E%3Cpath d='M0 0h5L0 5zM22 0v5l-5-5zM0 22v-5l5 5zM22 22h-5l5-5z' fill='%231b4c9c'/%3E%3C/svg%3E");
   --line: #1b4c9c;
   --tile: #fdfeff;
   --corner: #e6eefb;
@@ -45,7 +42,6 @@
   --s-sun: #ffd45e;
   --s-dune2: #f0ddb0;
   --s-dune: #fff3d6;
-  --s-lagoon: #35b3b0;
   --s-wall1: #f08a5b;
   --s-wall2: #f9c75a;
   --s-wall3: #e4617a;
@@ -58,7 +54,6 @@
   --s-quay: #cbb48a;
   --s-sea: #0f6f86;
   --s-foam: #6fc3cf;
-  --s-line: #6b4a2c;
   --s-title: #123a7c;
   --s-title-edge: #ffffff;
   --s-ink: #1b2036;
@@ -69,33 +64,24 @@
   --f4: #ffffff;
   --f5: #ef7d2d;
   --board-scene: block;
+  --d-sun: inline;
+  --d-houses: inline;
+  --d-boat: inline;
+  --d-dunes: none;
+  --d-birds: none;
+  --d-flowers: none;
+  --d-doily: none;
+  --d-mesas: none;
+  --d-speakers: none;
+  --d-docks: none;
+  --d-stands: none;
   --center-ink: #ffffff;
   --center-gold: #ffd866;
-  --d-flags: inline;
-  --d-lace: none;
-  --d-blooms: none;
-  --d-bulbs: none;
-  --d-sun: inline;
-  --d-clouds: inline;
-  --d-waves: inline;
-  --d-dunes: inline;
-  --d-houses: inline;
-  --d-palms: inline;
-  --d-party: inline;
-  --d-boat: inline;
-  --d-doily: none;
-  --d-garden: none;
-  --d-birds: none;
-  --d-waders: none;
-  --d-mesas: none;
-  --d-cactus: none;
-  --d-docks: none;
-  --d-ship: none;
-  --d-stands: none;
-  --d-pitch: none;
 }
 
 [data-skin='praia'] {
+  --d-houses: none;
+  --d-dunes: inline;
   --bg: #127a78;
   --field: #fbf5e6;
   --p1: #fffdf7;
@@ -110,8 +96,6 @@
   --sel: #0f6f6d;
   --bad: #c03a2d;
   --focus: #b4380f;
-  --brd: #f3dfae;
-  --brd-art: none;
   --line: #d9bf85;
   --tile: #fffdf7;
   --corner: #fdf0cf;
@@ -122,7 +106,6 @@
   --s-sun: #ff9d5c;
   --s-dune2: #f4d9a0;
   --s-dune: #fff1cc;
-  --s-lagoon: #2fb8a8;
   --s-sea: #0d6a6b;
   --s-foam: #83d8cb;
   --s-title: #8b2f12;
@@ -130,6 +113,8 @@
 }
 
 [data-skin='reggae'] {
+  --d-houses: none;
+  --d-speakers: inline;
   color-scheme: dark;
   --bg: #0f1c16;
   --on-bg: #eef4ea;
@@ -149,8 +134,6 @@
   --sel-ink: #1a1400;
   --bad: #c5352d;
   --focus: #ffffff;
-  --brd: #0a140f;
-  --brd-art: linear-gradient(90deg, #d9433a 33.3%, #f2c230 33.3% 66.6%, #2fa35a 66.6%);
   --line: #0a140f;
   --tile: #1c3127;
   --corner: #264135;
@@ -161,7 +144,6 @@
   --s-sun: #f2c230;
   --s-dune2: #1f5a3f;
   --s-dune: #2c7350;
-  --s-lagoon: #12382a;
   --s-wall1: #c93a31;
   --s-wall2: #e0ad1f;
   --s-wall3: #2a8d4f;
@@ -174,13 +156,10 @@
   --s-quay: #5b4424;
   --s-sea: #0b2219;
   --s-foam: #2fa35a;
-  --s-line: #f5ead0;
   --s-title: #f2c230;
   --s-title-edge: #0b2219;
   --s-ink: #06130d;
   --s-door: #e0ad1f;
-  --d-flags: none;
-  --d-bulbs: inline;
 }
 
 [data-skin='boi'] {
@@ -203,8 +182,6 @@
   --sel-ink: #2a1a00;
   --bad: #cc2f49;
   --focus: #ffffff;
-  --brd: #14070e;
-  --brd-art: radial-gradient(circle, #f4c542 28%, transparent 30%);
   --line: #14070e;
   --tile: #fff8ef;
   --corner: #ffecc9;
@@ -215,7 +192,6 @@
   --s-sun: #f4c542;
   --s-dune2: #7d2646;
   --s-dune: #96304f;
-  --s-lagoon: #4c1230;
   --s-roof: #2a0d18;
   --s-glass: #ffd96b;
   --s-leaf: #230a16;
@@ -223,7 +199,6 @@
   --s-quay: #5a2436;
   --s-sea: #220916;
   --s-foam: #b8466a;
-  --s-line: #ffe9b0;
   --s-title: #ffe9b0;
   --s-title-edge: #4c1230;
   --s-ink: #1b0510;
@@ -250,8 +225,6 @@
   --sel-ink: #2b1d00;
   --bad: #cf3357;
   --focus: #ffffff;
-  --brd: #0f0a20;
-  --brd-art: none;
   --line: #0f0a20;
   --tile: #2b2449;
   --corner: #382f60;
@@ -262,7 +235,6 @@
   --s-sun: #f3ead0;
   --s-dune2: #41367a;
   --s-dune: #544890;
-  --s-lagoon: #2b63a8;
   --s-wall1: #8b5fa8;
   --s-wall2: #6a6fc0;
   --s-wall3: #a35a8c;
@@ -275,12 +247,10 @@
   --s-quay: #2f2656;
   --s-sea: #130e29;
   --s-foam: #5a50a0;
-  --s-line: #b5abdb;
   --s-title: #ffd66b;
   --s-title-edge: #221b4a;
   --s-ink: #0d0822;
   --s-door: #4d5fd6;
-  --d-clouds: none;
 }
 
 [data-skin='classic'] {
@@ -294,8 +264,6 @@
   --mut: #5d6b60;
   --ok: #0d5a43;
   --sel: #0d5a43;
-  --brd: #6b3f1f;
-  --brd-art: none;
   --line: #3b2412;
   --tile: #fbf6ea;
   --corner: #fff0c9;
@@ -311,6 +279,10 @@
 /* ---------- Delicados ---------- */
 
 [data-skin='guara'] {
+  --d-houses: none;
+  --d-boat: none;
+  --d-dunes: inline;
+  --d-birds: inline;
   --font-title: Pacifico, cursive;
   --bg: #a92f4c;
   --field: #fff4f1;
@@ -327,25 +299,17 @@
   --sel: #7c2f55;
   --bad: #a11d1d;
   --focus: #1d6f7a;
-  --brd: #ffe3da;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 19Q3 12 11 3Q19 12 11 19z' fill='%23e8506a'/%3E%3Cpath d='M11 19V8' stroke='%23fff' stroke-width='1.2'/%3E%3Ccircle cx='1' cy='11' r='2.2' fill='%237c2f55'/%3E%3Ccircle cx='21' cy='11' r='2.2' fill='%237c2f55'/%3E%3C/svg%3E");
   --line: #e39a92;
   --tile: #fffaf8;
   --corner: #ffe3da;
   --tink: #42121f;
   --tmut: #864757;
-  --d-birds: inline;
-  --d-waders: inline;
-  --d-boat: none;
-  --d-flags: none;
   --s-bird: #e8344e;
-  --s-bird2: #b81f3c;
   --s-sky: #ffd0bd;
   --s-halo: #ffbca3;
   --s-sun: #ff9a7a;
   --s-dune2: #f3a99a;
   --s-dune: #ffd9c4;
-  --s-lagoon: #c96f86;
   --s-wall1: #f58b7a;
   --s-wall2: #ffc48a;
   --s-wall3: #d9597a;
@@ -357,7 +321,6 @@
   --s-quay: #d98f82;
   --s-sea: #7c2f55;
   --s-foam: #f0a0a0;
-  --s-line: #8a2f47;
   --s-title: #a3213f;
   --s-title-edge: #fff6f0;
   --s-ink: #4a1428;
@@ -365,6 +328,10 @@
 }
 
 [data-skin='renda'] {
+  --d-houses: none;
+  --d-sun: none;
+  --d-boat: none;
+  --d-doily: inline;
   --font-title: 'Berkshire Swash', serif;
   --bg: #7d63a8;
   --field: #faf6ff;
@@ -381,16 +348,11 @@
   --sel: #68489b;
   --bad: #b32448;
   --focus: #1f6f8a;
-  --brd: #cbb6e2;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9.5' fill='%23fff'/%3E%3Cg fill='%23cbb6e2'%3E%3Ccircle cx='11' cy='5' r='2'/%3E%3Ccircle cx='11' cy='17' r='2'/%3E%3Ccircle cx='5' cy='11' r='2'/%3E%3Ccircle cx='17' cy='11' r='2'/%3E%3Ccircle cx='11' cy='11' r='2'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='2.4' fill='%23fff'/%3E%3Ccircle cx='22' cy='0' r='2.4' fill='%23fff'/%3E%3Ccircle cx='0' cy='22' r='2.4' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='2.4' fill='%23fff'/%3E%3C/svg%3E");
   --line: #cbb6e2;
   --tile: #fffcff;
   --corner: #f3e8fb;
   --tink: #33214d;
   --tmut: #6f5a8c;
-  --d-doily: inline;
-  --d-lace: inline;
-  --d-flags: none;
   --f1: #e7a9c4;
   --f2: #c77fb0;
   --s-lace: #ffffff;
@@ -399,7 +361,6 @@
   --s-sun: #f3bcd2;
   --s-dune2: #cdb4e0;
   --s-dune: #f0e2f6;
-  --s-lagoon: #9fb6e0;
   --s-wall1: #f0a9bf;
   --s-wall2: #f7d3a8;
   --s-wall3: #b48bd0;
@@ -411,7 +372,6 @@
   --s-quay: #c3a6cf;
   --s-sea: #5d4790;
   --s-foam: #cdb9ee;
-  --s-line: #7a5a9c;
   --s-title: #68307f;
   --s-title-edge: #ffffff;
   --s-ink: #3d2560;
@@ -419,6 +379,9 @@
 }
 
 [data-skin='flores'] {
+  --d-houses: none;
+  --d-boat: none;
+  --d-flowers: inline;
   --font-title: 'Oleo Script Swash Caps', cursive;
   --bg: #1f6b5b;
   --field: #f2fbf6;
@@ -435,16 +398,11 @@
   --sel: #1f6b5b;
   --bad: #b3261e;
   --focus: #6a3fb0;
-  --brd: #f3fbf5;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg fill='%23d6408c'%3E%3Ccircle cx='11' cy='6.6' r='3.1'/%3E%3Ccircle cx='15.2' cy='9.6' r='3.1'/%3E%3Ccircle cx='13.6' cy='14.6' r='3.1'/%3E%3Ccircle cx='8.4' cy='14.6' r='3.1'/%3E%3Ccircle cx='6.8' cy='9.6' r='3.1'/%3E%3C/g%3E%3Ccircle cx='11' cy='11' r='2.2' fill='%23ffd45e'/%3E%3Cpath d='M0 22Q1 16 6 17Q5 22 0 22zM22 0Q21 6 16 5Q17 0 22 0z' fill='%233f9a78'/%3E%3C/svg%3E");
   --line: #8fc9ae;
   --tile: #fffefb;
   --corner: #fbe6f0;
   --tink: #173a32;
   --tmut: #4d6e64;
-  --d-blooms: inline;
-  --d-garden: inline;
-  --d-flags: none;
   --f1: #d6408c;
   --f2: #f07ab0;
   --f3: #ffb347;
@@ -455,7 +413,6 @@
   --s-sun: #ffe08a;
   --s-dune2: #a5d8b4;
   --s-dune: #c9eac6;
-  --s-lagoon: #57b9a6;
   --s-wall1: #ffb3a0;
   --s-wall2: #ffe19a;
   --s-wall3: #f08fb8;
@@ -467,7 +424,6 @@
   --s-quay: #8fc08c;
   --s-sea: #1a6a62;
   --s-foam: #8fdcc6;
-  --s-line: #6b4a2c;
   --s-title: #a81c62;
   --s-title-edge: #ffffff;
   --s-ink: #17413a;
@@ -477,10 +433,12 @@
 /* ---------- Marcantes ---------- */
 
 [data-skin='couro'] {
+  --d-houses: none;
+  --d-boat: none;
+  --d-mesas: inline;
   --font-title: Rye, serif;
   color-scheme: dark;
   --bg: #2a1a10;
-  --bg-art: repeating-linear-gradient(115deg, rgba(255, 220, 170, 0.035) 0 2px, transparent 2px 9px);
   --field: #22150c;
   --on-bg: #fbead0;
   --p1: #382314;
@@ -498,25 +456,16 @@
   --sel-ink: #2a1600;
   --bad: #bb2f22;
   --focus: #ffffff;
-  --brd: #7a4522;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M3 11h16' stroke='%23f4d9a4' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle cx='0' cy='11' r='1.7' fill='%233a1e0c'/%3E%3Ccircle cx='22' cy='11' r='1.7' fill='%233a1e0c'/%3E%3C/svg%3E");
   --line: #3a1e0c;
   --tile: #f7e7cc;
   --corner: #ecd0a2;
   --tink: #33200f;
   --tmut: #6e5030;
-  --d-mesas: inline;
-  --d-cactus: inline;
-  --d-dunes: none;
-  --d-palms: none;
-  --d-boat: none;
-  --d-flags: none;
   --s-bird: #e2445c;
   --s-sky: #f3a24a;
   --s-halo: #f8ba62;
   --s-sun: #ffdd8c;
   --s-rock: #a8431f;
-  --s-rock2: #7c2d14;
   --s-wall1: #e8c48c;
   --s-wall2: #d99a4e;
   --s-wall3: #c9683a;
@@ -525,7 +474,6 @@
   --s-trim: #fff0d2;
   --s-glass: #3a1e10;
   --s-leaf: #3f5f32;
-  --s-leaf2: #a9c07c;
   --s-quay: #c98a48;
   --s-sea: #4a2413;
   --s-foam: #a5673a;
@@ -533,10 +481,12 @@
   --s-title-edge: #ffe9bf;
   --s-ink: #33160a;
   --s-door: #6b3216;
-  --d-party: none;
 }
 
 [data-skin='porto'] {
+  --d-houses: none;
+  --d-boat: none;
+  --d-docks: inline;
   --font-title: 'Black Ops One', sans-serif;
   color-scheme: dark;
   --bg: #14212e;
@@ -557,20 +507,11 @@
   --sel-ink: #241200;
   --bad: #c93434;
   --focus: #ffffff;
-  --brd: #ffb52e;
-  --brd-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 0h11L0 11zM22 0v11L11 22H0z' fill='%2317222d'/%3E%3C/svg%3E");
   --line: #0c141c;
   --tile: #eaf0f4;
   --corner: #c9d6e0;
   --tink: #14212e;
   --tmut: #45586a;
-  --d-docks: inline;
-  --d-ship: inline;
-  --d-dunes: none;
-  --d-houses: none;
-  --d-palms: none;
-  --d-boat: none;
-  --d-flags: none;
   --f1: #ff8f1f;
   --f2: #2f86c1;
   --f3: #d3473f;
@@ -580,7 +521,6 @@
   --s-halo: #abc8d6;
   --s-sun: #f6e6bd;
   --s-crane: #24394b;
-  --s-hull: #17222d;
   --s-trim: #eef4f8;
   --s-glass: #24394b;
   --s-quay: #51626f;
@@ -590,14 +530,16 @@
   --s-title-edge: #ffffff;
   --s-ink: #0f1a25;
   --s-door: #2f86c1;
-  --d-party: none;
 }
 
 [data-skin='estadio'] {
+  --d-houses: none;
+  --d-sun: none;
+  --d-boat: none;
+  --d-stands: inline;
   --font-title: 'Alfa Slab One', serif;
   color-scheme: dark;
   --bg: #0d3d22;
-  --bg-art: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 70px, transparent 70px 140px);
   --field: #0c1a2c;
   --on-bg: #ffffff;
   --p1: #13233a;
@@ -615,22 +557,11 @@
   --sel-ink: #1d1a00;
   --bad: #c9303c;
   --focus: #ffffff;
-  --brd: #1f8a49;
-  --brd-art: linear-gradient(90deg, #1a7a40 50%, transparent 50%);
   --line: #ffffff;
   --tile: #f4faf5;
   --corner: #cfeed9;
   --tink: #10283a;
   --tmut: #45607a;
-  --d-stands: inline;
-  --d-pitch: inline;
-  --d-sun: none;
-  --d-clouds: none;
-  --d-waves: none;
-  --d-dunes: none;
-  --d-houses: none;
-  --d-palms: none;
-  --d-boat: none;
   --f1: #ffe14d;
   --f2: #e23b4e;
   --f3: #2f86d8;
@@ -640,7 +571,6 @@
   --s-halo: #1c3560;
   --s-sun: #fff4c2;
   --s-crane: #7f93ad;
-  --s-hull: #0c1830;
   --s-rock: #23406b;
   --s-quay: #0c1830;
   --s-sea: #15713c;
@@ -649,7 +579,6 @@
   --s-title-edge: #081224;
   --s-ink: #081224;
   --s-door: #1b7a41;
-  --d-party: none;
 }
 
 /* MEIO LIMPO: no tabuleiro ficam só a cor do tema, os dados e o botão */
@@ -663,7 +592,6 @@
   --gold: #ffc42e;
   --ok: #2f5fb3;
   --sel: #2f5fb3;
-  --brd: #d5dce8;
   --line: #c3ccda;
   --tile: #ffffff;
   --corner: #edf1f7;
@@ -675,9 +603,7 @@
   --s-title-edge: #ffffff;
   --center-ink: #1b2436;
   --center-gold: #7a4b00;
-  --brd-art: none;
   --board-scene: none;
-  --d-flags: none;
 }
 
 [data-skin='rosinha'] {
@@ -693,7 +619,6 @@
   --gold-ink: #4a1229;
   --ok: #a8325f;
   --sel: #a8325f;
-  --brd: #f5cfdc;
   --line: #eeb7ca;
   --tile: #fffdfe;
   --corner: #fde6ee;
@@ -706,9 +631,7 @@
   --s-sea: #8c2a50;
   --center-ink: #4a1229;
   --center-gold: #a8325f;
-  --brd-art: none;
   --board-scene: none;
-  --d-flags: none;
 }
 
 [data-skin='grafite'] {
@@ -729,7 +652,6 @@
   --sel-ink: #0c2410;
   --bad: #c93a4b;
   --focus: #ffffff;
-  --brd: #0a0c0f;
   --line: #0a0c0f;
   --tile: #242a32;
   --corner: #2f3740;
@@ -742,9 +664,7 @@
   --s-sea: #0d1c26;
   --s-quay: #38414c;
   --center-gold: #8be28f;
-  --brd-art: none;
   --board-scene: none;
-  --d-flags: none;
 }
 
 [data-skin='mesa'] {
@@ -756,7 +676,6 @@
   --mut: #51665a;
   --ok: #17624a;
   --sel: #17624a;
-  --brd: #0b2a1f;
   --line: #0b2a1f;
   --corner: #e4efe8;
   --tink: #16261e;
@@ -766,7 +685,5 @@
   --s-title: #ffffff;
   --s-title-edge: #0b2a1f;
   --s-sea: #0f4634;
-  --brd-art: none;
   --board-scene: none;
-  --d-flags: none;
 }
