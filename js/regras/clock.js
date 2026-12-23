@@ -31,5 +31,5 @@ function clockTick() {
     return;
   }
   renderClock(left);
-  if (left <= 0) autoAct();
+  if (left <= 0) timeUp();
 }

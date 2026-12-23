@@ -38,8 +38,9 @@ function showAdBreak(name, next) {
   }, AD_WAIT_MS);
 }
 
-/** A primeira partida da visita começa sem anúncio. */
+/** A primeira partida da visita começa sem anúncio, e o mapa 18+ nunca tem: o Google não aceita. */
 function startWithAd(start) {
-  if (matchesStarted++) showAdBreak('nova_partida', start);
+  const adult = MAPS[mapOrDefault($('#r-map').value)].adult;
+  if (matchesStarted++ && !adult) showAdBreak('nova_partida', start);
   else start();
 }

@@ -9,9 +9,6 @@ function save() {
     store.set(KEY_SAVE, lastSave);
   } catch (e) {}
 }
-/** Quem joga primeiro escolhe as cidades antes. Com R$ 60 a mais por lugar na fila, a chance de vencer se iguala
- *  (medido com testes/equilibrio.js). */
-const FAIR_START_BONUS = 60;
 function newState(cfg, players) {
   const big = players.length >= 6;
   setBoard(big);
@@ -19,7 +16,6 @@ function newState(cfg, players) {
   for (const i of OWNABLE) props[i] = { o: null, h: 0, m: false };
   const log0 = ['A partida começou. Boa sorte!'];
   const paid = {};
-  if (cfg.fair) players.forEach((p, order) => (p.money += order * FAIR_START_BONUS));
   if (cfg.duel) {
     cfg = { ...cfg, lim: cfg.lim && cfg.lim < 25 ? cfg.lim : 25 };
     const pool = shuffle(OWNABLE.filter((i) => TILES[i].k === 'prop'));
@@ -103,7 +99,7 @@ function launch(state) {
   game.stats = game.stats || {};
   game.tileRent = game.tileRent || {};
   game.paid = game.paid || {};
-  game.cfg.map = game.cfg.map || 'br';
+  game.cfg.map = mapOrDefault(game.cfg.map);
   if (game.miss && !Object.keys(game.miss).length)
     for (const p of game.players) game.miss[p.id] = p.bk || game.missN[p.id] >= 3 ? null : drawMission(p);
   for (const k in lastMoney) delete lastMoney[k];

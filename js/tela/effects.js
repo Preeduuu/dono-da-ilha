@@ -2,16 +2,19 @@
 // LOG E AVISOS
 // =====================================================================
 function log(h) {
-  game.log.unshift(h);
+  game.log.unshift(localize(h));
   if (game.log.length > 40) game.log.pop();
 }
+/** Um aviso por vez: o que passou fica no histórico. */
+const MAX_TOASTS = 1;
 function ltoast(h, p) {
   toast(h, p, 1);
 }
 function toast(h, p, local) {
+  h = localize(h);
   if (!local && NET.role === 'host') netFx({ k: 't', h, p: p ? p.id : -1 });
   const box = $('#toasts');
-  while (box.children.length >= 3) box.firstChild.remove();
+  while (box.children.length >= MAX_TOASTS) box.firstChild.remove();
   const d = document.createElement('div');
   d.className = 'toast';
   d.innerHTML = (p ? `${avatar(p)}` : '') + `<span>${h}</span>`;
@@ -30,6 +33,8 @@ function clearEffects() {
   for (const id of ['#burst', '#fly', '#toasts']) $(id).innerHTML = '';
 }
 function burst(title, sub, color, conf) {
+  title = localize(title);
+  sub = localize(sub);
   if (NET.role === 'host') netFx({ k: 'b', t: title, s: sub, c: color, f: conf ? 1 : 0 });
   const b = $('#burst');
   b.innerHTML = '';

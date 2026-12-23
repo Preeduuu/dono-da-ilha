@@ -12,8 +12,9 @@ const TUTORIAL_STEPS = [
     next: true,
   },
   {
-    t: () => 'Toque em Rolar dados. Neste tutorial eu combinei os dados pra você cair no lugar certo.',
-    el: () => $('#act [data-a=roll]'),
+    t: () =>
+      'Toque em Rolar dados, no meio do tabuleiro. Neste tutorial eu combinei os dados pra você cair no lugar certo.',
+    el: () => $('#croll'),
     enter: () => {
       forcedDice = [3, 5];
     },
@@ -25,8 +26,7 @@ const TUTORIAL_STEPS = [
     done: () => game.props[8].o === humanPlayer().id,
   },
   {
-    t: () =>
-      `Conjunto fechado! Repare que suas casas ganharam a sua cor e a sua carinha. Agora toque em ${TILES[8].n} no tabuleiro.`,
+    t: () => `Conjunto fechado! Repare que suas casas ganharam a sua cor. Agora toque em ${TILES[8].n} no tabuleiro.`,
     el: () => tileEls[8],
     done: () => modalKind === 'prop',
   },
@@ -76,7 +76,6 @@ function startTutorial() {
     tips: false,
     lim: 0,
     auc: true,
-    fair: false,
     trio: false,
   };
   const base = { money: cfg.cash, pos: 0, jail: false, jt: 0, free: [], bk: false };
@@ -121,7 +120,7 @@ function showTutorialStep() {
     b = $('#tutb');
   b.hidden = false;
   b.innerHTML =
-    `<small>Tutorial ${tutorial.k + 1} de ${TUTORIAL_STEPS.length}</small><p>${st0.t()}</p>` +
+    `<small>Tutorial ${tutorial.k + 1} de ${TUTORIAL_STEPS.length}</small><p>${localize(st0.t())}</p>` +
     (st0.final
       ? `<div class="row"><button class="btn gold" data-a="tutDone">Continuar jogando</button><button class="btn" data-a="tutLobby">Voltar ao menu</button></div>`
       : `<div class="row">${st0.next ? '<button class="btn gold" data-a="tutNext">Próximo</button>' : ''}<button class="btn ghost" data-a="tutLobby">Sair do tutorial</button></div>`);

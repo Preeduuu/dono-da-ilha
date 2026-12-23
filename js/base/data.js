@@ -53,68 +53,8 @@ const TILES = [
   { n: 'Taxa de Luxo', s: 'Luxo', k: 'tax', a: 100 },
   { n: 'São Paulo', uf: 'SP', k: 'prop', g: 7, p: 400, r: [50, 200, 600, 1400, 1700, 2000] },
 ];
-// Mapas: mesmo preço por posição, nomes diferentes
 const TILE_BASE = TILES.map((t) => ({ n: t.n, s: t.s, uf: t.uf, ic: t.ic })),
   GROUP_BASE = GROUPS.map((g) => g.n);
-const MAPS = {
-  ma: {
-    g: ['Interior', 'Baixada', 'Lençóis', 'Mearim', 'Centro', 'Sul', 'Polos', 'Ilha'],
-    t: {
-      1: ['Zé Doca'],
-      3: ['Presidente Dutra', 'Pres. Dutra'],
-      5: ['Radiola Raiz', 'Radiola Raiz', 'spk'],
-      6: ['Alcântara'],
-      8: ['Pinheiro'],
-      9: ['Viana'],
-      11: ['Tutóia'],
-      13: ['Barreirinhas'],
-      14: ['Chapadinha'],
-      12: ['Arraial do Boi', 'Arraial', 'star'],
-      15: ['Radiola Maré Alta', 'Maré Alta', 'spk'],
-      16: ['Pedreiras'],
-      18: ['Coroatá'],
-      19: ['Bacabal'],
-      21: ['Barra do Corda'],
-      23: ['Grajaú'],
-      24: ['Santa Inês'],
-      25: ['Radiola Pedrada', 'Pedrada', 'spk'],
-      26: ['Carolina'],
-      27: ['Balsas'],
-      28: ['Ferry-boat da Baía', 'Ferry-boat', 'ship'],
-      20: ['Férias nos Lençóis', 'Lençóis'],
-      29: ['Açailândia'],
-      31: ['Caxias'],
-      32: ['Timon'],
-      34: ['Imperatriz'],
-      35: ['Radiola Ilha Bela', 'Ilha Bela', 'spk'],
-      37: ['São José de Ribamar', 'Ribamar'],
-      39: ['São Luís'],
-    },
-  },
-};
-function applyMap(id) {
-  TILES.forEach((t, i) => Object.assign(t, TILE_BASE[i]));
-  for (const t of TILES) {
-    if (t.k === 'chance') t.n = 'Maré';
-    if (t.k === 'chest') t.n = 'Arraial';
-  }
-  GROUPS.forEach((g, k) => (g.n = GROUP_BASE[k]));
-  const m = MAPS[id];
-  if (!m) return;
-  m.g.forEach((n, k) => (GROUPS[k].n = n));
-  for (const k in m.t) {
-    const t = TILES[k],
-      v = m.t[k];
-    t.n = v[0];
-    t.s = v[1];
-    if (t.k === 'prop') t.uf = undefined;
-    if (v[2]) t.ic = v[2];
-  }
-  for (const t of TILES) {
-    if (t.k === 'chance') t.n = 'Maré';
-    if (t.k === 'chest') t.n = 'Arraial';
-  }
-}
 const GROUP_TILES = GROUPS.map((_, g) =>
   TILES.map((t, i) => (t.g === g && t.k === 'prop' ? i : -1)).filter((i) => i >= 0),
 );
@@ -122,8 +62,7 @@ const STATIONS = [5, 15, 25, 35];
 const OWNABLE = TILES.map((t, i) => (['prop', 'air', 'util'].includes(t.k) ? i : -1)).filter((i) => i >= 0);
 // ---- Tabuleiro grande (6+ jogadores): uma cidade a mais em cada cor, 48 casas ----
 const TILES_40 = TILES.map((t) => ({ ...t })),
-  BASE_40 = TILE_BASE.map((b) => ({ ...b })),
-  MAP_TILES_40 = MAPS.ma.t;
+  BASE_40 = TILE_BASE.map((b) => ({ ...b }));
 const EXTRA_AFTER = [3, 9, 14, 19, 24, 29, 34, 39]; // a cidade nova entra depois dessas casas (última cidade de cada cor)
 const EXTRA_BR = [
   ['Boa Vista', 'RR'],
@@ -135,49 +74,6 @@ const EXTRA_BR = [
   ['Campo Grande', 'MS', 'C. Grande'],
   ['Campinas', 'SP'],
 ];
-const EXTRA_MA = [
-  ['Santa Luzia'],
-  ['São Bento'],
-  ['Santo Amaro'],
-  ['Lago da Pedra', 'L. da Pedra'],
-  ['Arame'],
-  ['Estreito'],
-  ['Codó'],
-  ['Paço do Lumiar', 'Paço'],
-];
-/** Siglas para o tabuleiro inteiro na tela do celular. No mapa do Brasil vale a sigla do estado. */
-const INITIALS = {
-  'Zé Doca': 'ZDC',
-  'Presidente Dutra': 'PDT',
-  'Santa Luzia': 'STL',
-  Alcântara: 'ALC',
-  Pinheiro: 'PIN',
-  Viana: 'VIA',
-  'São Bento': 'SBE',
-  Tutóia: 'TUT',
-  Barreirinhas: 'BAR',
-  Chapadinha: 'CHA',
-  'Santo Amaro': 'STA',
-  Pedreiras: 'PED',
-  Coroatá: 'COR',
-  Bacabal: 'BAC',
-  'Lago da Pedra': 'LDP',
-  'Barra do Corda': 'BDC',
-  Grajaú: 'GRA',
-  'Santa Inês': 'STI',
-  Arame: 'ARA',
-  Carolina: 'CAR',
-  Balsas: 'BAL',
-  Açailândia: 'AÇA',
-  Estreito: 'EST',
-  Caxias: 'CAX',
-  Timon: 'TIM',
-  Imperatriz: 'IMP',
-  Codó: 'COD',
-  'São José de Ribamar': 'RIB',
-  'São Luís': 'SLZ',
-  'Paço do Lumiar': 'PAÇ',
-};
 let boardSize = 40;
 const boardIndex = (i) => (boardSize === 40 ? i : i + EXTRA_AFTER.filter((j) => j < i).length); // posição antiga (40) -> posição no tabuleiro atual
 const jailPos = () => boardSize / 4,
@@ -212,13 +108,6 @@ function setBoard(big) {
   });
   TILES.splice(0, TILES.length, ...nt);
   TILE_BASE.splice(0, TILE_BASE.length, ...nb);
-  const mt = {};
-  for (const k in MAP_TILES_40) mt[boardIndex(+k)] = MAP_TILES_40[k];
-  if (big)
-    EXTRA_AFTER.forEach((j, k) => {
-      mt[boardIndex(j) + 1] = EXTRA_MA[k][1] ? [EXTRA_MA[k][0], EXTRA_MA[k][1]] : [EXTRA_MA[k][0]];
-    });
-  MAPS.ma.t = mt;
   GROUPS.forEach((_, g) =>
     GROUP_TILES[g].splice(
       0,
@@ -236,43 +125,37 @@ function setBoard(big) {
   if (b) b.classList.toggle('big', big);
 }
 
-// Cartas: Surpresa (s) e Tesouro (t)
+// Efeito das cartas dos dois baralhos. O título e a história de cada uma estão no mapa (js/mapas/), na mesma ordem.
 const CARDS = {
   s: [
-    { k: 'goto', to: 0, t: 'Maré boa', d: 'A correnteza te levou até o Início. Receba R$ 200.' },
-    { k: 'goto', to: 39, t: 'Bora pro Centro' },
-    { k: 'goto', to: 27, t: 'Excursão do colégio' },
-    { k: 'goto', to: 13, t: 'Passeio de fim de semana' },
-    { k: 'near', t: 'Chamado pro reggae' },
-    { k: 'back', v: 3, t: 'Maré alta!', d: 'A maré subiu e você teve que voltar 3 casas.' },
-    { k: 'jail', t: 'Blitz na Litorânea', d: 'Vá direto para a Prisão, sem passar pelo Início.' },
-    { k: 'money', v: 50, t: 'Pix do primo', d: 'Seu primo pagou o que devia. Receba R$ 50.' },
-    { k: 'money', v: -15, t: 'Flanelinha', d: 'Estacionou na Praia Grande. Pague R$ 15.' },
-    { k: 'money', v: 150, t: 'Boi campeão', d: 'Seu boi ganhou o concurso do arraial. Receba R$ 150.' },
-    { k: 'each', v: 50, t: 'Rodada de juçara', d: 'Você pagou a juçara de todo mundo: R$ 50 para cada jogador.' },
-    {
-      k: 'repair',
-      h: 25,
-      H: 100,
-      t: 'Azulejo caiu do casarão',
-      d: 'Reforma geral: pague R$ 25 por casa e R$ 100 por hotel.',
-    },
-    { k: 'free', t: 'Habeas corpus', d: 'Guarde esta carta. Ela tira você da Prisão.' },
+    { k: 'goto', to: 0 },
+    { k: 'goto', to: 39 },
+    { k: 'goto', to: 27 },
+    { k: 'goto', to: 13 },
+    { k: 'near' },
+    { k: 'back', v: 3 },
+    { k: 'jail' },
+    { k: 'money', v: 50 },
+    { k: 'money', v: -15 },
+    { k: 'money', v: 150 },
+    { k: 'each', v: 50 },
+    { k: 'repair', h: 25, H: 100 },
+    { k: 'free' },
   ],
   t: [
-    { k: 'goto', to: 0, t: 'Volta pra casa', d: 'Avance até o Início e receba R$ 200.' },
-    { k: 'money', v: 200, t: 'Erro do banco', d: 'Erro do banco a seu favor. Receba R$ 200.' },
-    { k: 'money', v: -50, t: 'Dentista', d: 'Consulta no dentista. Pague R$ 50.' },
-    { k: 'money', v: 50, t: 'Cuxá na feira', d: 'Seu arroz de cuxá fez sucesso na feira. Receba R$ 50.' },
-    { k: 'free', t: 'Habeas corpus', d: 'Guarde esta carta. Ela tira você da Prisão.' },
-    { k: 'jail', t: 'Malha fina', d: 'A Receita te pegou. Vá direto para a Prisão.' },
-    { k: 'collect', v: 10, t: 'Aniversário com radiola', d: 'Teve festa com radiola. Receba R$ 10 de cada jogador.' },
-    { k: 'money', v: 100, t: 'Restituição do IR', d: 'Receba R$ 100.' },
-    { k: 'money', v: -100, t: 'Mensalidade venceu', d: 'Pague R$ 100 da faculdade.' },
-    { k: 'money', v: 25, t: 'Tocou no bumba-meu-boi', d: 'Cachê de tocador de matraca. Receba R$ 25.' },
-    { k: 'repair', h: 40, H: 115, t: 'Obra na rua', d: 'Pague R$ 40 por casa e R$ 115 por hotel.' },
-    { k: 'money', v: 100, t: 'Herança da tia de Alcântara', d: 'Receba R$ 100.' },
-    { k: 'money', v: -50, t: 'Seguro do carro', d: 'Pague R$ 50.' },
+    { k: 'goto', to: 0 },
+    { k: 'money', v: 200 },
+    { k: 'money', v: -50 },
+    { k: 'money', v: 50 },
+    { k: 'free' },
+    { k: 'jail' },
+    { k: 'collect', v: 10 },
+    { k: 'money', v: 100 },
+    { k: 'money', v: -100 },
+    { k: 'money', v: 25 },
+    { k: 'repair', h: 40, H: 115 },
+    { k: 'money', v: 100 },
+    { k: 'money', v: -50 },
   ],
 };
 
@@ -302,6 +185,10 @@ const ICON = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 21h8"/></svg>',
   ship: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v3h4l1 6 3 1-2.5 6.5c-1.4 0-2.6-.6-3.5-1.5-.9.9-2.1 1.5-3.5 1.5s-2.6-.6-3.5-1.5C7.1 16.9 5.9 17.5 4.5 17.5L2 12l3-1 1-6h5zm-3 5l-.6 3.4L12 9l4.6 1.4L16 7zM2 20c1.4 0 2.6-.6 3.5-1.5.9.9 2.1 1.5 3.5 1.5s2.6-.6 3.5-1.5c.9.9 2.1 1.5 3.5 1.5s2.6-.6 3.5-1.5c.9.9 2.1 1.5 3.5 1.5v2c-1.4 0-2.6-.4-3.5-1-.9.6-2.1 1-3.5 1s-2.6-.4-3.5-1c-.9.6-2.1 1-3.5 1s-2.6-.4-3.5-1c-.9.6-2.1 1-3.5 1z"/></svg>',
   spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><circle cx="12" cy="14.5" r="4"/><circle cx="12" cy="14.5" r="1.3" fill="currentColor"/><circle cx="12" cy="6.8" r="1.7"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6M3 16h18v3M21 16v-2a4 4 0 00-4-4h-6v6"/><circle cx="7" cy="12" r="1.8"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="8.5" r="5"/><path d="M11.7 11.800L4 21l-1-1 8-8.500M12 5l7 7"/></svg>',
+  lift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M6.5 11L8 8.5 9.5 11M14.5 13l1.5 2.5 1.5-2.5"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 17v-4l2-1 2-5h9l3 5 2 1v4z"/><path d="M6 12h12"/><circle cx="7.5" cy="17.5" r="2" fill="currentColor"/><circle cx="16.5" cy="17.5" r="2" fill="currentColor"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>',
   wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 4-2 5-1M2 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 4-2 5-1"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h20l-2 3H4zM4 7l2.5 5L9 7zM10 7l2 5 2-5zM15 7l2.5 5L20 7z"/></svg>',

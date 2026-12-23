@@ -2,18 +2,8 @@
 // GRITOS: frases prontas que saem do peão. Servem para quem espera a vez,
 //    para quem já faliu e para os bots. Só o número da frase vai pela rede.
 // =====================================================================
-const SHOUTS = [
-  'Égua!',
-  'Vixe Maria…',
-  'Paga o que me deve!',
-  'Tá pávulo, né?',
-  'Bora logo, criatura!',
-  'Essa cidade é minha',
-  'Chora não',
-  'Me vende essa aí',
-  'Só de boa',
-  'Agora lascou',
-];
+/** As frases são do mapa. A posição de cada uma na lista diz a situação em que os bots a usam. */
+const shouts = () => currentMap().shouts;
 const SHOUT_WAIT_MS = 2500;
 /** O que os bots dizem em cada situação. */
 const BOT_SHOUTS = { paid: [5, 6, 8], broke: [1, 9], rich: [2, 3] };
@@ -28,14 +18,16 @@ function speaker() {
 function shoutModal() {
   if (!speaker()) return;
   openModal(
-    `<h3>Falar pra mesa</h3><div class="shouts">${SHOUTS.map((text, k) => `<button data-a="shout" data-v="${k}">${text}</button>`).join('')}</div>`,
+    `<h3>Falar pra mesa</h3><div class="shouts">${shouts()
+      .map((text, k) => `<button data-a="shout" data-v="${k}">${text}</button>`)
+      .join('')}</div>`,
     { kind: 'shouts' },
   );
 }
 /** Mostra o balão e, no anfitrião, avisa os outros aparelhos. Devolve false se for cedo demais. */
 function shout(pid, index) {
   const player = game?.players[pid];
-  if (!player || !SHOUTS[index]) return false;
+  if (!player || !shouts()[index]) return false;
   const now = Date.now();
   if (now - (lastShoutAt[pid] || 0) < SHOUT_WAIT_MS) return false;
   lastShoutAt[pid] = now;
@@ -43,7 +35,7 @@ function shout(pid, index) {
     netFx({ k: 'r', p: pid, v: index });
     netPush();
   }
-  showShout(player, SHOUTS[index]);
+  showShout(player, shouts()[index]);
   return true;
 }
 /** O peão pode estar fora da tela (falido, ou com o tabuleiro aproximado em outro canto). */

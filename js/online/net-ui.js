@@ -57,7 +57,7 @@ function renderUI() {
     if (u && u.k === 'card' && me && u.pid === me.id) {
       if (modalKind !== 'ncard')
         openModal(
-          `<div class="cardv" style="--cc:${u.deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${u.deck === 's' ? 'Carta de Maré' : 'Carta de Arraial'}</small><h3 class="f">${escapeHtml(plainText(u.t))}</h3><p>${escapeHtml(plainText(u.d))}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
+          `<div class="cardv" style="--cc:${u.deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${currentMap().decks[u.deck]}</small><h3 class="f">${escapeHtml(plainText(u.t))}</h3><p>${escapeHtml(plainText(u.d))}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
           { lock: true, kind: 'ncard' },
         );
     } else if (modalKind === 'ncard') closeModal(true);

@@ -1,6 +1,7 @@
 // =====================================================================
 // QUANDO ALGUÉM CAI NO ONLINE
-//     - Convidado fora: o jogo age por ele até voltar.
+//     - Ninguém joga por ninguém. Quem cai tem um tempo para voltar; depois
+//       disso, ou se tocar em Sair, deixa a partida e o que era dele volta à venda.
 //     - Anfitrião fora: outro jogador assume a mesa do último momento
 //       estável da partida. Se o antigo voltar, entra como convidado.
 //     Cada anfitrião tem um número (ep) maior que o do anterior: é assim
@@ -11,7 +12,8 @@ const TICK_MS = 1000,
   FROZEN_MS = 5000, // relógio parado por mais que isso: este aparelho dormiu
   HOST_LOST_MS = 12000,
   NEXT_IN_LINE_MS = 6000, // espera extra de cada jogador na fila para assumir
-  PLAYER_AWAY_MS = 20000,
+  PLAYER_AWAY_MS = 90000, // caiu e não voltou nesse tempo: saiu da partida
+  QUIT_GRACE_MS = 1000, // tempo para o último recado chegar antes de largar a sala
   MAY_YIELD_MS = 60000; // só devolve a mesa quem caiu ou assumiu há pouco
 
 const playerByCid = (cid) => game && game.players.find((p) => cid && p.cid === cid && !p.isBot);
@@ -54,9 +56,30 @@ function watchAsHost(now) {
     if (!isAway(p)) delete NET.away[p.cid];
     else NET.away[p.cid] = NET.away[p.cid] || now;
   }
-  const p = currentPlayer();
-  if (now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS && (STABLE.has(game.phase) || pendingCard))
-    autoAct(`${escapeHtml(p.name)} está fora: o jogo agiu no lugar`);
+  for (const p of activePlayers()) {
+    const gone = now - (NET.away[p.cid] || now) >= PLAYER_AWAY_MS;
+    if (gone || NET.quitters.has(p.cid)) leaveMatch(p);
+    if (game.phase === 'over') return;
+  }
+}
+/** Sai da partida de propósito: avisa a mesa antes de largar a sala. */
+function quitMatch() {
+  const room = NET.room,
+    me = myPlayer();
+  if (NET.started && me && !me.bk && game.phase !== 'over') {
+    if (NET.role === 'client') netAct('quit');
+    else if (leaveMatch(me)) {
+      clearTimeout(NET.pushT);
+      NET.pushT = null;
+      room.presence({ g: pack() }).catch(() => {});
+    }
+  }
+  store.del(KEY_SEAT);
+  store.del(KEY_SAVE);
+  lastSave = null;
+  NET.room = null; // netLeave não fecha a sala: o recado ainda está a caminho
+  setTimeout(() => room?.leave().catch(() => {}), QUIT_GRACE_MS);
+  toLobby();
 }
 function yieldIfReplaced(now) {
   if (now - NET.lapsedAt > MAY_YIELD_MS) return false;
@@ -126,6 +149,7 @@ function takeTable() {
     last: {},
     owners: {},
     away: {},
+    quitters: new Set(),
     q: [],
     fx: [],
     fxN: 0,

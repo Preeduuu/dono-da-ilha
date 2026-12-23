@@ -38,6 +38,7 @@ const NET = {
   lapsedAt: 0,
   warnedLost: false,
   away: {}, // cid -> desde quando está fora
+  quitters: new Set(), // cid de quem tocou em Sair
   watch: null,
   lastSecrets: '',
   secretBox: '',
@@ -308,6 +309,7 @@ function showWhoIsAway() {
   if (away === shownAway) return;
   shownAway = away;
   renderChips();
+  renderPanel();
 }
 function netStart() {
   const ps = [];
@@ -367,6 +369,7 @@ function netExec(a, cid) {
   if (!game || game.phase === 'over' || !a || typeof a !== 'object') return;
   const sp = game.players.find((p) => p.cid === cid && !p.isBot && !p.bk);
   if (!sp) return;
+  if (a.a === 'quit') return void NET.quitters.add(cid); // watchAsHost tira a pessoa no primeiro momento parado
   const TURN_ACTIONS = [
     'ferryGo',
     'take',
@@ -584,7 +587,8 @@ function netApply(g) {
     NET.seenFx = f.n;
     if (f.k === 't') toast(escapeHtml(plainText(f.h)), game.players[f.p], 1);
     else if (f.k === 'b') burst(escapeHtml(plainText(f.t)), escapeHtml(plainText(f.s)), safeColor(f.c), !!f.f);
-    else if (f.k === 'r' && game.players[f.p] && Object.hasOwn(SHOUTS, f.v)) showShout(game.players[f.p], SHOUTS[f.v]);
+    else if (f.k === 'r' && game.players[f.p] && isIntIn(f.v, 0, shouts().length - 1))
+      showShout(game.players[f.p], shouts()[f.v]);
   }
   render();
   if (game.phase === 'over' && modalKind !== 'over') clientOver();
@@ -634,6 +638,7 @@ const REMOTE_ACTIONS = new Set([
 ]);
 function netIntercept(a, d) {
   if (NET.role !== 'client') return hostLocalUI(a);
+  if (a === 'quit') return false;
   if (a === 'toLobby' || a === 'abandon' || a === 'again') {
     netLeave();
     return false;
@@ -784,6 +789,7 @@ function netLeave() {
     hostLost: false,
     stableG: null,
     away: {},
+    quitters: new Set(),
   });
   $('#game').classList.remove('spect');
 }

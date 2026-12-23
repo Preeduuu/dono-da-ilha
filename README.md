@@ -10,9 +10,9 @@ Jogo de tabuleiro de comprar e construir, com tema maranhense: compre cidades, f
 
 Com 6 jogadores ou mais, o tabuleiro cresce de 40 para 48 casas.
 
-No menu há três tipos de partida: **Completa**, **Rápida** (até 20 rodadas, e quem fechar 3 conjuntos leva) e **Raiz** (sem as mecânicas extras). Cada regra também pode ser ligada ou desligada: Festas da rodada, Ferryboat, Missões secretas, Dado do Boi, Vitória relâmpago, Largada justa, Duelo rápido e Tomada de cidade.
+No menu há três tipos de partida: **Completa**, **Rápida** (até 20 rodadas, e quem fechar 3 conjuntos leva) e **Raiz** (sem as mecânicas extras). Cada regra também pode ser ligada ou desligada: Festas da rodada, Viagem, Missões secretas, Terceiro dado, Vitória relâmpago, Duelo rápido e Tomada de cidade.
 
-São 12 peões, 12 temas, frases para soltar durante a partida, gráfico do patrimônio no final e um álbum com 12 figurinhas.
+São 12 peões, 16 visuais (4 deles com o meio do tabuleiro limpo), 7 mapas, frases para soltar durante a partida, gráfico do patrimônio no final e um álbum com 12 figurinhas.
 
 ## Postar com propaganda
 
@@ -31,7 +31,7 @@ O online precisa de um servidor que ligue os celulares entre si. Numa hospedagem
   2. No Windows, dê dois cliques em `servidor/INICIAR.bat`. No Linux ou Mac, rode `servidor/iniciar.sh`.
   3. Mande para os amigos o link `https://....trycloudflare.com` que aparece na janela.
 
-Quem cria a sala roda a partida no próprio navegador. Os outros aparelhos só mandam pedidos de jogada, e o de quem criou confere cada um antes de aceitar. Se essa pessoa sair, outro jogador assume a mesa em alguns segundos; se um convidado cair, o jogo joga por ele até voltar.
+Quem cria a sala roda a partida no próprio navegador. Os outros aparelhos só mandam pedidos de jogada, e o de quem criou confere cada um antes de aceitar. Se essa pessoa sair, outro jogador assume a mesa em alguns segundos; se um convidado cair, a mesa espera um minuto e meio. Ninguém joga por ninguém: quem não volta, ou toca em Sair da partida, deixa a mesa, e as propriedades dele voltam à venda.
 
 Limite conhecido: cada missão secreta chega só ao aparelho do dono, mas quem está rodando a partida tem todas no próprio aparelho, e alguém com conhecimento técnico consegue ver.
 
@@ -48,6 +48,7 @@ Sem etapa de build e sem dependências. Os arquivos de `js/` são scripts comuns
 | `js/regras/` | Posse e aluguel, a vez, cartas, missões, festas, leilão, trocas, bots, relógio e começo da partida |
 | `js/tela/` | Tabuleiro, painel, janelas, menu, paisagem, peões, temas, resultado, álbum, falas e botões |
 | `js/online/` | Sala, resumo enviado pela rede, missões fechadas e troca de anfitrião |
+| `js/mapas/` | Um arquivo por mapa: lugares, cartas, falas e festas. Para criar outro, copie um, troque os textos, desenhe a cena em `js/tela/scenes.js` e ponha o arquivo no `index.html` |
 | `js/tela/ads.js` | Propaganda entre partidas |
 | `postar/` | Guia e montagem do site |
 | `como-jogar.html`, `privacidade.html` | Páginas de texto do site |
@@ -65,7 +66,8 @@ node --test testes/*.test.js
 
 - `partidas` joga partidas inteiras com bots e confere as regras a cada passo.
 - `regras` confere trocas, dinheiro, partida salva e o que chega pela rede.
-- `novidades` confere vitória relâmpago, largada justa, peões, falas, gráfico e álbum.
+- `mapas` confere se cada mapa está completo e com as próprias falas.
+- `novidades` confere dinheiro igual para todos, aviso da vez, vitória relâmpago, peões, falas, gráfico e álbum.
 - `online` joga partidas online inteiras, com gente caindo e o anfitrião saindo.
 - `postagem` monta o site de teste e confere propaganda, privacidade e links.
 - `hospedagem` liga o site montado como a hospedagem faz e confere páginas, propaganda e convite.

@@ -1,40 +1,23 @@
 // =====================================================================
-// CARTAS DE MARÉ E DE ARRAIAL
+// CARTAS DOS DOIS BARALHOS
 // =====================================================================
 let pendingCard = null;
 function drawCard(p, deck, done) {
   const d = game.decks[deck],
     id = d.shift(),
-    c0 = CARDS[deck][id];
-  const c = {
-    ...c0,
-    d:
-      c0.d ||
-      (c0.k === 'near'
-        ? game.cfg.map === 'ma'
-          ? 'Avance até a radiola mais próxima.'
-          : 'Avance até o aeroporto mais próximo.'
-        : `Avance até ${TILES[boardIndex(c0.to)].n}. Se passar pelo Início, receba R$ 200.`),
-  };
+    c = { ...CARDS[deck][id], ...cardText(deck, id) };
   if (c.k !== 'free') d.push(id);
-  log(`${nameTag(p)} tirou ${deck === 's' ? 'Maré' : 'Arraial'}: ${c.t}`);
+  log(`${nameTag(p)} tirou ${currentMap().decks[deck]}: ${c.t}`);
   playSound('card');
   if (!p.isBot && NET.on && !isMine(p)) {
-    const f0 = () => applyCard(p, c, deck, id, done);
-    pendingCard = f0;
+    pendingCard = () => applyCard(p, c, deck, id, done); // só anda quando a pessoa confirmar no aparelho dela
     game.ui = { k: 'card', pid: p.id, deck, t: c.t, d: c.d };
     toast(`${escapeHtml(p.name)}: ${c.t}`, p);
-    schedule(() => {
-      if (pendingCard === f0) {
-        if (game.ui && game.ui.k === 'card') game.ui = null;
-        pendingCard = null;
-        f0();
-      }
-    }, 2600);
+    netPush(); // sem isto a carta não chega ao aparelho de quem tirou
   } else if (!p.isBot) {
     pendingCard = () => applyCard(p, c, deck, id, done);
     openModal(
-      `<div class="cardv" style="--cc:${deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${deck === 's' ? 'Carta de Maré' : 'Carta de Arraial'}</small><h3 class="f">${c.t}</h3><p>${c.d}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
+      `<div class="cardv" style="--cc:${deck === 's' ? '#8fd3ff' : '#ffc2d6'}"><small>${currentMap().decks[deck]}</small><h3 class="f">${c.t}</h3><p>${c.d}</p></div><button class="btn gold" data-a="cardOk">Ok</button>`,
       { lock: true },
     );
   } else {

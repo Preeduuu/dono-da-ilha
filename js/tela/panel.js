@@ -8,7 +8,7 @@ function renderChips() {
   box.innerHTML = game.players
     .map(
       (p) =>
-        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? 'preso' : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, 'cidade')}</span></span></button>`,
+        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span></span></button>`,
     )
     .join('');
   const up = [],
@@ -26,7 +26,7 @@ function renderChips() {
     chip.appendChild(f);
   }
   const av = (id) => box.querySelector(`[data-id="${id}"] .av`),
-    bank = () => (game.cfg.pot ? $('#cpot') : $('#cturn'));
+    bank = () => $('.cdice');
   if (dn.length && up.length) fly(av(dn[0][0]), av(up[0][0]), dn[0][1]);
   else if (dn.length) fly(av(dn[0][0]), bank(), dn[0][1]);
   else if (up.length) fly(bank(), av(up[0][0]), up[0][1]);
@@ -79,7 +79,9 @@ function renderPanel() {
   } else if (!me) {
     m =
       NET.on && !p.isBot
-        ? `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
+        ? isAway(p)
+          ? `<b>${escapeHtml(p.name)}</b> caiu. Se não voltar em 1 minuto e meio, sai da partida.`
+          : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
       ? NET.role === 'client'
@@ -91,17 +93,15 @@ function renderPanel() {
       case 'roll':
         if (p.jail) {
           m = `${who}Você está preso (tentativa ${p.jt + 1}/3). Tire dupla, pague ou use o Habeas corpus.`;
-          b = `<button class="btn gold" data-a="roll">Tentar dupla</button><button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
+          b = `<button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
         } else {
           m =
-            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || 'Sua vez! '}Role os dados.`) +
+            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`) +
             (canSeeMission(p) ? `<span class="msgm">Missão secreta: ${missionText(p)}</span>` : '');
-          b = `<button class="btn gold" data-a="roll">${game.doubles > 0 ? 'Rolar de novo' : 'Rolar dados'}</button>`;
         }
         break;
       case 'moving':
         m = '…';
-        b = `<button class="btn gold" disabled>Rolando…</button>`;
         break;
       case 'action': {
         const t = TILES[p.pos],
@@ -121,9 +121,7 @@ function renderPanel() {
             ? `${who}Você tirou dupla: jogue de novo.`
             : `${who}Construa, negocie ou encerre a vez.`;
         b =
-          (game.again && !p.jail
-            ? `<button class="btn gold" data-a="end">Rolar de novo</button>`
-            : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
+          (game.again && !p.jail ? '' : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
           (canFerry(p)
             ? `<button class="btn" data-a="ferry">Ferryboat${ferryCost(p) ? '' : ' (grátis)'}</button>`
             : '') +
@@ -149,6 +147,8 @@ function renderPanel() {
         m = 'Proposta recebida';
         break;
     }
+  m = localize(m);
+  b = localize(b);
   if (m !== shownPanel.msg) msg.innerHTML = m;
   if (b !== shownPanel.act) replaceActions(act, b);
   shownPanel = { msg: m, act: b };
@@ -170,7 +170,7 @@ function renderPanel() {
   } else if (dot) dot.remove();
 }
 const TIP_TEXT = {
-  roll: 'Toque em Rolar dados. A soma dos dados é quantas casas você anda.',
+  roll: 'Toque em Rolar dados, no meio do tabuleiro. A soma dos dados é quantas casas você anda.',
   jail: 'Você está preso! Tente tirar dupla de graça, pague R$ 50 ou use o Habeas corpus.',
   action: 'Casa sem dono! Comprando, você cobra aluguel de quem parar aqui. Não quer? Encerre a vez ou mande a leilão.',
   end: 'Toque em qualquer casa do tabuleiro para ver aluguel e dono. Quando terminar, encerre a vez.',
@@ -210,7 +210,7 @@ function renderTip() {
     return;
   }
   el.hidden = false;
-  el.innerHTML = `<span>${TIP_TEXT[k]}</span><button data-a="tipOk" data-k="${k}">Ok</button><button data-a="tipOff">Desligar</button>`;
+  el.innerHTML = `<span>${localize(TIP_TEXT[k])}</span><button data-a="tipOk" data-k="${k}">Ok</button><button data-a="tipOff">Desligar</button>`;
 }
 function render() {
   if (!game) return;
@@ -219,6 +219,7 @@ function render() {
   renderCenter();
   renderChips();
   renderPanel();
+  renderMyTurn();
   renderTip();
   renderUI();
   if (NET.role === 'host') netPush();

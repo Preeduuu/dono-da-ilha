@@ -34,32 +34,22 @@ function startTurn() {
   applyRotation();
   follow();
 }
-/** Joga por quem deixou o tempo acabar ou saiu da sala. */
-function autoAct(why) {
+/** O tempo da vez acabou: a vez passa, sem jogar pela pessoa. */
+function timeUp() {
   const p = currentPlayer();
-  why = why || `Tempo esgotado: o jogo agiu por ${escapeHtml(p.name)}`;
-  resetClock();
-  if (pendingCard && game.ui && game.ui.k === 'card') {
-    game.ui = null;
-    const f = pendingCard;
+  if (pendingCard) {
+    const confirm = pendingCard;
     pendingCard = null;
-    toast(why, p);
-    return f();
+    game.ui = null;
+    closeModal(true);
+    resetClock();
+    return confirm(); // carta não tem escolha
   }
-  if (modalKind !== 'auction' && !modalLock) closeModal();
-  toast(why, p);
-  switch (game.phase) {
-    case 'roll':
-      return roll();
-    case 'action':
-      return passBuy();
-    case 'end':
-      return finishTurn();
-    case 'debt':
-      botRaise(p);
-      if (settleIfCovered(p)) return enterPhase('end');
-      return bankrupt(p);
-  }
+  if (!['roll', 'action', 'end'].includes(game.phase)) return; // devendo, a mesa espera a pessoa resolver
+  if (!modalLock) closeModal();
+  toast(`Acabou o tempo de ${escapeHtml(p.name)}: a vez passou`, p);
+  game.again = false;
+  endTurn();
 }
 
 let forcedDice = null; // o tutorial combina os dados do próximo lance
@@ -195,7 +185,7 @@ function walk(p, steps, dir, cb) {
     p.pos = (p.pos + dir + boardSize) % boardSize;
     n--;
     if (dir > 0 && p.pos === 0) {
-      if (festKey() === 'mare') log(`Maré alta: ${nameTag(p)} passou pelo Início sem receber`);
+      if (festKey() === 'nosalary') log(`${festName()}: ${nameTag(p)} passou pelo Início sem receber`);
       else {
         p.money += 200;
         log(`${nameTag(p)} passou pelo Início e recebeu ${formatMoney(200)}`);
@@ -230,21 +220,21 @@ function landOn(p, done) {
   if (t.k === 'tax') {
     charge(p, t.a, null);
     log(`${nameTag(p)} pagou ${formatMoney(t.a)} de ${t.n}`);
-    toast(`${escapeHtml(p.name)} pagou ${formatMoney(t.a)} de ${t.n}`, p);
+    toast(`${escapeHtml(p.name)} pagou ${formatMoney(t.a)} de ${t.n}.${taunt('tax')}`, p);
     playSound('bad');
   } else if (t.k === 'free') {
     if (game.cfg.pot && game.pot > 0) {
       const x = game.pot;
       game.pot = 0;
       p.money += x;
-      const cn = game.cfg.map === 'ma' ? 'Cofre dos Lençóis' : 'Cofre das Férias';
+      const cn = currentMap().pot;
       log(`${nameTag(p)} levou o ${cn}: ${formatMoney(x)}!`);
       burst('+' + formatMoney(x), `${escapeHtml(p.name)} levou o ${cn}`, '#e0820b', true);
       playSound('win');
     } else log(`${nameTag(p)} está de Férias`);
   } else if (t.k === 'gojail') {
     sendToJail(p);
-    toast(`${escapeHtml(p.name)} foi para a Prisão`, p);
+    toast(`${escapeHtml(p.name)} foi para a Prisão.${taunt('jail')}`, p);
   } else if (t.k === 'chance') return drawCard(p, 's', done);
   else if (t.k === 'chest') return drawCard(p, 't', done);
   else if (isOwn(i)) {
@@ -261,11 +251,16 @@ function landOn(p, done) {
         statsOf(o.id).rr += r;
         game.tileRent[i] = (game.tileRent[i] || 0) + r;
         if (r >= 150 && !p.isBot)
-          burst('-' + formatMoney(r), `Égua! Aluguel de ${t.n} para ${escapeHtml(o.name)}`, '#e5384f', false);
+          burst(
+            '-' + formatMoney(r),
+            `${currentMap().ouch} Aluguel de ${t.n} para ${escapeHtml(o.name)}`,
+            '#e5384f',
+            false,
+          );
         else if (r >= 150 && !o.isBot)
           burst('+' + formatMoney(r), `${escapeHtml(p.name)} pagou aluguel em ${t.n}`, '#16a34a', true);
         log(`${nameTag(p)} pagou ${formatMoney(r)} de aluguel para ${nameTag(o)}`);
-        toast(`${escapeHtml(p.name)} pagou ${formatMoney(r)} para ${escapeHtml(o.name)}`, p);
+        toast(`${escapeHtml(p.name)} pagou ${formatMoney(r)} para ${escapeHtml(o.name)}.${taunt('rent')}`, p);
         playSound('bad');
         vibrate(30);
         if (r >= 150) {
@@ -293,9 +288,9 @@ function ferryModal() {
   const p = currentPlayer();
   if (!canFerry(p)) return;
   const c = ferryCost(p),
-    nm = game.cfg.map === 'ma' ? 'radiola' : 'aeroporto';
+    { one, fem } = currentMap().station;
   openModal(
-    `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para outra ${nm}</h3></div>
+    `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para ${fem ? 'outra' : 'outro'} ${one}</h3></div>
     <div style="display:grid;gap:8px">${STATIONS.filter((i) => i !== p.pos)
       .map((i) => {
         const P = game.props[i],
@@ -405,7 +400,7 @@ function buy() {
   vibrate(15);
   if (!p.isBot) {
     seeTip('action');
-    if (!(t.k === 'prop' && ownsSet(p.id, t.g))) burst('É teu!', t.n, tileColor(i), true);
+    if (!(t.k === 'prop' && ownsSet(p.id, t.g))) burst('É teu!', t.n, tileColor(i), false);
   }
   checkSet(p.id, i);
   botComment(p, 'paid');
@@ -416,10 +411,11 @@ function passBuy() {
   const p = currentPlayer();
   if (!p.isBot) seeTip('action');
   log(`${nameTag(p)} não comprou ${TILES[p.pos].n}`);
+  if (!p.isBot && taunt('pass')) toast(`${escapeHtml(p.name)} não comprou.${taunt('pass')}`, p);
   enterPhase('end');
-  if (!p.isBot && game.phase === 'end') finishTurn();
+  if (!p.isBot && game.phase === 'end') endTurn(); // com dupla, a pessoa ainda toca em Rolar de novo
 }
-/** Encerra a vez do humano. Se ele tirou dupla, já rola de novo. */
+/** Encerra a vez. Com dupla o botão diz "Rolar de novo", então os dados já saem. */
 function finishTurn() {
   if (game.phase !== 'end') return;
   const p = currentPlayer(),
@@ -461,8 +457,8 @@ function useFree() {
 function dropDeadOffers() {
   if (game.tq) game.tq = game.tq.filter((q) => !game.players[q.from].bk && !game.players[q.to].bk);
 }
-function bankrupt(p) {
-  // tudo volta para o banco, livre para comprar de novo
+/** Tira o jogador da partida: tudo o que era dele volta ao banco, livre para comprar de novo. */
+function removePlayer(p) {
   for (const i of ownedBy(p.id)) {
     game.props[i] = { o: null, h: 0, m: false };
     delete game.paid[i];
@@ -472,15 +468,47 @@ function bankrupt(p) {
   p.bk = true;
   p.money = 0;
   p.jail = false;
-  game.debts = [];
-  game.again = false;
   game.out.push(p.id);
+  dropDeadOffers();
+}
+function bankrupt(p) {
+  removePlayer(p);
   log(`${nameTag(p)} faliu!`);
   burst('Quebrou!', `${escapeHtml(p.name)} faliu`, '#4a4362', false);
-  toast(`${escapeHtml(p.name)} faliu. As cidades voltaram ao banco e podem ser compradas de novo.`, p);
+  toast(`${escapeHtml(p.name)} faliu. As cidades voltaram ao banco e podem ser compradas de novo.${taunt('lost')}`, p);
   playSound('bad');
   vibrate([40, 60, 40]);
+  closeSeat(p);
+}
+/** Depois que alguém sai: acaba a partida, passa a vez ou só segue o jogo. */
+function closeSeat(p) {
   if (activePlayers().length <= 1) return gameOver();
   if (game.cfg.mode === 'bots' && !activePlayers().some((q) => !q.isBot)) return gameOver('Você faliu');
-  endTurn();
+  if (p === currentPlayer()) {
+    game.debts = [];
+    game.again = false;
+    return endTurn();
+  }
+  for (const debt of game.debts) if (debt.to === p.id) debt.to = null;
+  render();
+  save();
+}
+/** Alguém deixou a partida. Devolve false se o jogo está no meio de uma jogada e é preciso tentar de novo. */
+function leaveMatch(p) {
+  if (p.bk) return true;
+  if (game.phase === 'offer' && game.offer.to === p.id) answerOffer(false);
+  if (pendingCard && p === currentPlayer()) {
+    pendingCard = null;
+    game.ui = null;
+  } else if (!STABLE.has(game.phase)) return false;
+  const had = ownedBy(p.id).length;
+  removePlayer(p);
+  p.left = true;
+  log(`${nameTag(p)} saiu da partida`);
+  toast(
+    `${escapeHtml(p.name)} saiu${had ? '. As cidades voltaram ao banco e podem ser compradas de novo' : ' da partida'}.`,
+    p,
+  );
+  closeSeat(p);
+  return true;
 }

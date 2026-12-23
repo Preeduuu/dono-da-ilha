@@ -1,4 +1,4 @@
-// Largada justa, vitória relâmpago, peões, falas, gráfico e álbum.
+// Dinheiro igual para todos, vitória relâmpago, peões, falas, gráfico e álbum.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createGame, DEFAULT_CFG } = require('./ambiente');
@@ -13,9 +13,23 @@ function table(rules = {}, bots = 2) {
   return env;
 }
 
-test('largada justa: cada lugar na fila vale R$ 60', () => {
-  assert.deepEqual([...table({ fair: true }).run('game.players.map((p) => p.money)')], [1500, 1560, 1620]);
-  assert.deepEqual([...table({ fair: false }).run('game.players.map((p) => p.money)')], [1500, 1500, 1500]);
+test('todo mundo começa com o mesmo dinheiro', () => {
+  assert.deepEqual([...table({ fair: true }, 3).run('game.players.map((p) => p.money)')], [1500, 1500, 1500, 1500]);
+});
+
+test('acabou o tempo: a vez passa sem jogar pela pessoa', () => {
+  const { run } = table({ timer: 45 });
+  const before = run('JSON.stringify([game.players[0].pos, game.players[0].money])');
+  run('timeUp()');
+  assert.equal(run('game.turn'), 1);
+  assert.equal(run('JSON.stringify([game.players[0].pos, game.players[0].money])'), before);
+});
+
+test('dupla sem comprar: quem rola de novo é a pessoa', () => {
+  const { run } = table({ auc: false });
+  run(`game.players[0].pos = 1; game.again = true; enterPhase('action'); passBuy()`);
+  assert.equal(run('game.phase'), 'roll');
+  assert.equal(run('game.turn'), 0);
 });
 
 test('vitória relâmpago: 3 conjuntos vencem na hora, mesmo com menos patrimônio', () => {
@@ -102,4 +116,18 @@ test('álbum: arquivo estragado vira álbum vazio, e partida no mesmo aparelho n
   );
   run('recordMatch()');
   assert.equal(run('loadCareer().matches'), 0);
+});
+
+test('sua vez: avisa uma vez só, e o botão do meio aparece na hora certa', () => {
+  const { run } = table();
+  run(`globalThis.calls = 0; vibrate = () => calls++; calledTurn = ''; render(); render()`);
+  assert.equal(run('calls'), 1);
+  assert.equal(run('centerAction().a'), 'roll');
+  run(`game.phase = 'action'; render()`);
+  assert.equal(run('centerAction()'), null);
+  run(`game.phase = 'end'; game.again = true; render()`);
+  assert.equal(run('centerAction().a'), 'end');
+  run(`game.turn = 1; game.phase = 'roll'; render()`);
+  assert.equal(run('centerAction()'), null);
+  assert.equal(run('calls'), 1);
 });

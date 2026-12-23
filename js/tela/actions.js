@@ -19,6 +19,10 @@ const ACTIONS = {
     renderLobby();
   },
   preset: (d) => applyPreset(d.v),
+  map: (d) => {
+    $('#r-map').value = d.v;
+    renderMapPicker();
+  },
   album: () => careerModal(),
   shoutAsk: () => shoutModal(),
   shout: (d) => {
@@ -67,6 +71,11 @@ const ACTIONS = {
     openModal(
       `<h3>Abandonar a partida?</h3><p>O jogo salvo será apagado.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="abandon">Abandonar</button></div>`,
     ),
+  quitAsk: () =>
+    openModal(
+      `<h3>Sair da partida?</h3><p>Suas cidades voltam ao banco e os outros podem comprar. Você não consegue voltar para esta partida.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
+    ),
+  quit: () => quitMatch(),
   abandon: () => {
     store.del(KEY_SAVE);
     lastSave = null;

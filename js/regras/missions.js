@@ -12,7 +12,7 @@ const MISSIONS = [
   {
     k: 'air',
     r: 300,
-    n: () => `Ter 2 ${game.cfg.map === 'ma' ? 'radiolas' : 'aeroportos'}`,
+    n: () => `Ter 2 ${currentMap().station.many}`,
     ok: (p) => countKind(p.id, 'air') >= 2,
     pg: (p) => `${countKind(p.id, 'air')}/2`,
   },

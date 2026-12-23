@@ -127,19 +127,78 @@ test('celular do anfitrião dorme e acorda: nunca ficam dois mandando', async ()
   assert.equal(role(host), 'client');
 });
 
-test('convidado some, o jogo age por ele, e ele volta para o mesmo lugar', async () => {
-  const { table, host, guests, code } = await openTable(['Ana', 'Beto']);
+const owned = (device, id) => device.run(`ownedBy(${id}).length`);
+
+test('convidado cai: ninguém joga por ele, e ele volta para o mesmo lugar', async () => {
+  const { table, host, guests, code } = await openTable(['Ana', 'Beto', 'Caio']);
   const [beto] = guests;
   await table.wait(40 * SECOND, table.play);
+  const id = beto.run('myPlayer().id');
   table.close(beto);
-  const before = host.run('game.round');
-  await table.wait(240 * SECOND, table.play);
-  assert.ok(host.run('game.round') > before, 'a partida ficou presa esperando');
+  await table.wait(3 * SECOND);
+  const seat = () => host.run(`JSON.stringify([game.players[${id}].pos, statsOf(${id}).buy])`);
+  const before = seat();
+  await table.wait(60 * SECOND, table.play);
+  assert.equal(seat(), before, 'o jogo andou ou comprou por quem estava fora');
+  assert.equal(host.run(`game.players[${id}].bk`), false);
   const back = table.open('Beto', beto.saved);
   await table.join(back, code);
   await table.wait(3 * SECOND);
   assert.equal(back.run('myPlayer()?.name'), 'Beto');
-  assert.equal(back.run('NET.spect'), false);
+  await table.wait(60 * SECOND, table.play);
+  assert.equal(host.run(`game.players[${id}].bk`), false);
+});
+
+test('convidado some de vez: as cidades voltam à venda e a partida continua', async () => {
+  const { table, host, guests } = await openTable(['Ana', 'Beto', 'Caio']);
+  const [beto, caio] = guests;
+  const id = beto.run('myPlayer().id');
+  host.run(`game.props[1].o = game.props[3].o = ${id}; render()`);
+  await table.wait(20 * SECOND, table.play);
+  table.close(beto);
+  await table.wait(110 * SECOND, table.play);
+  assert.equal(owned(host, id), 0);
+  assert.equal(caio.run(`game.players[${id}].left`), true);
+  const before = moves(host);
+  await table.wait(60 * SECOND, table.play);
+  assert.ok(moves(host) > before, 'a partida ficou presa');
+});
+
+for (const [who, pick] of [
+  ['convidado', (host, guests) => guests[0]],
+  ['quem criou a sala', (host) => host],
+])
+  test(`${who} toca em Sair: as cidades ficam livres logo`, async () => {
+    const { table, host, guests } = await openTable(['Ana', 'Beto', 'Caio']);
+    const leaver = pick(host, guests);
+    const id = leaver.run('myPlayer().id');
+    host.run(`game.props[1].o = game.props[3].o = ${id}; render()`);
+    await table.wait(5 * SECOND);
+    leaver.click('quit');
+    await table.wait(30 * SECOND, table.play);
+    const stay = [host, ...guests].filter((d) => d !== leaver);
+    for (const device of stay) {
+      assert.equal(device.run(`game.players[${id}].left`), true);
+      assert.equal(owned(device, id), 0);
+    }
+    const leader = stay.find((d) => role(d) === 'host');
+    assert.ok(leader, 'a mesa ficou sem ninguém no comando');
+    const before = moves(leader);
+    await table.wait(60 * SECOND, table.play);
+    assert.ok(moves(leader) > before, 'a partida ficou presa');
+  });
+
+test('a carta aparece para o convidado e espera por ele', async () => {
+  const { table, host, guests } = await openTable(['Ana', 'Beto']);
+  const id = guests[0].run('myPlayer().id');
+  host.run(`game.turn = ${id}; game.phase = 'moving'; drawCard(game.players[${id}], 't', () => enterPhase('end'))`);
+  await table.wait(2 * SECOND);
+  assert.equal(guests[0].run('modalKind'), 'ncard');
+  await table.wait(40 * SECOND);
+  assert.equal(host.run('!!pendingCard'), true, 'a carta foi confirmada sem a pessoa');
+  guests[0].click('cardOk');
+  await table.wait(2 * SECOND);
+  assert.equal(host.run('!!pendingCard'), false);
 });
 
 test('as mensagens cabem na sala com 8 jogadores e nomes compridos', async () => {

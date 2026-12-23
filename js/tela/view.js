@@ -68,20 +68,26 @@ addEventListener('resize', fitSoon);
 addEventListener('orientationchange', fitSoon);
 if (window.visualViewport) visualViewport.addEventListener('resize', fitSoon);
 setTimeout(fitScreen, 0);
-function scrollToTile(el) {
-  const area = $('#barea'),
-    board = $('#board');
+/** Põe uma parte do tabuleiro no meio da tela. */
+function scrollToPart(el) {
+  const area = $('#barea');
+  let left = el.offsetWidth / 2,
+    top = el.offsetHeight / 2;
+  for (let at = el; at && at !== area; at = at.offsetParent) {
+    left += at.offsetLeft;
+    top += at.offsetTop;
+  }
   area.scrollTo({
-    left: board.offsetLeft + el.offsetLeft + el.offsetWidth / 2 - area.clientWidth / 2,
-    top: board.offsetTop + el.offsetTop + el.offsetHeight / 2 - area.clientHeight / 2,
+    left: left - area.clientWidth / 2,
+    top: top - area.clientHeight / 2,
     behavior: 'smooth',
   });
 }
-/** Com zoom, mantém à vista quem joga (ou a casa que o tutorial está mostrando). */
+/** Com zoom, mantém à vista o botão de rolar, quem joga ou o que o tutorial está mostrando. */
 function follow() {
   if (!zoom || !game || pinching) return;
-  const el = tutorialTile() || tileEls[currentPlayer().pos];
-  if (el) scrollToTile(el);
+  const el = tutorialTile() || (centerAction() ? $('.csky') : tileEls[currentPlayer().pos]);
+  if (el) scrollToPart(el);
 }
 let zoomLevel = 1,
   pinching = false;

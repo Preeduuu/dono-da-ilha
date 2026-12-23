@@ -4,6 +4,15 @@
 // =====================================================================
 const SKIN_GROUPS = [
   {
+    name: 'Meio limpo, sem desenho',
+    skins: [
+      ['papel', 'Papel', 'Branco e azul, bem claro'],
+      ['rosinha', 'Rosinha', 'Rosa clarinho'],
+      ['grafite', 'Grafite', 'Escuro com verde'],
+      ['mesa', 'Mesa de jogo', 'Feltro verde liso'],
+    ],
+  },
+  {
     name: 'Da ilha',
     skins: [
       ['azulejo', 'Azulejo', 'Casarões e azulejo azul'],
@@ -51,10 +60,11 @@ function loadSkinFonts(keys) {
   document.head.append(link);
 }
 const SKINS = SKIN_GROUPS.flatMap((group) => group.skins);
-const currentSkin = () => SKINS.find(([key]) => key === document.documentElement.dataset.skin) || SKINS[0];
+const DEFAULT_SKIN = SKINS.find(([key]) => key === 'azulejo');
+const currentSkin = () => SKINS.find(([key]) => key === document.documentElement.dataset.skin) || DEFAULT_SKIN;
 
 function applySkin(key) {
-  if (!SKINS.some(([k]) => k === key)) key = SKINS[0][0];
+  if (!SKINS.some(([k]) => k === key)) key = DEFAULT_SKIN[0];
   document.documentElement.dataset.skin = key;
   loadSkinFonts([key]);
   store.set(KEY_SKIN, key);

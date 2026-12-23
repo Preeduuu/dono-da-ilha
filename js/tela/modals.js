@@ -15,7 +15,7 @@ function openModal(html, { lock = false, kind = null, ref = null } = {}) {
   modalLock = lock;
   modalKind = kind;
   modalRef = ref;
-  sheet.innerHTML = html;
+  sheet.innerHTML = localize(html);
   $('#ov').hidden = false;
   if (restore) restore();
   else {
@@ -76,7 +76,7 @@ function propCard(i) {
     rows = [25, 50, 100, 200]
       .map(
         (v, k) =>
-          `<tr class="${n === k + 1 ? 'on' : ''}"><td>${k + 1} ${game && game.cfg.map === 'ma' ? 'radiola' : 'aeroporto'}${k ? 's' : ''}</td><td>${formatMoney(v)}</td></tr>`,
+          `<tr class="${n === k + 1 ? 'on' : ''}"><td>${k + 1} ${currentMap().station[k ? 'many' : 'one']}</td><td>${formatMoney(v)}</td></tr>`,
       )
       .join('');
   } else {
@@ -118,7 +118,7 @@ function propCard(i) {
     if (P.m && game.players[pid].money < redeemCost(i)) why.push('Dinheiro insuficiente para resgatar a hipoteca.');
     if (why.length) acts += `<div class="note" style="font-size:13px">${why.join('<br>')}</div>`;
   }
-  const html = `<div class="ph" style="--g:${col}"><small>${t.k === 'prop' ? escapeHtml(GROUPS[t.g].n) + (t.uf ? ' · ' + t.uf : '') : t.k === 'air' ? (t.ic === 'spk' ? 'Radiola de reggae' : 'Aeroporto') : t.ic === 'bolt' || t.ic === 'drop' ? 'Companhia' : 'Atração'}</small><h3 class="f">${t.n}</h3></div>
+  const html = `<div class="ph" style="--g:${col}"><small>${t.k === 'prop' ? escapeHtml(GROUPS[t.g].n) + (t.uf ? ' · ' + t.uf : '') : t.k === 'air' ? `<span class="cap">${currentMap().station.one}</span>` : t.ic === 'bolt' || t.ic === 'drop' ? 'Companhia' : 'Atração'}</small><h3 class="f">${t.n}</h3></div>
     ${o ? `<div class="who">${avatar(o)}Dono: ${escapeHtml(o.name)}${paidTxt(i) ? ', ' + paidTxt(i) : ''}${P.m ? ', hipotecada' : ''}${P.h ? `, ${P.h === 5 ? 'hotel' : P.h + ' casa' + (P.h > 1 ? 's' : '')}` : ''}</div>` : '<div class="who">Sem dono</div>'}
     <table class="rt">${rows}</table>
     <div class="facts"><div><small>Preço</small>${formatMoney(t.p)}</div><div><small>${t.k === 'prop' ? 'Casa/hotel' : 'Hipoteca'}</small>${t.k === 'prop' ? formatMoney(houseCost(i)) : formatMoney(mortgageValue(i))}</div><div><small>${t.k === 'prop' ? 'Hipoteca' : 'Resgate'}</small>${t.k === 'prop' ? formatMoney(mortgageValue(i)) : formatMoney(redeemCost(i))}</div></div>
@@ -132,12 +132,12 @@ function specialCard(i) {
     jail: 'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.',
     free:
       game && game.cfg.pot
-        ? `Quem parar aqui leva o Cofre das Férias: ${formatMoney(game.pot)} agora.`
+        ? `Quem parar aqui leva o ${currentMap().pot}: ${formatMoney(game.pot)} agora.`
         : 'Descanse. Nada acontece.',
     gojail: 'Vá direto para a Prisão, sem passar pelo Início.',
-    chance: 'Tire uma carta de Maré: a sorte vai e volta.',
-    chest: 'Tire uma carta de Arraial.',
-    tax: `Pague ${formatMoney(t.a || 0)}${game && game.cfg.pot ? ' (vai pro Cofre das Férias)' : ''}.`,
+    chance: `Tire uma carta de ${currentMap().decks.s}: pode ajudar ou atrapalhar.`,
+    chest: `Tire uma carta de ${currentMap().decks.t}.`,
+    tax: `Pague ${formatMoney(t.a || 0)}${game && game.cfg.pot ? ` (vai pro ${currentMap().pot})` : ''}.`,
   }[t.k];
   openModal(
     `<div class="ph" style="--g:#3d3270"><h3 class="f">${t.n}</h3></div><p style="text-align:center;color:var(--ink)">${txt}</p><button class="btn ghost" data-a="close">Fechar</button>`,

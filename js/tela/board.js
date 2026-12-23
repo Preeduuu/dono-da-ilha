@@ -43,6 +43,9 @@ function gridPos(i) {
 let tileEls = [];
 function buildBoard() {
   const b = $('#board');
+  b.dataset.map = game.cfg.map;
+  $('#center .scene').innerHTML = `<use href="#${currentMap().scene}"/>`;
+  $('#btn-mine-label').textContent = localize('Cidades');
   b.querySelectorAll('.tile').forEach((e) => e.remove());
   tileEls = [];
   TILES.forEach((t, i) => {
@@ -62,7 +65,7 @@ function buildBoard() {
       const col = { go: '#22c55e', jail: 'var(--tink)', free: '#f59e0b', gojail: '#4f7bff' }[t.k];
       el.innerHTML = `<span class="ti" style="--ic:${col}">${ICON[t.k]}</span><span class="nm">${nm}</span><span class="sub" ${t.k === 'free' ? 'id="potTile"' : ''}>${sub}</span>`;
     } else if (t.k === 'prop') {
-      el.innerHTML = `<i class="ob"></i><div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.uf || INITIALS[t.n]}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
+      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.sg}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
     } else {
       let ic = '';
       if (t.k === 'chance') ic = `<span class="ti" style="--ic:#1f8fd6">${ICON.wave}</span>`;
@@ -72,7 +75,7 @@ function buildBoard() {
       else if (t.k === 'air') ic = `<span class="ti" style="--ic:var(--tmut)">${ICON[t.ic || 'air']}</span>`;
       else if (t.k === 'util')
         ic = `<span class="ti" style="--ic:${{ bolt: '#eab308', star: '#e0457b', ship: '#1f8fd6' }[t.ic] || '#0ea5e9'}">${ICON[t.ic]}</span>`;
-      el.innerHTML = `${isOwn(i) ? '<i class="ob"></i>' : ''}<div class="tb">${ic}<span class="nm${sm}">${nm}</span>${isOwn(i) ? '<span class="pr"></span>' : t.k === 'tax' ? `<span class="pr">-${shortMoney(t.a)}</span>` : ''}</div>`;
+      el.innerHTML = `<div class="tb">${ic}<span class="nm${sm}">${nm}</span>${isOwn(i) ? '<span class="pr"></span>' : t.k === 'tax' ? `<span class="pr">-${shortMoney(t.a)}</span>` : ''}</div>`;
     }
     b.insertBefore(el, $('#tok'));
     tileEls[i] = el;
@@ -87,10 +90,6 @@ function renderTiles() {
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
     el.style.setProperty('--oc', o ? o.color : 'transparent');
-    if (o && el.dataset.face !== o.av) {
-      el.dataset.face = o.av;
-      el.querySelector('.ob').innerHTML = avatarArt(o.av);
-    }
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     el.querySelector('.pr').textContent = txt;
@@ -172,7 +171,6 @@ function renderTokens() {
       el.dataset.p = p.id;
       el.innerHTML = `<b><i>${avatarArt(p.av)}</i></b>`;
       el.style.setProperty('--c', p.color);
-      wrap.appendChild(el);
     }
     if (p.bk) {
       el.hidden = true;
@@ -224,11 +222,25 @@ function renderTokens() {
     const x = cx - size / 2,
       y = cy - size / 2;
     el.style.transform = `translate(${x}px,${y}px)`;
+    if (!el.isConnected) wrap.appendChild(el); // nasce já na casa, sem deslizar do canto
     el.classList.toggle('me', p === currentPlayer() && game.phase !== 'over');
   }
 }
 const OX_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5c1.5 2.5 3.5 3.5 5.5 3.5h7C17.5 8.5 19.5 7.5 21 5c.4 2.8-.6 5-3 6v4.5c0 2.5-2.7 4.5-6 4.5s-6-2-6-4.5V11C3.6 10 2.6 7.8 3 5zm6.3 7.2a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zm5.4 0a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>';
+/** Quem aparece no terceiro dado. Sem ícone próprio, vai o boi. */
+const GUIDE_ICONS = {
+  br: '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="3"/><ellipse cx="18.5" cy="11" rx="2.2" ry="3"/><path d="M12 11.500c3 0 6 4 6 6.500s-2.500 3-6 2.500c-3.500.5-6 0-6-2.500s3-6.500 6-6.500z"/></svg>',
+  sexy: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C1 13 3.500 4 8.500 4 11 4 12 6.500 12 7c0-.5 1-3 3.500-3C20.500 4 23 13 12 21z"/></svg>',
+  boteco:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17h18v2.500H3zM4 15.500a8 8 0 0116 0zM10.800 4.500h2.400v3h-2.400z"/></svg>',
+  firma:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.500 3h7l-1.500 4.500L17 17l-5 5-5-5 3-9.500z"/></svg>',
+  churrasco:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v20h-2z"/><rect x="6.500" y="4.500" width="11" height="4.500" rx="2"/><rect x="6.500" y="10" width="11" height="4.500" rx="2"/><rect x="6.500" y="15.500" width="11" height="4" rx="2"/></svg>',
+  xingo:
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2h4a1.500 1.500 0 011.500 1.500V19a1.500 1.500 0 01-1.500 1.500H4A1.500 1.500 0 012.500 19V8.500A1.500 1.500 0 014 7zm2 0h4V5h-4z"/></svg>',
+};
 function renderBoi() {
   const w = $('#w3');
   if (!w) return;
@@ -237,14 +249,15 @@ function renderBoi() {
   const v = game.boi || 0;
   w.classList.toggle('money', v === 6);
   w.classList.toggle('idle', !v);
-  w.innerHTML = !v ? OX_ICON : v <= 3 ? '+' + v : v === 6 ? 'R$50' : OX_ICON;
+  const guide = GUIDE_ICONS[game.cfg.map] || OX_ICON;
+  w.innerHTML = !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide;
   w.title = !v
-    ? 'Dado do Boi'
+    ? `Dado do ${currentMap().words.guide}`
     : v <= 3
       ? `Anda +${v}`
       : v === 6
         ? 'Ganha R$ 50'
-        : 'O Boi leva até a próxima propriedade à venda';
+        : `O ${currentMap().words.guide} leva até a próxima propriedade à venda`;
 }
 function renderDice(anim) {
   renderBoi();
@@ -259,27 +272,19 @@ function renderDice(anim) {
   rotateDie(1, game.dice[1], anim);
 }
 function renderCenter() {
-  const p = currentPlayer();
   renderDice();
-  $('#cturn').innerHTML =
-    game.phase === 'over' ? 'Fim de jogo' : `${avatar(p)}${escapeHtml(p.name)}${p.jail ? ' (preso)' : ''}`;
-  $('#cpot').innerHTML = game.cfg.pot
-    ? `${game.cfg.map === 'ma' ? 'Cofre dos Lençóis' : 'Cofre das Férias'}: <b>${formatMoney(game.pot)}</b>`
-    : '';
-  $('#clog').innerHTML = game.log
-    .slice(0, 4)
-    .map((l) => `<div>${logToHtml(l)}</div>`)
-    .join('');
+  $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
+  $('#clog').innerHTML = logToHtml(game.log[0] || '');
   $('#hist').innerHTML =
-    '<h4>Histórico</h4>' +
+    '<h4>O que aconteceu</h4>' +
     game.log
-      .slice(0, 14)
+      .slice(0, 6)
       .map((l) => `<div>${logToHtml(l)}</div>`)
       .join('');
   $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
-    cf.innerHTML = `<b>${FESTIVALS[game.fest.i].n}</b>${FESTIVALS[game.fest.i].d()}`;
+    cf.innerHTML = `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`;
   } else cf.hidden = true;
 }

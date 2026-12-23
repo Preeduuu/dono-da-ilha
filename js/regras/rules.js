@@ -5,7 +5,7 @@ const currentPlayer = () => game.players[game.turn];
 const activePlayers = () => game.players.filter((p) => !p.bk);
 const isOwn = (i) => OWNABLE.includes(i);
 const ownedBy = (pid) => OWNABLE.filter((i) => game.props[i].o === pid);
-const houseCost = (i) => Math.round(GROUPS[TILES[i].g].hc * (festKey() === 'obra' ? 0.5 : 1));
+const houseCost = (i) => Math.round(GROUPS[TILES[i].g].hc * (festKey() === 'works' ? 0.5 : 1));
 const nameTag = (p) => `\u27e6${p.id}\u27e7`;
 const logToHtml = (h) =>
   escapeHtml(h).replace(/\u27e6(\d)\u27e7/g, (_, i) => {

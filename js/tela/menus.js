@@ -1,4 +1,5 @@
 function helpModal() {
+  const { station } = currentMap();
   const H = [
     ['Objetivo', 'Seja o último com dinheiro, ou o mais rico quando acabar o limite de rodadas.'],
     [
@@ -7,11 +8,11 @@ function helpModal() {
     ],
     [
       'Comprar ou passar',
-      'Parou numa cidade, aeroporto ou companhia sem dono? Compre pelo preço ou encerre a vez. Se quiser, mande a leilão: todos dão lances e cada lance reinicia o tempo.',
+      `Parou numa cidade, ${station.one} ou companhia sem dono? Compre pelo preço ou encerre a vez. Se quiser, mande a leilão: todos dão lances e cada lance reinicia o tempo.`,
     ],
     [
       'Aluguel',
-      'Parou na cidade de outro, paga aluguel. Com o conjunto inteiro da cor, o aluguel dobra. Aeroportos rendem mais quanto mais você tem; companhias cobram 4× ou 10× os dados.',
+      `Parou na cidade de outro, paga aluguel. Com o conjunto inteiro da cor, o aluguel dobra. Juntar ${station.many} aumenta o aluguel ${station.fem ? 'delas' : 'deles'}; companhias cobram 4× ou 10× os dados.`,
     ],
     [
       'Casas e hotéis',
@@ -32,11 +33,11 @@ function helpModal() {
     ],
     [
       'Ferryboat',
-      'Parou numa radiola ou aeroporto? Toque em Ferryboat, pague R$ 50 (grátis se for seu) e viaje até outro. Uma vez por turno.',
+      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje.  Uma vez por turno.`,
     ],
     [
       'Missões secretas',
-      'Sua missão aparece na hora de rolar os dados e em Minhas cidades. Cumpriu, ganha o prêmio e recebe outra (até 3).',
+      'Sua missão aparece na hora de rolar os dados e no botão Cidades. Cumpriu, ganha o prêmio e recebe outra (até 3).',
     ],
     ['Vitória relâmpago', 'Se a regra estiver ligada, quem fechar 3 conjuntos de cor sem dever nada vence na hora.'],
     ['Falar', 'O botão Falar solta uma frase no balão do seu peão. Vale até fora da sua vez, e mesmo depois de falir.'],
@@ -58,6 +59,9 @@ function menuModal() {
     <button class="btn" data-a="tv">Modo TV (só tabuleiro)</button>
     <button class="btn" data-a="tipsReset">Rever dicas para iniciantes</button>
     <button class="btn" data-a="tutStart">Tutorial interativo</button>
-    <button class="btn" data-a="toLobby">Sair (a partida fica salva)</button>
-    <button class="btn bad" data-a="abandonAsk">Abandonar partida</button></div>`);
+    ${
+      NET.on
+        ? '<button class="btn bad" data-a="quitAsk">Sair da partida</button>'
+        : '<button class="btn" data-a="toLobby">Sair (a partida fica salva)</button><button class="btn bad" data-a="abandonAsk">Abandonar partida</button>'
+    }</div>`);
 }

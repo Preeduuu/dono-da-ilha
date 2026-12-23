@@ -32,12 +32,11 @@ const SWITCHES = {
   miss: 'r-miss',
   boi: 'r-boi',
   third: 'r-third',
-  fair: 'r-fair',
   trio: 'r-trio',
 };
 /** Tipos de partida: o que muda em relação ao padrão do menu. */
 const PRESETS = {
-  completa: { name: 'Completa', about: 'Com festas, missões e ferryboat. Até 35 rodadas.', rules: {} },
+  completa: { name: 'Completa', about: 'Com festas, missões e viagens. Até 35 rodadas.', rules: {} },
   rapida: {
     name: 'Rápida',
     about: 'Até 20 rodadas, mais dinheiro, e quem fechar 3 conjuntos leva.',
@@ -126,7 +125,7 @@ function loadLobby() {
   $('#oname').value = lobby.oname;
   for (const key in SWITCHES) if (key in cfg) $('#' + SWITCHES[key]).checked = !!cfg[key];
   for (const key in NUMBERS) if (key in cfg) $('#' + NUMBERS[key]).value = String(cfg[key]);
-  if (cfg.map in MAPS || cfg.map === 'br') $('#r-map').value = cfg.map;
+  if (Object.hasOwn(MAPS, cfg.map)) $('#r-map').value = cfg.map;
 }
 function resetLobby() {
   store.del(KEY_CONFIG);
@@ -140,8 +139,26 @@ function resetLobby() {
   renderLobby();
   ltoast('Padrões restaurados');
 }
+$('#r-map').innerHTML = Object.entries(MAPS)
+  .map(([id, map]) => `<option value="${id}" ${id === 'ma' ? 'selected' : ''}>${map.name}</option>`)
+  .join('');
+/** O cartaz do menu mostra o mapa escolhido. */
+function renderMapPicker() {
+  const chosen = mapOrDefault($('#r-map').value),
+    { about, scene } = MAPS[chosen];
+  $('#pick-map').innerHTML = Object.entries(MAPS)
+    .map(
+      ([id, { name, adult }]) =>
+        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}${adult ? ' <small>18+</small>' : ''}</button>`,
+    )
+    .join('');
+  $('#lobby').dataset.map = chosen;
+  $('#lobby .poster .scene').innerHTML = `<use href="#${scene}"/>`;
+  $('#map-about').textContent = about;
+}
 function renderLobby() {
   renderPresets();
+  renderMapPicker();
   $('#third-row').hidden = lobby.mode !== 'local';
   $('#m-bots').classList.toggle('on', lobby.mode === 'bots');
   $('#m-local').classList.toggle('on', lobby.mode === 'local');
