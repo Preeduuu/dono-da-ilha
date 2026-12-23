@@ -32,11 +32,8 @@
   max-width: 520px;
   max-height: 90dvh;
   overflow-y: auto;
-  border-top: 9px solid transparent;
-  background:
-    linear-gradient(var(--p1), var(--p1)) padding-box,
-    var(--brd-art) 0 0 / 18px auto border-box,
-    var(--brd) border-box;
+  border-top: 4px solid var(--gold);
+  background: var(--p1);
   border-radius: 4px 4px 0 0;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
   animation: up 0.22s ease-out;
@@ -604,13 +601,10 @@
   place-items: center;
   height: 118px;
   overflow: hidden;
-  border: 6px solid transparent;
-  background:
-    linear-gradient(var(--s-sky), var(--s-sky)) padding-box,
-    var(--brd-art) 0 0 / 11px auto border-box,
-    var(--brd) border-box;
+  border-radius: 4px;
+  background: var(--s-sky);
 }
-.mini :is(.scene, .flags) {
+.mini .scene {
   display: var(--board-scene);
 }
 .mini .f {

@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://www.gstatic.com/firebasejs/ https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dono da Ilha</title>
-  <meta name="claude:search" content="Dono da Ilha, jogo de tabuleiro de compra e venda de cidades com tema do Maranhão. Jogue contra bots, no mesmo aparelho ou online com código de sala. Tabuleiro com moldura de azulejo azul, casarões, Lençóis e bandeirinhas.">
+  <meta name="claude:search" content="Dono da Ilha, jogo de tabuleiro de compra e venda de cidades com tema do Maranhão. Jogue contra bots, no mesmo aparelho ou online com código de sala. Seis mapas e dezesseis visuais.">
   <meta name="description" content="Jogo de tabuleiro grátis com mapas engraçados. Compre, construa hotéis e quebre a banca dos amigos, contra bots, no mesmo celular ou online.">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,11 +20,6 @@
 <body>
 <svg class="defs" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="azulejo" width="22" height="22" patternUnits="userSpaceOnUse">
-      <rect width="22" height="22" fill="#f6f9ff"/>
-      <path d="M11 1l10 10l-10 10l-10 -10z" fill="none" stroke="#2a62b8" stroke-width="2"/>
-      <circle cx="11" cy="11" r="3.4" fill="#2a62b8"/><path d="M0 0h5l-5 5zM22 0v5l-5 -5zM0 22v-5l5 5zM22 22h-5l5 -5z" fill="#2a62b8"/>
-    </pattern>
   </defs>
   <g id="art"></g>
 </svg>
@@ -33,7 +28,6 @@
 <main id="lobby">
   <header class="poster">
     <svg class="scene" aria-hidden="true"><use href="#ilha"/></svg>
-    <svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg>
     <h1 class="f">Dono da Ilha</h1>
     <p id="map-about">Compre as cidades do Maranhão, feche conjuntos, levante hotel e quebre a banca dos amigos. Égua!</p>
   </header>

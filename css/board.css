@@ -596,18 +596,40 @@
   }
 }
 
-/* Na partida a paisagem é só fundo: saem as peças miúdas. */
+/* Na partida o desenho é só fundo. */
 #board .scene {
   display: var(--board-scene);
   --art: 0.58;
   --art-tall: 0.44;
   --drop: 130px;
-  --d-waders: none;
-  --d-waves: none;
-  --d-clouds: none;
-  --d-party: none;
   --d-boat: none;
-  --d-palms: none;
+}
+/* A ilha vira silhueta de uma cor só, para os dados e o botão aparecerem sozinhos. */
+#board:is([data-map='ma'], [data-map='br']) .scene {
+  --d-sun: none;
+  --s-wall1: var(--s-halo);
+  --s-wall2: var(--s-halo);
+  --s-wall3: var(--s-halo);
+  --s-wall4: var(--s-halo);
+  --s-roof: var(--s-halo);
+  --s-door: var(--s-halo);
+  --s-glass: var(--s-halo);
+  --s-dune: var(--s-halo);
+  --s-dune2: var(--s-halo);
+  --s-rock: var(--s-halo);
+  --s-leaf: var(--s-halo);
+  --s-bird: var(--s-halo);
+  --s-lace: var(--s-halo);
+  --s-crane: var(--s-halo);
+  --s-foam: var(--s-halo);
+  --s-sun: var(--s-halo);
+  --f1: var(--s-halo);
+  --f2: var(--s-halo);
+  --f3: var(--s-halo);
+  --f4: var(--s-halo);
+  --f5: var(--s-halo);
+  --s-ink: var(--s-sky);
+  --s-quay: var(--s-sea);
 }
 /* Com o painel ao lado, o último acontecimento já está no histórico. */
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {

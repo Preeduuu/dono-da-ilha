@@ -12,11 +12,8 @@ body {
 }
 body > header {
   padding: 18px 20px;
-  border-bottom: 14px solid transparent;
-  background:
-    linear-gradient(var(--bg), var(--bg)) padding-box,
-    var(--brd-art) 0 100% / 28px auto border-box,
-    var(--brd) border-box;
+  border-bottom: 4px solid var(--gold);
+  background: var(--bg);
 }
 body > header a {
   color: var(--on-bg);

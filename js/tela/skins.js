@@ -15,28 +15,28 @@ const SKIN_GROUPS = [
   {
     name: 'Da ilha',
     skins: [
-      ['azulejo', 'Azulejo', 'Casarões e azulejo azul'],
-      ['praia', 'Praia', 'Areia e lagoa dos Lençóis'],
-      ['reggae', 'Reggae', 'Verde, amarelo e vermelho'],
-      ['boi', 'Bumba-boi', 'Veludo vinho e bordado dourado'],
+      ['azulejo', 'Azulejo', 'Casarões e azul de azulejo'],
+      ['praia', 'Praia', 'Dunas dos Lençóis'],
+      ['reggae', 'Reggae', 'Paredão de radiola'],
+      ['boi', 'Bumba-boi', 'Vinho e dourado'],
       ['dark', 'Noite', 'Lua cheia e janelas acesas'],
-      ['classic', 'Clássico', 'Feltro verde e madeira'],
+      ['classic', 'Clássico', 'Verde de mesa de jogo'],
     ],
   },
   {
     name: 'Delicados',
     skins: [
-      ['guara', 'Guarás', 'Revoada vermelha no pôr do sol'],
-      ['renda', 'Renda', 'Renda de bilro em lilás e rosé'],
-      ['flores', 'Buganvília', 'Flores e borboletas no jardim'],
+      ['guara', 'Guarás', 'Guarás no pôr do sol'],
+      ['renda', 'Renda', 'Renda de bilro em lilás'],
+      ['flores', 'Buganvília', 'Flores no jardim'],
     ],
   },
   {
     name: 'Marcantes',
     skins: [
-      ['couro', 'Vaqueiro', 'Couro costurado na Chapada das Mesas'],
-      ['porto', 'Porto', 'Aço, navios e guindastes'],
-      ['estadio', 'Estádio', 'Noite de clássico com refletores'],
+      ['couro', 'Vaqueiro', 'Chapada das Mesas e mandacaru'],
+      ['porto', 'Porto', 'Guindaste e contêineres'],
+      ['estadio', 'Estádio', 'Noite de clássico'],
     ],
   },
 ];
@@ -73,7 +73,7 @@ function applySkin(key) {
 /** Miniatura de verdade: o cartão usa as cores e a paisagem do próprio tema. */
 const skinCard = ([key, name, about], chosen) =>
   `<button class="skin ${key === chosen ? 'on' : ''}" data-a="setSkin" data-v="${key}" aria-pressed="${key === chosen}">
-    <span class="mini" data-skin="${key}"><svg class="scene" aria-hidden="true"><use href="#ilha"/></svg><svg class="flags" aria-hidden="true"><use href="#enfeite"/></svg><span class="f">${name}</span></span>
+    <span class="mini" data-skin="${key}"><svg class="scene" aria-hidden="true"><use href="#ilha"/></svg><span class="f">${name}</span></span>
     <b>${name}</b><small>${about}</small></button>`;
 function skinModal() {
   const [chosen] = currentSkin();

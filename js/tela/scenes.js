@@ -73,17 +73,11 @@ const CHURRASCO = `${block(96, 412, 250, 154, 'var(--s-wall2)')}
   <path d="M396 528h104v9h-104zM408 537v29M488 537v29" fill="var(--s-trim)" ${OUTLINE}/><path d="M424 528q24 -30 48 0z" fill="var(--s-leaf)" ${OUTLINE}/>`;
 
 /** O prédio com letreiro no alto encolhe mais, para o botão de rolar não tampar o nome. */
-const mapScene = (
-  id,
-  art,
-  scale = '--art',
-) => `<symbol id="${id}" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice"><g style="transform:translateY(var(--drop,0px))">
-  <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
-  <g style="filter:var(--wobble)"><g style="transform:scale(var(${scale},1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
-  <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.5"/></g>
-  <rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
-  <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/></g>
-</symbol>`;
+const mapScene = (id, art, scale = '--art') =>
+  makeScene(
+    id,
+    `<g style="transform:scale(var(${scale},1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>`,
+  );
 $('#art').innerHTML +=
   mapScene('cena-sexy', MOTEL, '--art-tall') +
   mapScene('cena-boteco', BOTECO, '--art-tall') +
