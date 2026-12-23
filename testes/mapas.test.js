@@ -67,6 +67,14 @@ test('só o mapa que xinga provoca os jogadores', () => {
   const { run } = open('xingo');
   for (const moment of ['rent', 'jail', 'tax', 'pass', 'lost']) assert.ok(run(`taunt('${moment}')`).length > 4);
   assert.notEqual(run('turnTaunt()'), 'Sua vez! ');
+  assert.equal(open('ma').run('turnCall()'), 'Sua vez!');
+  assert.notEqual(run('turnCall()'), 'Sua vez!');
+  assert.ok(
+    open('xingo')
+      .read('currentMap().taunts.call')
+      .every((line) => line.length <= 15),
+  ); // cabe no celular
+  assert.ok(run('currentMap().adult'), 'mapa com palavrão precisa ser 18+, sem propaganda');
 });
 
 test('mapa desconhecido vira Brasil', () => {

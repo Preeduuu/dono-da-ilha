@@ -38,7 +38,7 @@ function renderMyTurn() {
     shared = game.cfg.mode === 'local',
     button = $('#croll');
   $('#board').classList.toggle('mine', mine);
-  $('#ccall').textContent = !action ? '' : shared ? `Vez de ${p.name}` : 'Sua vez!';
+  $('#ccall').textContent = !action ? '' : shared ? `Vez de ${p.name}` : turnCall();
   button.hidden = !action;
   if (action) {
     button.dataset.a = action.a;

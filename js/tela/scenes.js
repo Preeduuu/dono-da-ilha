@@ -82,7 +82,7 @@ const burstBalloon = (cx, cy, points) =>
     return `${k ? 'L' : ''}${(cx + Math.cos(turn) * 236 * far).toFixed(0)} ${(cy + Math.sin(turn) * 124 * far).toFixed(0)}`;
   })}z`;
 const BOCA_SUJA = `<path d="${burstBalloon(408, 372, 15)}" fill="var(--f1)" ${OUTLINE}/>${lettering(408, 400, 82, '#@%&amp;!', 'var(--s-ink)')}
-  ${balloon(66, 488, 176, 58, -26, 'Bocó!', 38, 'var(--s-trim)', 'var(--s-ink)')}${balloon(556, 484, 176, 58, 26, 'Anta!', 38, 'var(--f2)', 'var(--s-trim)')}
+  ${balloon(66, 488, 176, 58, -26, 'Otário!', 36, 'var(--s-trim)', 'var(--s-ink)')}${balloon(556, 484, 176, 58, 26, 'Cuzão!', 36, 'var(--f2)', 'var(--s-trim)')}
   <g transform="translate(396 526) rotate(-14)" ${OUTLINE}><path d="M-58 -13L34 -46V46L-58 15z" fill="var(--f2)"/><path d="M34 -46q22 46 0 92z" fill="var(--s-trim)"/><path d="M-76 -14h20v29h-20z" fill="var(--s-ink)"/><path d="M-34 24l8 32h18l-6 -24z" fill="var(--s-ink)"/></g>`;
 
 const mapScene = (

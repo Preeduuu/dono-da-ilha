@@ -40,11 +40,14 @@ function taunt(moment) {
   const lines = currentMap().taunts?.[moment];
   return lines ? ` ${lines[randomInt(lines.length)]}` : '';
 }
-/** A chamada da vez não muda enquanto a pessoa pensa. */
-function turnTaunt() {
-  const lines = currentMap().taunts?.turn;
-  return lines ? `${lines[(game.rollN || 0) % lines.length]} ` : 'Sua vez! ';
+/** As chamadas da vez não mudam enquanto a pessoa pensa. */
+function fixedTaunt(moment) {
+  const lines = currentMap().taunts?.[moment];
+  return lines ? lines[(game.rollN || 0) % lines.length] : 'Sua vez!';
 }
+const turnTaunt = () => `${fixedTaunt('turn')} `;
+/** Letra grande no meio do tabuleiro. */
+const turnCall = () => fixedTaunt('call');
 
 /** Escreve no tabuleiro os nomes do mapa. */
 function applyMap(id) {
