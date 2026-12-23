@@ -69,8 +69,10 @@ test('sem propaganda: trava de segurança ligada, arquivos comprimidos e guardad
 });
 
 test('convite: o link abre o online com o código, e só onde existe sala', () => {
-  const open = (extras) =>
+  const firebase = (config) => ({ 'js/online/firebase-config.js': `const FIREBASE_CONFIG = ${config};` });
+  const open = (extras, config = null) =>
     createGame({
+      files: firebase(config),
       extras: { location: { search: '?sala=ab<c d', pathname: '/', origin: 'https://exemplo.com.br' }, ...extras },
     });
   const invited = open({ __mockRoom: () => null });
@@ -78,4 +80,5 @@ test('convite: o link abre o online com o código, e só onde existe sala', () =
   assert.equal(invited.run("$('#ocode').value"), 'ABCD');
   assert.equal(invited.run("inviteLink('ABCD')"), 'https://exemplo.com.br/?sala=ABCD');
   assert.equal(open({}).run('lobby.mode'), 'bots');
+  assert.equal(open({}, '{}').run('lobby.mode'), 'online');
 });

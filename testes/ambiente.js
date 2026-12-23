@@ -62,7 +62,7 @@ function fakeClock() {
 }
 
 /** Com um relógio em comum, vários aparelhos jogam a mesma partida (online.test.js). */
-function createGame({ clock = fakeClock(), saved = new Map(), extras = {} } = {}) {
+function createGame({ clock = fakeClock(), saved = new Map(), extras = {}, files = {} } = {}) {
   const elements = new Map();
   const get = (selector) => {
     if (!elements.has(selector)) elements.set(selector, fakeElement());
@@ -125,7 +125,7 @@ function createGame({ clock = fakeClock(), saved = new Map(), extras = {} } = {}
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"/g)].map((m) => m[1]);
   for (const file of scripts) {
-    vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), sandbox, { filename: file });
+    vm.runInContext(files[file] ?? fs.readFileSync(path.join(ROOT, file), 'utf8'), sandbox, { filename: file });
   }
   return { clock, saved, run: (code) => vm.runInContext(code, sandbox) };
 }
