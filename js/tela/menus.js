@@ -16,7 +16,7 @@ function helpModal() {
     ],
     [
       'Casas e hotéis',
-      'Com o conjunto fechado, toque na cidade para construir. Até 4 casas e depois um hotel. Com construção uniforme, as casas sobem por igual.',
+      'Com o conjunto fechado, toque na cidade para construir. Escolha quantas casas quer no − e no +. São até 4 por cidade e depois um hotel. Com construção uniforme, elas se dividem por igual.',
     ],
     ['Prisão', 'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando.'],
     [
@@ -33,7 +33,7 @@ function helpModal() {
     ],
     [
       'Ferryboat',
-      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje.  Uma vez por turno.`,
+      `Parou ${station.fem ? 'numa' : 'num'} ${station.one}? Toque em Ferryboat, pague R$ 50 (grátis se já for do seu nome) e viaje. Quem chega viajando não pode comprar o lugar nessa visita. Uma vez por turno.`,
     ],
     [
       'Missões secretas',

@@ -41,6 +41,14 @@ function gridPos(i) {
   return { r: i - 3 * L + 1, c: E, s: 'r' };
 }
 let tileEls = [];
+const VOWEL = '[aeiouáéíóúâêôãõà]',
+  ONSET = `(?:[bcdfgptv][rl]|[cln]h|[gq]u|[b-df-hj-np-tv-zç])${VOWEL}`,
+  SYLLABLE_END = new RegExp(`${VOWEL}(?:[lmnrsz](?!h))?(?=${ONSET})`, 'gi');
+/** Marca onde uma palavra comprida pode quebrar, para caber numa casa estreita. */
+const softBreaks = (name) =>
+  name.replace(/\p{L}{7,}/gu, (word) =>
+    word.replace(SYLLABLE_END, (end, at) => (at + end.length > 1 ? end + '\u00AD' : end)),
+  );
 function buildBoard() {
   const b = $('#board');
   b.dataset.map = game.cfg.map;
@@ -57,7 +65,7 @@ function buildBoard() {
     el.dataset.a = 'tile';
     el.dataset.i = i;
     el.setAttribute('aria-label', t.n);
-    const nm = escapeHtml(t.s || t.n),
+    const nm = escapeHtml(softBreaks(t.s || t.n)),
       sm = (t.s || t.n).split(' ').some((w) => w.length > 8) ? ' sm' : '';
     if (g.s === 'k') {
       el.classList.add('corner');
@@ -65,7 +73,7 @@ function buildBoard() {
       const col = { go: '#22c55e', jail: 'var(--tink)', free: '#f59e0b', gojail: '#4f7bff' }[t.k];
       el.innerHTML = `<span class="ti" style="--ic:${col}">${ICON[t.k]}</span><span class="nm">${nm}</span><span class="sub" ${t.k === 'free' ? 'id="potTile"' : ''}>${sub}</span>`;
     } else if (t.k === 'prop') {
-      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="sg">${t.sg}</span><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
+      el.innerHTML = `<div class="band" style="--g:${GROUPS[t.g].c}"></div><div class="tb"><span class="nm${sm}">${nm}</span><span class="pr"></span></div>`;
     } else {
       let ic = '';
       if (t.k === 'chance') ic = `<span class="ti" style="--ic:#1f8fd6">${ICON.wave}</span>`;
@@ -92,7 +100,8 @@ function renderTiles() {
     el.style.setProperty('--oc', o ? o.color : 'transparent');
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
-    el.querySelector('.pr').textContent = txt;
+    const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;
+    if (el.dataset.tag !== tag) el.querySelector('.pr').innerHTML = el.dataset.tag = tag;
     if (t.k === 'prop') {
       const h = P.h;
       el.querySelector('.band').innerHTML = h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h);
@@ -272,13 +281,7 @@ function renderDice(anim) {
 function renderCenter() {
   renderDice();
   $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
-  $('#clog').innerHTML = logToHtml(game.log[0] || '');
-  $('#hist').innerHTML =
-    '<h4>O que aconteceu</h4>' +
-    game.log
-      .slice(0, 6)
-      .map((l) => `<div>${logToHtml(l)}</div>`)
-      .join('');
+  renderStory();
   $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {

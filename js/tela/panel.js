@@ -80,7 +80,7 @@ function renderPanel() {
     m =
       NET.on && !p.isBot
         ? isAway(p)
-          ? `<b>${escapeHtml(p.name)}</b> caiu. Se não voltar em 1 minuto e meio, sai da partida.`
+          ? `<b>${escapeHtml(p.name)}</b> ${p.out ? 'saiu' : 'caiu'}. Se não voltar em 1 minuto e meio, sai da partida.`
           : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
@@ -119,7 +119,9 @@ function renderPanel() {
         m =
           game.again && !p.jail
             ? `${who}Você tirou dupla: jogue de novo.`
-            : `${who}Construa, negocie ou encerre a vez.`;
+            : game.ferried && isOwn(p.pos) && game.props[p.pos].o == null
+              ? `${who}Você chegou viajando: <b>${TILES[p.pos].n}</b> não pode ser comprado agora.`
+              : `${who}Construa, negocie ou encerre a vez.`;
         b =
           (game.again && !p.jail ? '' : `<button class="btn gold" data-a="end">Encerrar vez</button>`) +
           (canFerry(p)

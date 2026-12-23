@@ -339,7 +339,7 @@
 #burst {
   position: fixed;
   left: 50%;
-  top: 44%;
+  top: 22%; /* longe dos dados e do botão, que ficam no meio */
   z-index: 45;
   pointer-events: none;
   width: 0;
@@ -852,4 +852,62 @@
   line-height: 1.2;
   translate: -50% calc(-100% - 8px);
   animation: tin 0.2s ease-out;
+}
+
+/* Comprar e vender casas */
+.shop {
+  display: grid;
+  gap: 8px;
+}
+.shop small,
+.setbox small {
+  color: var(--mut);
+  font:
+    700 13px/1.35 Asap,
+    sans-serif;
+}
+.qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+}
+.step {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--p3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.step button {
+  width: 46px;
+  height: 44px;
+  background: var(--p2);
+  font-size: 22px;
+  font-weight: 800;
+}
+.step button:disabled {
+  opacity: 0.35;
+}
+.step b {
+  min-width: 44px;
+  text-align: center;
+  font-size: 18px;
+}
+.setbox {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--p3);
+}
+.setbox > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setbox .sq {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--g);
 }

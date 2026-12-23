@@ -38,10 +38,8 @@ function botStep() {
       return botWants(p, p.pos) ? buy() : passBuy();
     case 'end': {
       if (canFerry(p)) {
-        const d = STATIONS.filter(
-          (i) => i !== p.pos && game.props[i].o == null && p.money - ferryCost(p) - TILES[i].p >= reserve(p),
-        );
-        if (d.length && Math.random() < 0.7) return takeFerry(d[0]);
+        const escape = botEscape(p);
+        if (escape != null) return takeFerry(escape);
       }
       if (canTakeOver(p)) {
         const i = p.pos,
@@ -63,11 +61,20 @@ function botStep() {
 /** Tomar custa o dobro: o Esperto só toma onde já tem cidade da cor; o Tranquilo decide no impulso. */
 const wantsTakeover = (p, i) =>
   isSmart(p) ? GROUP_TILES[TILES[i].g].some((j) => game.props[j].o === p.id) : Math.random() < 0.65;
+/** Quem viaja não compra: o bot só embarca para fugir de um aluguel caro logo à frente. */
+function botEscape(p) {
+  const cost = ferryCost(p);
+  const free = STATIONS.filter((i) => i !== p.pos && [null, p.id].includes(game.props[i].o)).sort(
+    (a, b) => worstRentAhead(p, a) - worstRentAhead(p, b),
+  );
+  if (!free.length || p.money - cost < reserve(p)) return null;
+  return worstRentAhead(p, free[0]) + cost + 40 < worstRentAhead(p) ? free[0] : null;
+}
 /** Maior aluguel que o jogador pode pagar no próximo lance. */
-function worstRentAhead(p) {
+function worstRentAhead(p, from = p.pos) {
   let worst = 0;
   for (let step = 2; step <= 12; step++) {
-    const i = (p.pos + step) % boardSize,
+    const i = (from + step) % boardSize,
       o = isOwn(i) ? game.props[i].o : null;
     if (o != null && o !== p.id) worst = Math.max(worst, rentOf(i, 7));
   }

@@ -80,6 +80,13 @@ defineMap('churrasco', {
     'Chegou visita',
     'Mutirão no quintal',
   ],
+  comments: {
+    buy: ['O cunhado disse que faria melhor.', 'Já está escolhendo a playlist.'],
+    rent: ['Levou só pão de alho e saiu pagando.', 'A vaquinha não cobria isso.'],
+    hotel: ['Agora cabe até o primo do primo.'],
+    jail: ['Alguém guarda um pedaço de picanha.'],
+    broke: ['Voltou para casa com a marmita vazia.'],
+  },
   cards: {
     s: [
       ['Esqueceu o refrigerante', 'Volte lá no portão.'],

@@ -86,6 +86,13 @@ defineMap('firma', {
     'Fechamento do mês',
     'Obra no andar',
   ],
+  comments: {
+    buy: ['Já marcou uma reunião para comemorar.', 'Mandou fazer crachá novo.'],
+    rent: ['Essa não passa no reembolso.', 'O financeiro quer falar com alguém.'],
+    hotel: ['Agora tem sala com puff colorido.'],
+    jail: ['Essa reunião podia ser um e-mail.'],
+    broke: ['Atualizou o perfil para “aberto a oportunidades”.'],
+  },
   cards: {
     s: [
       ['Volta do almoço', 'Bata o ponto.'],

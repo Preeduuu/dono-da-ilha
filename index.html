@@ -213,6 +213,7 @@
 
     <nav class="start" aria-label="Começar">
       <button class="btn gold" id="btn-start" data-a="start">Jogar agora</button>
+      <button class="btn ok" data-a="netReturn" id="btn-back" hidden>Voltar para a sala</button>
       <button class="btn ok" data-a="resume" id="btn-resume" hidden>Continuar partida</button>
       <button class="btn ghost" data-a="tutStart">Tutorial</button>
       <button class="btn ghost" data-a="help">Como jogar</button>
@@ -251,7 +252,6 @@
           </div>
           <div class="csea">
             <div class="cpot" id="cpot"></div>
-            <div class="clog" id="clog"></div>
           </div>
         </div>
         <div id="tok"></div>
@@ -268,7 +268,7 @@
         <button class="btn sm" data-a="mine" id="btn-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span id="btn-mine-label">Cidades</span></button>
         <button class="btn sm" data-a="shoutAsk" id="btn-shout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>Falar</button>
       </div>
-      <div id="hist"></div>
+      <button id="hist" data-a="story" aria-label="Ver tudo o que já rolou"></button>
     </section>
   </div>
 
@@ -309,6 +309,7 @@
   <script src="js/tela/skins.js"></script>
   <script src="js/tela/effects.js"></script>
   <script src="js/tela/board.js"></script>
+  <script src="js/tela/story.js"></script>
   <script src="js/tela/view.js"></script>
   <script src="js/tela/panel.js"></script>
   <script src="js/tela/my-turn.js"></script>
@@ -320,6 +321,7 @@
   <script src="js/tela/career.js"></script>
   <script src="js/tela/reactions.js"></script>
   <script src="js/tela/ads.js"></script>
+  <script src="js/tela/leaving.js"></script>
   <script src="js/tela/actions.js"></script>
   <script src="js/online/room-base.js"></script>
   <script src="js/online/firebase-config.js"></script>

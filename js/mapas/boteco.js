@@ -89,6 +89,13 @@ defineMap('boteco', {
     'Final do campeonato',
     'Puxadinho novo',
   ],
+  comments: {
+    buy: ['Pagou a primeira rodada e o ponto.', 'Já pediu para tirar o pagode.'],
+    rent: ['Fiado não, só no Pix.', 'Os dez por cento já vieram na conta.'],
+    hotel: ['Agora tem até guardanapo de pano.'],
+    jail: ['Prometeu que nunca mais bebe.'],
+    broke: ['Vai lavar copo até amanhã.'],
+  },
   cards: {
     s: [
       ['Lembrou da chave', 'Ficou lá no começo.'],

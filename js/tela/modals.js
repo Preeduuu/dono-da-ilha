@@ -87,31 +87,22 @@ function propCard(i) {
   let acts = '';
   if (mine) {
     const pid = o.id;
-    if (t.k === 'prop')
-      acts += `<div class="row"><button class="btn ok" data-a="build" data-i="${i}" ${canBuild(pid, i) ? '' : 'disabled'}>${P.h === 4 ? HOTEL_ICON + 'Hotel' : HOUSE_ICON + 'Casa'} +${formatMoney(houseCost(i))}</button><button class="btn" data-a="sell" data-i="${i}" ${canSellHouse(pid, i) ? '' : 'disabled'}>Vender +${formatMoney(houseCost(i) / 2)}</button></div>`;
-    acts += `<button class="btn ghost" data-a="sellcAsk" data-i="${i}" ${canSellCity(pid, i) ? '' : 'disabled'}>Vender ao banco +${formatMoney(bankValue(i))}</button>`;
+    if (t.k === 'prop') acts += houseShop(pid, t.g, i);
+    acts += `<div class="row"><button class="btn ghost" data-a="sellcAsk" data-i="${i}" ${canSellCity(pid, i) ? '' : 'disabled'}>Vender ao banco +${formatMoney(bankValue(i))}</button>`;
     if (game.cfg.mort)
       acts += P.m
         ? `<button class="btn gold" data-a="unmort" data-i="${i}" ${canRedeem(pid, i) ? '' : 'disabled'}>Resgatar hipoteca -${formatMoney(redeemCost(i))}</button>`
         : `<button class="btn" data-a="mort" data-i="${i}" ${canMortgage(pid, i) ? '' : 'disabled'}>Hipotecar +${formatMoney(mortgageValue(i))}</button>`;
+    acts += '</div>';
     const why = [];
     if (t.k === 'prop') {
-      const hs = GROUP_TILES[t.g].map((j) => game.props[j].h),
-        mx = Math.max(...hs),
-        mn = Math.min(...hs),
-        nm = (j) => escapeHtml(TILES[j].s || TILES[j].n);
+      const broke = game.players[pid].money < houseCost(i);
       if (!ownsSet(pid, t.g)) why.push(`Para construir, feche o conjunto ${GROUPS[t.g].n}.`);
       else if (GROUP_TILES[t.g].some((j) => game.props[j].m))
         why.push('Para construir, resgate antes as hipotecas do conjunto.');
       else if (P.h >= 5) why.push('Já tem hotel: não dá pra construir mais.');
-      else if (game.cfg.even && P.h > mn)
-        why.push(`Construção uniforme: construa antes em ${nm(GROUP_TILES[t.g].find((j) => game.props[j].h === mn))}.`);
-      else if (game.players[pid].money < houseCost(i)) why.push('Dinheiro insuficiente para construir.');
-      if (P.h === 0) why.push('Esta cidade não tem casas para vender.');
-      else if (game.cfg.even && P.h < mx)
-        why.push(
-          `Construção uniforme: venda antes em ${nm(GROUP_TILES[t.g].find((j) => game.props[j].h === mx))}, que tem mais casas.`,
-        );
+      else if (broke) why.push('Dinheiro insuficiente para construir.');
+      else if (game.cfg.even) why.push('Construção uniforme: as casas se dividem por igual no conjunto.');
       if (GROUP_TILES[t.g].some((j) => game.props[j].h > 0))
         why.push('Para hipotecar ou vender a cidade, venda antes todas as casas do conjunto.');
     }
@@ -143,45 +134,41 @@ function specialCard(i) {
     `<div class="ph" style="--g:#3d3270"><h3 class="f">${t.n}</h3></div><p style="text-align:center;color:var(--ink)">${txt}</p><button class="btn ghost" data-a="close">Fechar</button>`,
   );
 }
-// construção em rodada: 1 casa em cada cidade do conjunto (respeita a construção uniforme)
-function buildRound(pid, g) {
-  let n = 0;
-  const order = [...GROUP_TILES[g]].sort((a, b) => game.props[a].h - game.props[b].h);
-  const target = Math.min(...order.map((j) => game.props[j].h)) + 1;
-  for (const j of order) {
-    if (game.props[j].h < target && buildHouse(pid, j)) n++;
-  }
-  return n;
-}
-function sellRound(pid, g) {
-  let n = 0;
-  const order = [...GROUP_TILES[g]].sort((a, b) => game.props[b].h - game.props[a].h);
-  const target = Math.max(...order.map((j) => game.props[j].h)) - 1;
-  for (const j of order) {
-    if (game.props[j].h > target && sellHouse(pid, j)) n++;
-  }
-  return n;
+/** Quantidade escolhida em cada ficha: "i12" é uma cidade, "g3" um conjunto. */
+let pickedHouses = {};
+const levelName = (h) => (h === 5 ? 'hotel' : h);
+/** Seletor de quantidade com os botões de construir e vender. */
+function houseShop(pid, g, first) {
+  const key = first == null ? `g${g}` : `i${first}`,
+    target = first == null ? `data-g="${g}"` : `data-i="${first}"`,
+    [build, sell] = first == null ? ['bround', 'sround'] : ['build', 'sell'];
+  const toBuild = buildPlan(pid, g, first),
+    toSell = sellPlan(pid, g, first),
+    most = Math.max(toBuild.length, toSell.length);
+  if (!most) return '';
+  const n = Math.min(most, pickedHouses[key] || 1),
+    price = houseCost(GROUP_TILES[g][0]);
+  const step = (label, sign, side, to) =>
+    `<button data-a="qty" data-id="${key}" data-s="${side}" data-v="${to}" aria-label="${label}" ${to < 1 || to > most ? 'disabled' : ''}>${sign}</button>`;
+  const added = (i) => toBuild.slice(0, n).filter((j) => j === i).length;
+  const after = GROUP_TILES[g]
+    .filter(added)
+    .map((i) => `${escapeHtml(TILES[i].s || TILES[i].n)} ${levelName(game.props[i].h + added(i))}`);
+  return `<div class="shop"><div class="qty"><span>Quantas casas</span><span class="step">${step('Uma a menos', '\u2212', 'less', n - 1)}<b>${n}</b>${step('Uma a mais', '+', 'more', n + 1)}</span></div>
+    <div class="row"><button class="btn ok" data-a="${build}" ${target} data-n="${n}" ${n > toBuild.length ? 'disabled' : ''}>Construir por ${formatMoney(n * price)}</button><button class="btn" data-a="${sell}" ${target} data-n="${n}" ${n > toSell.length ? 'disabled' : ''}>Vender por ${formatMoney(n * Math.round(price / 2))}</button></div>
+    ${n <= toBuild.length ? `<small>Construindo, fica: ${after.join(', ')}</small>` : toBuild.length ? `<small>Dá para construir até ${toBuild.length}</small>` : ''}</div>`;
 }
 function setsPanel(pid) {
-  const gs = [];
-  for (let g = 0; g < 8; g++) if (ownsSet(pid, g)) gs.push(g);
-  if (!gs.length) return '';
-  return `<div><span class="lbl">Construir rápido</span><div class="plist">${gs
+  const sets = GROUPS.map((_, g) => g).filter((g) => ownsSet(pid, g));
+  if (!sets.length) return '';
+  return `<div><span class="lbl">Casas nos seus conjuntos</span>${sets
     .map((g) => {
-      const hs = GROUP_TILES[g].map((j) => game.props[j].h),
-        mn = Math.min(...hs),
-        mx = Math.max(...hs),
-        mort = GROUP_TILES[g].some((j) => game.props[j].m);
-      const n = GROUP_TILES[g].filter((j) => game.props[j].h === mn && game.props[j].h < 5).length,
-        price = houseCost(GROUP_TILES[g][0]),
-        cost = n * price,
-        canB = !mort && mn < 5 && game.players[pid].money >= price,
-        canS = mx > 0;
-      const lab = mn === 4 ? 'Hotel em cada' : '+1 casa em cada';
-      return `<div class="pi" style="cursor:default;flex-wrap:wrap"><span class="sq" style="--g:${GROUPS[g].c}"></span><span class="x">${escapeHtml(GROUPS[g].n)}<small style="display:block;color:var(--mut);font:700 11px Asap,sans-serif">${GROUP_TILES[g].map((j) => escapeHtml(TILES[j].s || TILES[j].n) + ' ' + (game.props[j].h === 5 ? 'hotel' : game.props[j].h)).join(' · ')}${mort ? ' · tem hipoteca' : ''}</small></span>
-      <button class="btn sm ok" data-a="bround" data-g="${g}" ${canB ? '' : 'disabled'}>${lab} ${mn < 5 ? formatMoney(cost) : ''}</button><button class="btn sm" data-a="sround" data-g="${g}" ${canS ? '' : 'disabled'}>Vender 1 de cada</button></div>`;
+      const mortgaged = GROUP_TILES[g].some((i) => game.props[i].m),
+        now = GROUP_TILES[g].map((i) => `${escapeHtml(TILES[i].s || TILES[i].n)} ${levelName(game.props[i].h)}`);
+      return `<div class="setbox"><b><span class="sq" style="--g:${GROUPS[g].c}"></span>${escapeHtml(GROUPS[g].n)}</b><small>Agora: ${now.join(', ')}</small>
+      ${mortgaged ? '<small>Para construir, resgate antes as hipotecas.</small>' : ''}${houseShop(pid, g) || (mortgaged ? '' : '<small>Falta dinheiro para construir.</small>')}</div>`;
     })
-    .join('')}</div></div>`;
+    .join('')}</div>`;
 }
 function portfolio(pid) {
   const p = game.players[pid],

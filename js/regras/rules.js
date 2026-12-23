@@ -10,7 +10,7 @@ const nameTag = (p) => `\u27e6${p.id}\u27e7`;
 const logToHtml = (h) =>
   escapeHtml(h).replace(/\u27e6(\d)\u27e7/g, (_, i) => {
     const p = game.players[+i];
-    return p ? `<b class="pn" style="--c:${p.color};color:${p.color}">${escapeHtml(p.name)}</b>` : '';
+    return p ? `<b class="pn" style="--c:${p.color}">${escapeHtml(p.name)}</b>` : '';
   });
 const ownsSet = (pid, g) => GROUP_TILES[g].every((i) => game.props[i].o === pid);
 const closedSets = (pid) => GROUPS.filter((_, g) => ownsSet(pid, g)).length;
@@ -48,6 +48,36 @@ function canSellHouse(pid, i) {
   if (game.cfg.even && P.h < Math.max(...houses(t.g))) return false;
   return true;
 }
+/**
+ * Em que cidades entram (step 1) ou saem (step -1) as próximas casas. A lista já respeita a construção uniforme.
+ * Começa por "first"; sem essa regra, fica só nela.
+ */
+function housePlan(g, step, max, first) {
+  const spots = first != null && !game.cfg.even ? [first] : GROUP_TILES[g];
+  const level = Object.fromEntries(spots.map((i) => [i, game.props[i].h]));
+  const plan = [];
+  while (plan.length < max) {
+    const open = spots.filter((i) => (step > 0 ? level[i] < 5 : level[i] > 0));
+    if (!open.length) break;
+    const next = open.sort((a, b) => step * (level[a] - level[b]) || (b === first) - (a === first))[0];
+    level[next] += step;
+    plan.push(next);
+  }
+  return plan;
+}
+function buildPlan(pid, g, first) {
+  if (!ownsSet(pid, g) || GROUP_TILES[g].some((i) => game.props[i].m)) return [];
+  return housePlan(g, 1, Math.floor(Math.max(0, game.players[pid].money) / houseCost(GROUP_TILES[g][0])), first);
+}
+const sellPlan = (pid, g, first) => (ownsSet(pid, g) ? housePlan(g, -1, Infinity, first) : []);
+const buildMany = (pid, g, count, first) =>
+  buildPlan(pid, g, first)
+    .slice(0, count)
+    .filter((i) => buildHouse(pid, i)).length;
+const sellMany = (pid, g, count, first) =>
+  sellPlan(pid, g, first)
+    .slice(0, count)
+    .filter((i) => sellHouse(pid, i)).length;
 function canMortgage(pid, i) {
   const t = TILES[i],
     P = game.props[i];

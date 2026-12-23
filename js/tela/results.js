@@ -133,6 +133,7 @@ function gameOver(reason) {
   playSound('win');
   burst(`${escapeHtml(winner.name)} venceu!`, '', winner.color, true);
   store.del(KEY_SAVE);
+  if (NET.on) forgetSeat();
   lastSave = null;
   recordMatch();
   render();

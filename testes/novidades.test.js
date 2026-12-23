@@ -131,3 +131,17 @@ test('sua vez: avisa uma vez só, e o botão do meio aparece na hora certa', () 
   assert.equal(run('centerAction()'), null);
   assert.equal(run('calls'), 1);
 });
+
+test('histórico comentado: toda situação tem fala em todo mapa, e os aparelhos veem a mesma', () => {
+  const { run } = createGame();
+  run('lobby.mode = "bots"; startGame()');
+  const silent = run(`Object.keys(MAPS).flatMap((id) => {
+    game.cfg.map = id;
+    return STORY_MOMENTS.filter(([, piece]) => !commentOn(localize('Ana' + piece + ' x'))).map(([m]) => id + ' ' + m);
+  }).join()`);
+  assert.equal(silent, '');
+  assert.equal(run("commentOn('Ana comprou Viana', 'x') === commentOn('Ana comprou Viana', 'x')"), true);
+  assert.equal(run("joinLog(['d', 'c', 'b'], ['c', 'b', 'a']).join('')"), 'dcba');
+  assert.equal(run("joinLog(['z', 'y'], ['c', 'b']).join('')"), 'zycb');
+  assert.equal(run("joinLog(['c', 'b'], ['c', 'b', 'a']).join('')"), 'cba');
+});

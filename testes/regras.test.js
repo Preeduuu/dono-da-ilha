@@ -109,3 +109,33 @@ test('oito pessoas no mesmo aparelho têm nome e cor próprios', () => {
   assert.equal(new Set(players.map((p) => p.color)).size, 8);
   assert.ok(players.every((p) => p.name && p.color));
 });
+
+test('quantidade de casas: divide por igual, para no hotel e no dinheiro', () => {
+  const run = hostedMatch();
+  run('for (const i of cities) game.props[i].o = 0; const set = TILES[cities[0]].g; game.players[0].money = 1e5');
+  const levels = () => run('JSON.stringify(cities.map((i) => game.props[i].h))');
+  assert.equal(run('buildMany(0, set, 4, cities[1])'), 4);
+  assert.equal(levels(), '[1,2,1]');
+  assert.equal(run('sellMany(0, set, 1, cities[0])'), 1);
+  assert.equal(levels(), '[1,1,1]');
+  assert.equal(run('buildMany(0, set, 99)'), 12);
+  assert.equal(levels(), '[5,5,5]');
+  run('sellMany(0, set, 99); game.players[0].money = houseCost(cities[0]) * 2 + 1');
+  assert.equal(run('buildMany(0, set, 5)'), 2);
+  run('game.cfg.even = false; game.players[0].money = 1e5');
+  run('sellMany(0, set, 99); buildMany(0, set, 3, cities[2])');
+  assert.equal(levels(), '[0,0,3]');
+  run('game.props[cities[0]].m = true');
+  assert.equal(run('buildMany(0, set, 1, cities[2])'), 0);
+});
+
+test('quem chega viajando não compra nem manda a leilão', () => {
+  const run = hostedMatch();
+  run('game.turn = 0; const p = game.players[0]; p.pos = STATIONS[1]; game.phase = "moving"; finishLanding()');
+  assert.equal(run('game.phase'), 'action', 'parando pelos dados, pode comprar');
+  run('game.ferried = true; game.phase = "moving"; finishLanding()');
+  assert.equal(run('game.phase'), 'end');
+  run(`ACTIONS.buy({}); ACTIONS.skip({})`);
+  assert.equal(run('game.props[STATIONS[1]].o'), null);
+  assert.equal(run('game.auc'), null);
+});

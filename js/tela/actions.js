@@ -24,6 +24,7 @@ const ACTIONS = {
     renderMapPicker();
   },
   album: () => careerModal(),
+  story: () => storyModal(),
   shoutAsk: () => shoutModal(),
   shout: (d) => {
     closeModal();
@@ -73,7 +74,7 @@ const ACTIONS = {
     ),
   quitAsk: () =>
     openModal(
-      `<h3>Sair da partida?</h3><p>Suas cidades voltam ao banco e os outros podem comprar. Você não consegue voltar para esta partida.</p><div class="row"><button class="btn" data-a="close">Voltar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
+      `<h3>Quer sair mesmo?</h3><p>Se sair sem querer, toque em Voltar para a sala, na tela inicial, em até 1 minuto e meio. Depois disso suas cidades voltam ao banco e os outros podem comprar.</p><div class="row"><button class="btn gold" data-a="close">Ficar</button><button class="btn bad" data-a="quit">Sair</button></div>`,
     ),
   quit: () => quitMatch(),
   abandon: () => {
@@ -151,13 +152,25 @@ const ACTIONS = {
     if (isOwn(i)) propCard(i);
     else specialCard(i);
   },
+  qty: (d) => {
+    pickedHouses = { [d.id]: +d.v };
+    refreshModal();
+  },
   build: (d) => {
     if (!canManageNow()) return;
-    buildHouse(currentPlayer().id, +d.i) && (afterManage(), refreshModal());
+    const t = TILES[+d.i];
+    if (t?.k !== 'prop' || !buildMany(currentPlayer().id, t.g, +d.n || 1, +d.i)) return;
+    pickedHouses = {};
+    afterManage();
+    refreshModal();
   },
   sell: (d) => {
     if (!canManageNow()) return;
-    sellHouse(currentPlayer().id, +d.i) && (afterManage(), refreshModal());
+    const t = TILES[+d.i];
+    if (t?.k !== 'prop' || !sellMany(currentPlayer().id, t.g, +d.n || 1, +d.i)) return;
+    pickedHouses = {};
+    afterManage();
+    refreshModal();
   },
   mort: (d) => {
     if (!canManageNow()) return;
@@ -165,14 +178,16 @@ const ACTIONS = {
   },
   bround: (d) => {
     if (!canManageNow()) return;
-    const n = buildRound(currentPlayer().id, +d.g);
+    const n = buildMany(currentPlayer().id, +d.g, +d.n || 1);
+    pickedHouses = {};
     if (!n) ltoast('Não deu pra construir: falta dinheiro ou o conjunto tem hipoteca.');
     afterManage();
     refreshModal();
   },
   sround: (d) => {
     if (!canManageNow()) return;
-    sellRound(currentPlayer().id, +d.g);
+    sellMany(currentPlayer().id, +d.g, +d.n || 1);
+    pickedHouses = {};
     afterManage();
     refreshModal();
   },

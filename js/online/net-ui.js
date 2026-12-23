@@ -131,6 +131,7 @@ function readInvite() {
 }
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
+  settleColor();
   if (NET.role === 'client' && netHostPeer()) NET.wmsg = null;
   msg = msg || NET.wmsg;
   let conn = true;

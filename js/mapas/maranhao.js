@@ -47,6 +47,13 @@ defineMap('ma', {
     'Alta temporada',
     'Mutirão de obras',
   ],
+  comments: {
+    buy: ['Égua, já comprou!', 'Agora é gente importante na ilha.'],
+    rent: ['Égua, essa doeu!', 'Lá se foi o dinheiro da juçara.'],
+    hotel: ['Vai lotar no São João.'],
+    jail: ['Perdeu o reggae de hoje.'],
+    broke: ['Nem para o guaraná Jesus sobrou.'],
+  },
   cards: {
     s: [
       ['Maré boa', 'A correnteza te levou.'],

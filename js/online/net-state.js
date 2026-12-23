@@ -55,6 +55,7 @@ function pack() {
       p.isBot ? 1 : 0,
       p.cid || '',
       AVATAR_KEYS.indexOf(p.av),
+      p.out ? 1 : 0, // tocou em Sair e ainda pode voltar
     ]),
     O: OWNABLE.map((i) => {
       const P = game.props[i];
@@ -170,6 +171,7 @@ function unpack(g) {
     isBot: !!a[8],
     cid: String(a[9] || ''),
     av: safeAvatar(AVATAR_KEYS[a[10]]),
+    out: !!a[11],
     seat: 'b',
   }));
   const props = {};

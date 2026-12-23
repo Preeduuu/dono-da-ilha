@@ -159,7 +159,8 @@ const CARDS = {
   ],
 };
 
-const PLAYER_COLORS = ['#ff4d6d', '#4dabf7', '#ffd43b', '#69db7c', '#c084fc', '#ff922b', '#20c997', '#f783ac'];
+/** Longe umas das outras até para quem confunde vermelho e verde. As primeiras são as mais diferentes. */
+const PLAYER_COLORS = ['#d91f2a', '#2563eb', '#ffd60a', '#34c759', '#c026d3', '#ff8c1a', '#67e8f9', '#7a4a21'];
 const BOT_NAMES = ['Bot Zé', 'Bot Socorro', 'Bot Tonho', 'Bot Lena', 'Bot Dica', 'Bot Chico', 'Bot Rosa'];
 const KEY_SAVE = 'donoIlha.save.v1',
   KEY_CONFIG = 'donoIlha.cfg.v1',

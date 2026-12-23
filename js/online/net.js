@@ -38,7 +38,8 @@ const NET = {
   lapsedAt: 0,
   warnedLost: false,
   away: {}, // cid -> desde quando está fora
-  quitters: new Set(), // cid de quem tocou em Sair
+  outAt: {}, // cid -> quando tocou em Sair
+  joinedAt: 0, // ordem de chegada na sala
   watch: null,
   lastSecrets: '',
   secretBox: '',
@@ -61,7 +62,57 @@ setCid(
 );
 // Quem fecha o navegador e volta com o mesmo código retoma o próprio lugar na mesa.
 const KEY_SEAT = 'donoIlha.seat';
-const rememberSeat = () => store.set(KEY_SEAT, JSON.stringify({ code: NET.code, cid: NET.cid }));
+const SEAT_LASTS_MS = 2 * 60 * 60 * 1000;
+const rememberSeat = () =>
+  store.set(KEY_SEAT, JSON.stringify({ code: NET.code, cid: NET.cid, role: NET.role, at: Date.now() }));
+/** Sala que a pessoa deixou no meio e para onde ainda pode voltar. */
+function seatToReturn() {
+  try {
+    const seat = JSON.parse(store.get(KEY_SEAT));
+    return /^[A-Z]{4}$/.test(seat?.code) && Date.now() - seat.at < SEAT_LASTS_MS ? seat : null;
+  } catch (e) {
+    return null;
+  }
+}
+/** Código da sala da partida salva neste aparelho, se ela for online. */
+function savedRoom() {
+  try {
+    return JSON.parse(store.get(KEY_SAVE))?.net?.code || '';
+  } catch (e) {
+    return '';
+  }
+}
+/** A partida online acabou ou não vale mais: tira o caminho de volta. */
+function forgetSeat() {
+  store.del(KEY_SEAT);
+  if (savedRoom()) store.del(KEY_SAVE);
+}
+/** Botões da tela inicial para continuar o que ficou no meio. */
+function renderReturn() {
+  const seat = hasRooms() ? seatToReturn() : null,
+    back = $('#btn-back');
+  back.hidden = !seat;
+  if (seat) back.textContent = `Voltar para a sala ${seat.code}`;
+  $('#btn-resume').hidden = !store.get(KEY_SAVE) || (!!seat && savedRoom() === seat.code);
+}
+async function returnToRoom() {
+  const seat = seatToReturn();
+  if (!seat) return renderReturn();
+  if (seat.role === 'host' && savedRoom() === seat.code && resumeSaved(store.get(KEY_SAVE))) return;
+  $('#oname').value ||= lobby.oname || 'Jogador';
+  $('#ocode').value = seat.code;
+  await netJoin();
+  if (!NET.room) return;
+  setTimeout(() => {
+    if (NET.role !== 'client' || NET.started || NET.code !== seat.code) return;
+    netLeave();
+    closeModal(true);
+    forgetSeat();
+    renderReturn();
+    ltoast(`A partida da sala ${seat.code} já acabou.`);
+  }, FIND_TABLE_MS);
+}
+const FIND_TABLE_MS = 25000; // cobre a troca de anfitrião, se quem saiu era quem mandava
 function reclaimSeat(code) {
   try {
     const seat = JSON.parse(store.get(KEY_SEAT));
@@ -177,11 +228,25 @@ function lobbyPeers() {
       col: safeColor(x.col),
       av: safeAvatar(x.av),
       role: x.role === 's' ? 's' : 'p',
+      at: +x.at || 0,
       host: !!x.h,
       me: pr.sameTab,
     });
   }
   return out;
+}
+/** Ninguém fica com a cor de outro: quem entrou por último troca sozinho para uma livre. */
+function settleColor() {
+  if (NET.role !== 'client' || NET.started) return;
+  const others = lobbyPeers().filter((x) => !x.me),
+    mine = PLAYER_COLORS[lobby.ocol || 0];
+  const cameFirst = (x) => x.host || x.at < NET.joinedAt || (x.at === NET.joinedAt && x.cid < NET.cid);
+  if (!others.some((x) => x.col === mine && cameFirst(x))) return;
+  const free = PLAYER_COLORS.findIndex((color) => !others.some((x) => x.col === color));
+  if (free < 0) return;
+  lobby.ocol = free;
+  NET.room.presence({ col: PLAYER_COLORS[free] }).catch(() => {});
+  ltoast('Essa cor já era de alguém na sala. Você ficou com outra.');
 }
 /** Os mesmos avisos servem aos dois papéis, porque eles podem trocar no meio da partida. */
 function listenToRoom() {
@@ -203,6 +268,7 @@ function listenToRoom() {
 }
 const guestCard = () => ({
   c: NET.cid,
+  at: NET.joinedAt,
   nm: lobby.oname || 'Jogador',
   col: PLAYER_COLORS[lobby.ocol || 0],
   av: lobby.av,
@@ -261,6 +327,7 @@ function netResumeHost(code) {
       fxN: 0,
     });
     reclaimSeat(code);
+    rememberSeat();
     forgetSecrets();
     NET.room.presence({ c: NET.cid }).catch(() => {});
     for (const pr of NET.room.peers()) {
@@ -369,7 +436,7 @@ function netExec(a, cid) {
   if (!game || game.phase === 'over' || !a || typeof a !== 'object') return;
   const sp = game.players.find((p) => p.cid === cid && !p.isBot && !p.bk);
   if (!sp) return;
-  if (a.a === 'quit') return void NET.quitters.add(cid); // watchAsHost tira a pessoa no primeiro momento parado
+  if (a.a === 'quit') return stepOut(sp);
   const TURN_ACTIONS = [
     'ferryGo',
     'take',
@@ -397,7 +464,11 @@ function netExec(a, cid) {
         if (game.phase === 'debt') bankrupt(sp);
         return;
       }
-      ACTIONS[a.a]({ i: String(+a.i || 0), g: String(Math.min(7, Math.max(0, +a.g || 0))) });
+      ACTIONS[a.a]({
+        i: String(+a.i || 0),
+        g: String(Math.min(7, Math.max(0, +a.g || 0))),
+        n: String(Math.min(20, Math.max(1, Math.round(+a.n) || 1))),
+      });
     } else if (a.a === 'bid') {
       if ([10, 50, 100].includes(+a.v)) placeBid(sp.id, +a.v);
     } else if (a.a === 'cardOk') {
@@ -474,6 +545,8 @@ async function netJoin() {
   });
   reclaimSeat(code);
   forgetSecrets();
+  // sempre depois de quem já está na sala, mesmo com o relógio do aparelho atrasado
+  NET.joinedAt = Math.max(Date.now(), ...NET.room.peers().map((p) => (+p.presence?.at || 0) + 1));
   NET.room.presence(guestCard()).catch(() => {});
   listenToRoom();
   waitRoom();
@@ -540,7 +613,9 @@ function netApply(g) {
   const prevRn = game ? game.rollN : 0,
     prevMap = game ? game.cfg.map : null;
   const wealth = first ? null : game.wealth; // cada aparelho anota o próprio gráfico: não gasta a rede
+  const known = first ? [] : game.log;
   game = unpack(g);
+  game.log = joinLog(game.log, known);
   game.wealth = wealth;
   noteWealth();
   showMyMission();
@@ -548,6 +623,7 @@ function netApply(g) {
   if (first) {
     NET.started = true;
     if (myPlayer()) rememberSeat();
+    holdBack();
     closeModal(true);
     clearAll();
     $('#lobby').hidden = true;
@@ -601,6 +677,7 @@ function clientTick() {
   if (a && bar) bar.style.width = Math.max(0, Math.min(100, (a.end - Date.now()) / 80)) + '%';
 }
 function clientOver() {
+  forgetSeat();
   recordMatch();
   showResults('', '<button class="btn gold" data-a="toLobby">Voltar ao menu</button>');
 }
@@ -667,7 +744,8 @@ function netIntercept(a, d) {
       return true;
     }
     if (['build', 'sell', 'mort', 'unmort'].includes(a)) {
-      netAct(a, { i: +d.i });
+      netAct(a, { i: +d.i, n: +d.n || 1 });
+      pickedHouses = {};
       setTimeout(() => refreshModal(), 300);
       return true;
     }
@@ -677,7 +755,8 @@ function netIntercept(a, d) {
       return true;
     }
     if (a === 'bround' || a === 'sround') {
-      netAct(a, { g: +d.g });
+      netAct(a, { g: +d.g, n: +d.n || 1 });
+      pickedHouses = {};
       setTimeout(() => refreshModal(), 350);
       return true;
     }
@@ -791,7 +870,7 @@ function netLeave() {
     hostLost: false,
     stableG: null,
     away: {},
-    quitters: new Set(),
+    outAt: {},
   });
   $('#game').classList.remove('spect');
 }
@@ -802,6 +881,7 @@ Object.assign(ACTIONS, {
   },
   netCreate: () => connectOnce(netCreate),
   netJoin: () => connectOnce(netJoin),
+  netReturn: () => connectOnce(returnToRoom),
   netInvite: () => netInvite(),
   netStart: () => netStart(),
   netCancel: () => {

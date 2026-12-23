@@ -115,6 +115,17 @@ defineMap('sexy', {
     pass: ['Mão de vaca do caralho!', 'Frouxo de merda!', 'Tá economizando pra quê, seu fodido?', 'Cagão!'],
     lost: ['Vaza, peso morto!', 'Nem pra perder tu presta, porra.', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
   },
+  comments: {
+    buy: [
+      'Mais um pardieiro na conta, seu safado.',
+      'Comprou com o lençol e tudo, porra.',
+      'A família vai adorar saber dessa merda.',
+    ],
+    house: ['Mais quarto pra tua clientela de corno.', 'Parede fina pra caralho.'],
+    hotel: ['Agora fodeu pra todo mundo.', 'Espelho no teto e facada na conta.'],
+    auction: ['Brigou por essa merda. Parabéns.'],
+    broke: ['Vaza, peso morto!', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
+  },
   cards: {
     s: [
       ['Mensagem de “tá acordado?”', 'Saiu correndo de cueca, seu desesperado.'],

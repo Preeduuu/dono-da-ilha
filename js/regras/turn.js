@@ -34,8 +34,11 @@ function startTurn() {
   applyRotation();
   follow();
 }
-/** O tempo da vez acabou: a vez passa, sem jogar pela pessoa. */
 function timeUp() {
+  passTurn(`Acabou o tempo de ${escapeHtml(currentPlayer().name)}: a vez passou`);
+}
+/** A vez passa, sem jogar pela pessoa. */
+function passTurn(why) {
   const p = currentPlayer();
   if (pendingCard) {
     const confirm = pendingCard;
@@ -47,7 +50,7 @@ function timeUp() {
   }
   if (!['roll', 'action', 'end'].includes(game.phase)) return; // devendo, a mesa espera a pessoa resolver
   if (!modalLock) closeModal();
-  toast(`Acabou o tempo de ${escapeHtml(p.name)}: a vez passou`, p);
+  toast(why, p);
   game.again = false;
   endTurn();
 }
@@ -291,11 +294,12 @@ function ferryModal() {
     { one, fem } = currentMap().station;
   openModal(
     `<div class="ph" style="--g:#1f4fa8"><small>Ferryboat · ${c ? formatMoney(c) : 'grátis (é seu)'}</small><h3 class="f">Viajar para ${fem ? 'outra' : 'outro'} ${one}</h3></div>
+    <p>Quem chega viajando só visita: não dá para comprar o lugar nem mandar a leilão.</p>
     <div style="display:grid;gap:8px">${STATIONS.filter((i) => i !== p.pos)
       .map((i) => {
         const P = game.props[i],
           o = P.o != null ? game.players[P.o] : null;
-        return `<button class="btn ${o ? '' : 'ok'}" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : `À venda por ${formatMoney(TILES[i].p)}`}</small></button>`;
+        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
       })
       .join('')}</div>
     <button class="btn ghost" data-a="close">Ficar aqui</button>`,
@@ -353,7 +357,10 @@ function takeOver() {
 function finishLanding() {
   const p = currentPlayer();
   if (p.money < 0) return enterPhase('debt');
-  if (isOwn(p.pos) && game.props[p.pos].o == null) return enterPhase('action');
+  if (isOwn(p.pos) && game.props[p.pos].o == null) {
+    if (!game.ferried) return enterPhase('action');
+    log(`${nameTag(p)} chegou viajando: não pode comprar ${TILES[p.pos].n} nesta visita`);
+  }
   enterPhase('end');
 }
 

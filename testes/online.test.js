@@ -167,26 +167,102 @@ test('convidado some de vez: as cidades voltam à venda e a partida continua', a
 for (const [who, pick] of [
   ['convidado', (host, guests) => guests[0]],
   ['quem criou a sala', (host) => host],
-])
-  test(`${who} toca em Sair: as cidades ficam livres logo`, async () => {
+]) {
+  const leave = async () => {
     const { table, host, guests } = await openTable(['Ana', 'Beto', 'Caio']);
     const leaver = pick(host, guests);
     const id = leaver.run('myPlayer().id');
     host.run(`game.props[1].o = game.props[3].o = ${id}; render()`);
     await table.wait(5 * SECOND);
     leaver.click('quit');
+    return { table, leaver, id, stay: [host, ...guests].filter((device) => device !== leaver) };
+  };
+
+  test(`${who} toca em Sair e não volta: a mesa anda e depois as cidades ficam livres`, async () => {
+    const { table, id, stay } = await leave();
+    await table.wait(40 * SECOND, table.play);
+    const leader = stay.find((device) => role(device) === 'host');
+    assert.ok(leader, 'a mesa ficou sem ninguém no comando');
+    assert.equal(leader.run(`game.players[${id}].bk`), false, 'perdeu o lugar antes da hora');
+    assert.ok(owned(leader, id) >= 2);
+    const before = moves(leader);
     await table.wait(30 * SECOND, table.play);
-    const stay = [host, ...guests].filter((d) => d !== leaver);
+    assert.ok(moves(leader) > before + 1, 'a mesa ficou esperando por quem saiu');
+    await table.wait(60 * SECOND, table.play);
     for (const device of stay) {
       assert.equal(device.run(`game.players[${id}].left`), true);
       assert.equal(owned(device, id), 0);
     }
-    const leader = stay.find((d) => role(d) === 'host');
-    assert.ok(leader, 'a mesa ficou sem ninguém no comando');
-    const before = moves(leader);
-    await table.wait(60 * SECOND, table.play);
-    assert.ok(moves(leader) > before, 'a partida ficou presa');
   });
+
+  for (const pause of [3, 45])
+    test(`${who} sai sem querer e volta em ${pause} segundos: continua com o que era dele`, async () => {
+      const { table, leaver, id, stay } = await leave();
+      const buys = stay[0].run(`statsOf(${id}).buy`);
+      await table.wait(pause * SECOND, table.play);
+      assert.equal(leaver.run("$('#btn-back').hidden"), false);
+      leaver.click('netReturn');
+      await table.wait(40 * SECOND);
+      assert.equal(leaver.run('myPlayer()?.id'), id);
+      const everyone = [leaver, ...stay];
+      assert.equal(everyone.filter((device) => role(device) === 'host').length, 1);
+      await table.wait(90 * SECOND, table.play);
+      const leader = everyone.find((device) => role(device) === 'host');
+      assert.equal(leader.run(`game.players[${id}].bk`), false);
+      assert.equal(leader.run(`!!game.players[${id}].out`), false);
+      assert.ok(leader.run(`statsOf(${id}).buy`) >= buys);
+      await table.wait(3 * SECOND); // a última jogada ainda pode estar a caminho
+      const settled = () => leader.run('STABLE.has(game.phase) || game.phase === "over"');
+      for (let k = 0; k < 60 && !settled(); k++) await table.wait(SECOND);
+      await table.wait(SECOND);
+      for (const device of everyone) assert.equal(device.run(SHARED_VIEW), leader.run(SHARED_VIEW));
+    });
+}
+
+test('voltar para uma sala que já acabou avisa e limpa o botão', async () => {
+  const { table, guests, host } = await openTable(['Ana', 'Beto']);
+  guests[0].click('quit');
+  await table.wait(2 * SECOND);
+  table.close(host);
+  guests[0].click('netReturn');
+  await table.wait(30 * SECOND);
+  assert.equal(guests[0].run('NET.on'), false);
+  assert.equal(guests[0].run("$('#btn-back').hidden"), true);
+});
+
+test('cor repetida na sala: quem entrou por último troca sozinho', async () => {
+  const table = createTable();
+  const [ana, beto, caio] = ['Ana', 'Beto', 'Caio'].map((name) => table.open(name));
+  for (const device of [ana, beto, caio]) device.run('lobby.ocol = 2');
+  await ana.run('netCreate()');
+  const code = ana.run('NET.code');
+  await table.join(beto, code);
+  await table.wait(SECOND);
+  const betoColor = beto.run('lobby.ocol');
+  caio.run(`lobby.ocol = ${betoColor}`);
+  await table.join(caio, code);
+  await table.wait(2 * SECOND);
+  assert.equal(ana.run('lobby.ocol'), 2);
+  assert.equal(beto.run('lobby.ocol'), betoColor, 'quem já estava não pode mudar');
+  assert.equal(new Set([ana, beto, caio].map((device) => device.run('lobby.ocol'))).size, 3);
+});
+
+test('convidado compra várias casas de uma vez, e o anfitrião confere o dinheiro', async () => {
+  const { table, host, guests } = await openTable(['Ana', 'Beto'], { cfg: { miss: false } });
+  const id = guests[0].run('myPlayer().id');
+  host.run(
+    `GROUP_TILES[0].forEach((i) => (game.props[i].o = ${id})); game.turn = ${id}; game.players[${id}].money = 5 * houseCost(1); enterPhase('end')`,
+  );
+  await table.wait(2 * SECOND);
+  guests[0].click('build', { i: '1', n: '3' });
+  await table.wait(2 * SECOND);
+  const built = () => host.run('GROUP_TILES[0].reduce((sum, i) => sum + game.props[i].h, 0)');
+  assert.equal(built(), 3);
+  guests[0].click('bround', { g: '0', n: '99' });
+  await table.wait(2 * SECOND);
+  assert.equal(built(), 5, 'passou do dinheiro que tinha');
+  assert.equal(host.run(`game.players[${id}].money`), 0);
+});
 
 test('a carta aparece para o convidado e espera por ele', async () => {
   const { table, host, guests } = await openTable(['Ana', 'Beto']);

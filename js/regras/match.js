@@ -105,6 +105,7 @@ function launch(state) {
   for (const k in lastMoney) delete lastMoney[k];
   $('#lobby').hidden = true;
   $('#game').hidden = false;
+  holdBack();
   manualRotation = null;
   applyRotation(currentPlayer(), true);
   applyMap(game.cfg.map);
@@ -179,5 +180,6 @@ function toLobby() {
   clearEffects();
   $('#game').hidden = true;
   $('#lobby').hidden = false;
-  $('#btn-resume').hidden = !store.get(KEY_SAVE);
+  renderReturn();
+  releaseBack();
 }
