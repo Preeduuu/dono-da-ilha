@@ -13,6 +13,7 @@ function boot(data) {
   $('#ocode').value = store.get('donoIlha.lastCode') || '';
   $('#btn-resume').hidden = !store.get(KEY_SAVE);
   readInvite();
+  if (lobby.mode === 'online') warmUpRooms();
   if (data && data.save) resumeSaved(data.save);
 }
 // Quando o artefato é atualizado com a página aberta, a partida continua de onde estava.
