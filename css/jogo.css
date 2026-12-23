@@ -2030,6 +2030,7 @@ button {
   }
   .scene {
     --art: 0.5;
+    --art-tall: 0.36;
   }
   .corner .nm {
     font-size: 2.6cqw;
@@ -2047,6 +2048,7 @@ button {
 #board .scene {
   display: var(--board-scene);
   --art: 0.58;
+  --art-tall: 0.44;
   --drop: 130px;
   --d-waders: none;
   --d-waves: none;

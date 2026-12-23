@@ -229,7 +229,8 @@ function defineMap(id, map) {
   ];
   MAPS[id] = map;
 }
-const mapOrDefault = (id) => (Object.hasOwn(MAPS, id) ? id : 'br');
+/** O Boca Suja virou parte do +18: quem tinha salvo continua num mapa que xinga. */
+const mapOrDefault = (id) => (id === 'xingo' ? 'sexy' : Object.hasOwn(MAPS, id) ? id : 'br');
 /** Mapa da partida em andamento. */
 const currentMap = () => MAPS[mapOrDefault(game?.cfg.map)];
 const swapWords = (map, text) => map.swaps.reduce((t, [from, to]) => t.replace(from, to), String(text));
@@ -469,121 +470,153 @@ defineMap('br', {
 });
 
 ;
-// Humor de duplo sentido, sem nada explícito. "adult" põe o 18+ no menu e tira a propaganda deste mapa.
+// Para adultos: nomes de motel, site e boate, e o tabuleiro xinga quem joga. Duplo sentido, sem nada explícito, e nada
+// sobre raça, religião, corpo ou orientação. Os sites são paródias: não use marcas de verdade.
+// "adult" tira a propaganda. "taunts" acompanham os avisos (função taunt, em js/base/maps.js); as de "call" aparecem em
+// letra grande no meio do tabuleiro e têm até 15 letras.
 defineMap('sexy', {
-  name: 'Sexy Shop',
+  name: '+18',
   adult: true,
   about:
-    'Uma loja discreta, sacola sem logo e quatro motéis na mesma avenida. Compre as prateleiras antes que alguém te reconheça.',
+    'Motel, boate, cabaré e site duvidoso. Compre tudo, cobre a diária e aguente o xingamento. Se chora fácil, vaza.',
   scene: 'cena-sexy',
   words: {
-    place: 'prateleira',
+    place: 'espelunca',
     jail: 'Seca',
     jailed: 'na seca',
     pass: 'Contatinho',
     ride: 'táxi discreto',
     guide: 'Cupido',
   },
-  station: { one: 'motel', many: 'motéis', fem: false, icon: 'bed' },
-  decks: { s: 'Tentação', t: 'Sigilo' },
+  station: { one: 'boate', many: 'boates', fem: true, icon: 'mic' },
+  decks: { s: 'Tentação', t: 'Esporro' },
   pot: 'Cofrinho do Prazer',
-  ouch: 'Ui!',
-  groups: ['Embalagens', 'Óleos', 'Fantasias', 'Jogos a dois', 'Íntimos', 'Acessórios', 'A pilha', 'Área VIP'],
+  ouch: 'Toma no cu!',
+  groups: [
+    'Lojinhas',
+    'Sites',
+    'Massagens',
+    'Motéis de estrada',
+    'Cabarés',
+    'Casas de swing',
+    'Motéis de luxo',
+    'Império do Prazer',
+  ],
   places: [
-    ['Sacola sem logo|Sacola|SAC', 'Cupom do amigo|Cupom|CUP', 'Balinha ardida|Balinha|BLA'],
+    ['Sex Shop do Bairro|Sex Shop|SEX', 'Banca da Esquina|Banca|BAN', 'Locadora da Cortininha|Locadora|LOC'],
+    ['PornRubi|PornRubi|PRB', 'XVidros|XVidros|XVD', 'RedTubo|RedTubo|RDT', 'OnlyFama|OnlyFama|OLF'],
+    ['Massagem da Lu|Massagem|MSG', 'Sauna do Tonhão|Sauna|SAU', 'Termas do Suor|Termas|TER', 'Spa Sem Toalha|Spa|SPA'],
     [
-      'Óleo que esquenta|Esquenta|ESQ',
-      'Óleo que esfria|Esfria|ESF',
-      'Vela aromática|Vela|VEL',
-      'Gel de morango|Morango|MOR',
+      'Motel Só um Cochilo|Só Cochilo|COC',
+      'Motel Te Vi Lá|Te Vi Lá|TVL',
+      'Motel Entra e Sai|Entra e Sai|EES',
+      'Motel Colchão Duro|Colchão|COL',
     ],
     [
-      'Fantasia de bombeiro|Bombeiro|BOM',
-      'Fantasia de enfermeira|Enfermeira|ENF',
-      'Fantasia de marinheiro|Marinheiro|MAR',
-      'Fantasia de super-herói|Super-herói|SUP',
+      'Cabaré da Zefa|Cabaré|CAB',
+      'Clube das Mulheres|Clube|CLU',
+      'Pole Dance da Praça|Pole Dance|POL',
+      'Inferninho da Rua 9|Inferninho|INF',
     ],
     [
-      'Dado do casal|Dado|DAD',
-      'Baralho ousado|Baralho|BAR',
-      'Roleta do beijo|Roleta|ROL',
-      'Verdade ou desafio|Desafio|DES',
+      'Swing dos Casados|Casados|SWG',
+      'Troca-Troca Club|Troca-Troca|TRO',
+      'Festa do Roupão|Roupão|ROU',
+      'Clube do Casal|Casal|CSL',
     ],
     [
-      'Cueca de elefante|Cueca|CUE',
-      'Meia arrastão|Arrastão|ARR',
-      'Calcinha da sorte|Da sorte|SOR',
-      'Pijama do vovô|Pijama|PIJ',
+      'Motel Hidro Fria|Hidro Fria|HID',
+      'Motel Espelho no Teto|Espelho|ESP',
+      'Motel Cinco Estrelas|5 Estrelas|5ES',
+      'Motel Cama Redonda|Redonda|RED',
     ],
-    [
-      'Algema de pelúcia|Algema|ALG',
-      'Venda de cetim|Venda|VEN',
-      'Chicotinho de enfeite|Chicotinho|CHI',
-      'Peninha|Peninha|PEN',
-    ],
-    ['O Discreto|Discreto|DIS', 'O Barulhento|Barulhento|BRL', 'Turbo 3000|Turbo 3000|TUR', 'O Sem Fio|Sem Fio|FIO'],
-    ['Cabine 69|Cabine 69|C69', 'Sala VIP|Sala VIP|VIP', 'Estoque secreto|Estoque|EST'],
+    ['Mansão da Luxúria|Mansão|MAN', 'Cassino Puta que Pariu|PQP|PQP', 'Ilha do Naturismo|Naturismo|NAT'],
   ],
-  stations: [
-    'Motel Sigilo|Sigilo',
-    'Motel Te Vi Lá|Te Vi Lá',
-    'Motel Só um Cochilo|Só Cochilo',
-    'Motel Pernoite|Pernoite',
-  ],
-  utils: ['Pilhas e Cia.|Pilhas|bolt', 'Lavanderia 24h|Lavanderia|drop'],
-  taxes: ['Taxa de sigilo|Sigilo', 'Imposto da luxúria|Luxúria'],
-  vacation: 'Lua de mel|Lua de mel',
+  stations: ['Boate Azul|Azul', 'Boate Puro Suor|Puro Suor', 'Boate Pecado|Pecado', 'Boate Fim de Noite|Fim de Noite'],
+  utils: ['Pilhas e Cia.|Pilhas|bolt', 'Lavanderia de Motel|Lavanderia|drop'],
+  taxes: ['Taxa de sigilo|Sigilo', 'Multa por fazer merda|Fez merda'],
+  vacation: 'Foda-se|Foda-se',
   shouts: [
-    'Ui!',
-    'Que vergonha…',
-    'Paga, gostosura!',
-    'Tá animadinho, hein?',
-    'Vai logo que eu tô sem tempo, amor',
-    'Essa prateleira é minha',
-    'Chora no travesseiro',
-    'Me empresta essa aí?',
-    'É presente, tá?',
-    'Acabou a pilha',
+    'Puta que pariu!',
+    'Que cagada a minha…',
+    'Paga, caloteiro de merda!',
+    'Tá animadinho, né, safado?',
+    'Joga logo, porra!',
+    'Essa espelunca é minha, otário',
+    'Chora no travesseiro, cuzão',
+    'Passa pra cá, mão de vaca',
+    'Foda-se vocês tudo',
+    'Tô fodido, me deixem',
   ],
   festivals: [
     'Semana dos namorados',
-    'Pernoite em promoção',
-    'Brinde da casa',
-    'Dor de cabeça',
+    'Noite open bar',
+    'Esmola pra todo fodido',
+    'Ninguém merece vocês',
     'Família em casa',
-    'Sexta à noite',
+    'Sexta à noite, porra',
     'Reforma do quarto',
   ],
+  taunts: {
+    call: ['Joga, porra!', 'Vai, caralho!', 'Anda, cuzão!', 'Tua vez, corno!', 'Rola, desgraça!'],
+    turn: [
+      'Anda, sua lesma do caralho!',
+      'É tu, cabeça de bagre.',
+      'Acorda, seu merda!',
+      'Joga logo, porra, a diária tá correndo.',
+      'Vai, faz cagada de novo.',
+      'Tua vez, arrombado.',
+      'Tá pensando o quê, ô jumento?',
+      'Bora, filho da puta!',
+    ],
+    rent: [
+      'Bem feito, otário!',
+      'Quem manda ser burro pra caralho?',
+      'Chora mais, cuzão.',
+      'Se fodeu!',
+      'Obrigado, trouxa. Volte sempre.',
+      'Paga e não geme, porra.',
+    ],
+    jail: [
+      'Já foi tarde, filho da puta!',
+      'Nem o contatinho te quis.',
+      'Sua mãe já sabia que ia dar merda.',
+      'Se fodeu, e nem foi do jeito bom.',
+    ],
+    tax: ['Otário paga dobrado.', 'Tomou no cu do Leão.', 'O sigilo custa caro, safado.'],
+    pass: ['Mão de vaca do caralho!', 'Frouxo de merda!', 'Tá economizando pra quê, seu fodido?', 'Cagão!'],
+    lost: ['Vaza, peso morto!', 'Nem pra perder tu presta, porra.', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
+  },
   cards: {
     s: [
-      ['Mensagem de "tá acordado?"', 'Você saiu correndo.'],
-      ['Convite pra área VIP', 'A senha é o seu nome.'],
-      ['Curiosidade', 'Você só ia dar uma olhadinha.'],
-      ['Emergência na enfermaria', 'Alguém pediu atendimento.'],
-      ['Clima esquentou', ''],
-      ['Era a sua sogra na porta', 'Meia-volta, disfarça.'],
-      ['Mandou no grupo da família', 'Não deu tempo de apagar.'],
-      ['Devolução sem perguntas', 'Tamanho errado, acontece.'],
-      ['Embrulho discreto', 'O papel pardo é cobrado à parte.'],
-      ['Vendedor do mês', 'Você explicou o produto bem demais.'],
-      ['Amigo secreto da firma', 'Seu presente parou a festa. Desculpas custam caro.'],
-      ['A cama quebrou', 'E a do vizinho de baixo também.'],
-      ['Contatinho', 'Sempre bom ter um guardado.'],
+      ['Mensagem de “tá acordado?”', 'Saiu correndo de cueca, seu desesperado.'],
+      ['Mandaram você pra puta que pariu', 'E tem endereço.'],
+      ['Convite pra uma festa diferente', 'Leve roupão e vergonha na cara.'],
+      ['Mau jeito nas costas', 'Sei bem como foi, safado. Vai suar um pouco.'],
+      ['A noite é uma criança', 'E você, um velho cansado. Anda, porra.'],
+      ['Era a tua sogra na porta', 'Meia-volta, disfarça, caralho!'],
+      ['Mandou no grupo da família', 'Não deu tempo de apagar, seu jumento.'],
+      ['Devolução sem perguntas', 'Não era do tamanho que você achava.'],
+      ['Gemeu alto demais', 'O vizinho gravou tudo.'],
+      ['Funcionário do mês do sex shop', 'Explicou o produto bem demais, safado.'],
+      ['Conectou no som errado', 'A festa inteira ouviu o vídeo. Pague pelo silêncio.'],
+      ['A cama quebrou', 'E a do vizinho de baixo também, porra.'],
+      ['Contatinho', 'Todo safado tem um guardado.'],
     ],
     t: [
-      ['Deu um calorão', ''],
-      ['Cobrança em dobro', 'O banco devolveu sem falar o nome da loja.'],
-      ['Mau jeito nas costas', 'Você disse ao médico que foi na academia.'],
-      ['Aula de dança sensual', 'Sua aluna mais nova tem 74 anos.'],
-      ['Contatinho', 'Sempre bom ter um guardado.'],
-      ['Esqueceu o aniversário de namoro', 'De novo.'],
-      ['Chá de lingerie', 'Todo mundo ajudou.'],
-      ['Vendeu a coleção', 'Sem uso, na caixa, juram.'],
-      ['Jantar romântico', 'E a pessoa pediu lagosta.'],
-      ['Troco no provador', 'Ninguém voltou pra buscar.'],
-      ['Espelho no teto', 'O pedreiro cobrou pelo silêncio.'],
-      ['Herança da tia moderna', 'O baú dela tinha senha.'],
-      ['Conta do motel', 'Quem mexeu no frigobar?'],
+      ['Esqueceu a cueca no motel', 'Volta lá, relaxado do caralho.'],
+      ['O banco fez cagada', 'Estornou em dobro e não falou o nome da loja.'],
+      ['Entalou no brinquedo', 'O médico riu e ainda cobrou.'],
+      ['Aula de dança sensual', 'Dançou mal pra caralho, mas pagaram.'],
+      ['Contatinho', 'Todo safado tem um guardado.'],
+      ['Esqueceu o aniversário de namoro', 'De novo, seu merda.'],
+      ['Vaquinha pra você transar', 'Todo mundo ficou com dó.'],
+      ['Vendeu a coleção de revistas', 'As páginas estavam coladas, seu nojento.'],
+      ['Assinou site por engano', 'Aham. Engano. Doze meses.'],
+      ['Troco no provador', 'Ninguém teve coragem de voltar.'],
+      ['Espelho no teto', 'O pedreiro viu cada merda e cobrou caro.'],
+      ['Herança da tia moderna', 'O baú dela tinha senha, a danada.'],
+      ['Conta do motel', 'Vinte minutos e três cervejas, campeão.'],
     ],
   },
 });
@@ -591,10 +624,10 @@ defineMap('sexy', {
 ;
 defineMap('boteco', {
   name: 'Boteco',
-  about: 'Garanta as melhores mesas, dispute o karaokê e fuja da saideira. Fiado só amanhã.',
+  about: 'Compre do isopor do Juca ao bar da praia, dispute o karaokê e fuja da saideira. Fiado só amanhã.',
   scene: 'cena-boteco',
   words: {
-    place: 'mesa',
+    place: 'bodega',
     jail: 'Ressaca',
     jailed: 'de ressaca',
     pass: 'Café forte',
@@ -605,26 +638,50 @@ defineMap('boteco', {
   decks: { s: 'Saideira', t: 'Fiado' },
   pot: 'Caixinha do Garçom',
   ouch: 'Garçom, socorro!',
-  groups: ['Tira-gosto', 'Espetinhos', 'Caldos', 'Frituras', 'Cachaças', 'Cervejas', 'Drinques', 'Balcão'],
+  groups: [
+    'Ambulantes',
+    'Espetinhos',
+    'Pés-sujos',
+    'Petiscarias',
+    'Cachaçarias',
+    'Cervejarias',
+    'Bares da moda',
+    'Lendários',
+  ],
   places: [
-    ['Amendoim|Amendoim|AMD', 'Ovo colorido|Ovo colorido|OVO', 'Azeitona|Azeitona|AZE'],
+    ['Isopor do Juca|Isopor|ISO', 'Carrinho de Amendoim|Amendoim|AMD', 'Kombi do Caldo|Kombi|KOM'],
     [
-      'Espetinho de gato|De gato|GAT',
-      'Queijo coalho|Queijo|QUE',
-      'Coraçãozinho|Coração|COR',
-      'Pão de alho|Pão de alho|PÃO',
+      'Espetinho de Gato|De Gato|GAT',
+      'Espetinho da Lurdes|Da Lurdes|LUR',
+      'Churrasquinho Grego|Grego|GRE',
+      'Espeto Frio|Espeto Frio|FRI',
     ],
-    ['Caldo de feijão|Feijão|FEI', 'Mocotó|Mocotó|MOC', 'Caldo de ovos|De ovos|CDO', 'Sarapatel|Sarapatel|SAR'],
-    ['Pastel de vento|De vento|PAS', 'Torresmo|Torresmo|TOR', 'Bolinho de ontem|De ontem|BOL', 'Mandioca|Mandioca|MAN'],
+    ['Bar do Zé|Bar do Zé|ZÉ', 'Bar Pé-Sujo|Pé-Sujo|PÉ', 'Bar Sem Nome|Sem Nome|NOM', 'Bar da Esquina|Esquina|ESQ'],
     [
-      'Cachaça da Vó|Da Vó|VÓ',
-      'Amansa Sogra|Amansa Sogra|AMS',
-      'Mel com Limão|Mel e Limão|MEL',
-      'A do Santo|Do Santo|STO',
+      'Pastelaria de Vento|Pastelaria|PAS',
+      'Torresmaria da Vó|Torresmaria|TOR',
+      'Bolinho de Ontem|De Ontem|BOL',
+      'Mandioca e Cia.|Mandioca|MAN',
     ],
-    ['Litrão|Litrão|LIT', 'Trincando|Trincando|TRI', 'Chope sem Espuma|Sem Espuma|CHO', 'Latinha Quente|Latinha|LAT'],
-    ['Caipirinha|Caipirinha|CAI', 'Rabo de Galo|Rabo de Galo|RAB', 'Batida de Coco|Batida|BAT', 'Quentão|Quentão|QTÃ'],
-    ['Banco do Seu Zé|Seu Zé|ZÉ', 'Cadeira Cativa|Cativa|CAT', 'Mesa de Sinuca|Sinuca|SIN'],
+    [
+      'Cachaçaria da Vó|Da Vó|VÓ',
+      'Cachaçaria Amansa Sogra|Amansa Sogra|AMS',
+      'Alambique do Santo|Alambique|ALA',
+      'Cachaçaria Só Mais Uma|Só Mais Uma|UMA',
+    ],
+    [
+      'Choperia Sem Espuma|Sem Espuma|CHO',
+      'Adega Trincando|Trincando|TRI',
+      'Bar do Litrão|Litrão|LIT',
+      'Cervejaria do Cunhado|Cunhado|CUN',
+    ],
+    [
+      'Gin Caro Demais|Gin Caro|GIN',
+      'Bar no Terraço|Terraço|TER',
+      'Pub do Sertão|Pub|PUB',
+      'Bar Só pra Foto|Só pra Foto|FTO',
+    ],
+    ['Bar da Sinuca|Sinuca|SIN', 'Bar da Praia|Praia|PRA', 'Bar Flutuante|Flutuante|FLU'],
   ],
   stations: [
     'Karaokê da Neide|Neide',
@@ -632,7 +689,7 @@ defineMap('boteco', {
     'Karaokê Desafinado|Desafinado',
     'Karaokê Só Brega|Só Brega',
   ],
-  utils: ['Freezer da Esquina|Freezer|bolt', 'Depósito de Gelo|Gelo|drop'],
+  utils: ['Conserto de Freezer|Freezer|bolt', 'Fábrica de Gelo|Gelo|drop'],
   taxes: ['Dez por cento|Os 10%', 'Couvert artístico|Couvert'],
   vacation: 'Happy hour|Happy hour',
   shouts: [
@@ -641,9 +698,9 @@ defineMap('boteco', {
     'Cadê o meu, caloteiro?',
     'Já tá alegrinho, né?',
     'Bebe e joga!',
-    'Essa mesa é minha',
+    'Essa bodega é minha',
     'Afoga no copo',
-    'Me passa essa mesa',
+    'Me vende esse bar',
     'Só mais uma e eu vou',
     'Fechou a conta',
   ],
@@ -661,7 +718,7 @@ defineMap('boteco', {
       ['Lembrou da chave', 'Ficou lá no começo.'],
       ['Seu lugar de sempre', 'Já deixaram o copo.'],
       ['Alguém pagou', 'E tá trincando.'],
-      ['Sopa cura tudo', ''],
+      ['Fome de madrugada', 'Só tem um lugar aberto.'],
       ['Chamaram seu nome no palco', 'Você nem lembra de ter se inscrito.'],
       ['Banheiro é pra lá', 'Você errou a porta.'],
       ['Misturou tudo', 'Cerveja, cachaça e licor de menta.'],
@@ -683,7 +740,7 @@ defineMap('boteco', {
       ['Devolveram o casco', 'Eram muitos.'],
       ['Quebrou o copo', 'Era a coleção da dona.'],
       ['Gorjeta', 'Confundiram você com o garçom.'],
-      ['Goteira no salão', 'Cai bem em cima da sua mesa.'],
+      ['Goteira no salão', 'Cai bem em cima do freguês.'],
       ['Aposta com o cunhado', 'Ele pagou, tem testemunha.'],
       ['Multa do som', 'O vizinho ligou de novo.'],
     ],
@@ -693,63 +750,69 @@ defineMap('boteco', {
 ;
 defineMap('firma', {
   name: 'A Firma',
-  about: 'Suba do almoxarifado à diretoria, cobre aluguel dos colegas e escape da reunião que podia ser um e-mail.',
+  about:
+    'Compre da lan house à petroleira, cobre aluguel dos concorrentes e escape da reunião que podia ser um e-mail.',
   scene: 'cena-firma',
   words: {
-    place: 'sala',
+    place: 'empresa',
     jail: 'Reunião',
     jailed: 'em reunião',
     pass: 'Atestado',
-    ride: 'elevador',
+    ride: 'carro da firma',
     guide: 'Chefe',
   },
-  station: { one: 'elevador', many: 'elevadores', fem: false, icon: 'lift' },
+  station: { one: 'prédio', many: 'prédios', fem: false, icon: 'lift' },
   decks: { s: 'E-mail', t: 'Cafezinho' },
   pot: 'Caixinha da Firma',
   ouch: 'Corta do meu bônus!',
-  groups: ['Subsolo', 'Recepção', 'Financeiro', 'Marketing', 'Informática', 'Vendas', 'RH', 'Diretoria'],
+  groups: ['Quase falidas', 'Comida', 'Escritórios', 'Agências', 'Informática', 'Vendas', 'Indústrias', 'Gigantes'],
   places: [
-    ['Almoxarifado|Almoxarife|ALM', 'Vaga do estagiário|Estagiário|EST', 'Arquivo morto|Arquivo|ARQ'],
+    ['Lan House do Juca|Lan House|LAN', 'Loja de Capinha|Capinhas|CAP', 'Locadora de DVD|Locadora|LOC'],
     [
-      'Catraca|Catraca|CAT',
-      'Crachá esquecido|Crachá|CRA',
-      'Sofá da espera|Sofá|SOF',
-      'Planta de plástico|Plantinha|PLA',
+      'Food Truck Parado|Food Truck|FOO',
+      'Paleteria Mexicana|Paleteria|PAL',
+      'Padaria do Nonato|Padaria|PAD',
+      'Marmitaria da Cida|Marmitaria|MAR',
     ],
     [
-      'Planilha final|Planilha|PLN',
-      'Planilha final 2|Planilha 2|PL2',
-      'Agora vai final|Agora vai|AGV',
-      'Reembolso|Reembolso|REE',
+      'Contabilidade Jeitinho|Contábil|CTB',
+      'Advocacia Data Vênia|Advocacia|ADV',
+      'Cartório Volte Amanhã|Cartório|CRT',
+      'Despachante Já Volto|Já Volto|DSP',
     ],
     [
-      'Brainstorm|Brainstorm|BRA',
-      'Logo maior|Logo maior|LOG',
-      'Post do dia|Post do dia|POS',
-      'Coffee break|Coffee|COF',
+      'Agência Logo Maior|Logo Maior|LOG',
+      'Gráfica Saiu Torto|Gráfica|GRA',
+      'Agência de Influencer|Influencer|INF',
+      'Produtora Corta Isso|Produtora|PRO',
     ],
     [
-      'Já reiniciou?|Reiniciou?|REI',
-      'Senha no post-it|Senha|SEN',
-      'Impressora|Impressora|IMP',
-      'Cabo solto|Cabo solto|CAB',
+      'Já Reiniciou? Suporte|Reiniciou?|REI',
+      'Provedor Caiu de Novo|Provedor|NET',
+      'Startup Sem Lucro|Startup|STA',
+      'Fábrica de Aplicativo|Aplicativo|APP',
     ],
-    ['Meta do mês|Meta|MET', 'Meta dobrada|Meta dobrada|MDB', 'Cliente chato|Cliente|CLI', 'Comissão|Comissão|COM'],
     [
-      'Clima organizacional|Clima|CLM',
-      'Feedback|Feedback|FEE',
-      'Dinâmica de grupo|Dinâmica|DIN',
-      'Vale-refeição|Vale|VAL',
+      'Telemarketing Gerúndio|Gerúndio|TEL',
+      'Consórcio Confia|Consórcio|CON',
+      'Coach Milionário|Coach|COA',
+      'Não É Pirâmide S.A.|Pirâmide|PIR',
     ],
-    ['Vaga coberta|Vaga coberta|VAG', 'Sala do dono|Sala do dono|DON', 'Frigobar|Frigobar|FRI'],
+    [
+      'Fábrica de Crachá|Crachás|CRA',
+      'Construtora Atrasou|Construtora|CNS',
+      'Cervejaria Sexta-feira|Cervejaria|CER',
+      'Metalúrgica Faísca|Metalúrgica|MET',
+    ],
+    ['Banco Juros Altos|Banco|BCO', 'Petroleira do Dono|Petroleira|PTR', 'Shopping da Firma|Shopping|SHO'],
   ],
   stations: [
-    'Elevador Social|Social',
-    'Elevador de Serviço|Serviço',
-    'Elevador Quebrado|Quebrado',
-    'Elevador do Dono|Do Dono',
+    'Edifício Sem Vaga|Sem Vaga',
+    'Edifício Elevador Quebrado|Quebrado',
+    'Edifício Vista pro Muro|Vista Muro',
+    'Edifício do Dono|Do Dono',
   ],
-  utils: ['Ar-condicionado|Ar gelado|bolt', 'Bebedouro|Bebedouro|drop'],
+  utils: ['Cia. do Ar-condicionado|Ar gelado|bolt', 'Distribuidora de Água|Galão|drop'],
   taxes: ['Desconto em folha|Desconto', 'Vaquinha do bolo|Vaquinha'],
   vacation: 'Férias vencidas|Férias',
   shouts: [
@@ -758,15 +821,15 @@ defineMap('firma', {
     'Cadê meu reembolso?',
     'Puxa-saco!',
     'O prazo era ontem!',
-    'Essa sala é minha',
+    'Essa empresa é minha',
     'Fala com o RH',
-    'Me repassa essa demanda',
+    'Me vende a sua parte',
     'Já são seis horas?',
     'Fui desligado',
   ],
   festivals: [
     'Auditoria',
-    'Manutenção dos elevadores',
+    'Prédios disputados',
     'Bônus coletivo',
     'Folha atrasada',
     'Sexta com feriado',
@@ -777,9 +840,9 @@ defineMap('firma', {
     s: [
       ['Volta do almoço', 'Bata o ponto.'],
       ['O dono quer te ver', 'Leve um caderninho.'],
-      ['Dobraram a meta', 'E você nem tinha batido a primeira.'],
-      ['Versão nova da planilha', 'Esqueça todas as outras.'],
-      ['Vai subir?', ''],
+      ['Oportunidade de negócio', 'Era só um cafezinho, sem compromisso.'],
+      ['Chegou um processo', 'Melhor falar com quem entende.'],
+      ['Visita na sede', 'Leve um documento com foto.'],
       ['Esqueceu o crachá', 'Volte pra buscar.'],
       ['Convite: alinhamento rápido', 'Duração: três horas.'],
       ['Reembolso aprovado', 'Só levou oito meses.'],
@@ -810,10 +873,10 @@ defineMap('firma', {
 ;
 defineMap('churrasco', {
   name: 'Churrasco em família',
-  about: 'Domingo na casa da vó: garanta uma cadeira na sombra, vigie a carne e não deixe sobrar a louça pra você.',
+  about: 'Compre do mercadinho ao sítio da vó, vigie a carne e não deixe sobrar a louça pra você.',
   scene: 'cena-churrasco',
   words: {
-    place: 'cadeira',
+    place: 'lojinha',
     jail: 'Louça',
     jailed: 'na louça',
     pass: 'Lava-louças',
@@ -824,39 +887,49 @@ defineMap('churrasco', {
   decks: { s: 'Fofoca', t: 'Marmita' },
   pot: 'Vaquinha da Carne',
   ouch: 'Ô, minha Nossa Senhora!',
-  groups: ['Saladas', 'Farofas', 'Criançada', 'Tias', 'Cunhados', 'Carnes', 'Visitas', 'Casa da Vó'],
+  groups: ['Feira', 'Mercadinhos', 'Criançada', 'Bebidas', 'Cunhados S.A.', 'Açougues', 'Churrascarias', 'Sítios'],
   places: [
-    ['Alface murcha|Alface|ALF', 'Maionese no sol|Maionese|MAI', 'Vinagrete|Vinagrete|VIN'],
+    ['Banca de Alface|Alface|ALF', 'Barraca do Vinagrete|Vinagrete|VIN', 'Banca da Cebola|Cebola|CEB'],
     [
-      'Farofa de ovo|De ovo|FOV',
-      'Farofa com passas|Com passas|PSS',
-      'Farofa da tia|Da tia|FTI',
-      'Arroz de forno|Arroz|ARZ',
+      'Mercadinho do Fiado|Fiado|FIA',
+      'Padaria Pão de Alho|Pão de Alho|PÃO',
+      'Empório da Farofa|Farofa|FAR',
+      'Quitanda da Vó|Quitanda|QUI',
     ],
     [
-      'Piscina de plástico|Piscina|PIS',
-      'Bola no vizinho|Bola|BLA',
-      'Primo que chora|Primo|PRI',
-      'Videogame|Videogame|VID',
+      'Loja de Piscina|Piscinas|PIS',
+      'Aluguel de Pula-pula|Pula-pula|PUL',
+      'Sorveteria do Pote|Sorveteria|SOR',
+      'Loja de Pipa|Pipas|PIP',
     ],
     [
-      '"E os namorados?"|Namorados?|NAM',
-      '"Como cresceu!"|Cresceu!|CRE',
-      '"Tá magrinho!"|Magrinho!|MAG',
-      '"Já casou?"|Já casou?|CAS',
+      'Depósito de Bebidas|Depósito|DEP',
+      'Casa do Gelo|Gelo|GEL',
+      'Adega do Vô|Adega|ADE',
+      'Refrigerante Genérico|Genérico|GEN',
     ],
     [
-      'Cunhado folgado|Folgado|FOL',
-      'Cunhado investidor|Investidor|INV',
-      'Cunhado do som|Do som|SOM',
-      'Cunhado que sumiu|Sumiu|SUM',
+      'Oficina do Cunhado|Oficina|OFI',
+      'Som do Cunhado|Som Alto|SOM',
+      'Construtora do Cunhado|Construtora|CNS',
+      'Rifa do Cunhado|Rifa|RIF',
     ],
-    ['Linguiça|Linguiça|LIN', 'Asinha|Asinha|ASI', 'Costela de 12h|Costela|COS', 'Coração de frango|Coração|COR'],
-    ['Vizinho do cheiro|Vizinho|VIZ', 'Namorada nova|Namorada|NOV', 'Primo rico|Primo rico|RIC', 'Penetra|Penetra|PEN'],
-    ['Rede da varanda|Rede|RED', 'Cozinha da Vó|Cozinha|VÓ', 'Quintal|Quintal|QUI'],
+    [
+      'Açougue do Zé|Açougue|AÇO',
+      'Casa da Asinha|Asinha|ASI',
+      'Boutique de Carnes|Boutique|BOU',
+      'Rei da Linguiça|Linguiça|LIN',
+    ],
+    [
+      'Espetinho da Praça|Espetinho|ESP',
+      'Rodízio Sem Fundo|Rodízio|ROD',
+      'Costela de 12 Horas|Costela|COS',
+      'Galeteria de Domingo|Galeteria|GAL',
+    ],
+    ['Chácara da Piscina|Chácara|CHÁ', 'Sítio da Vó|Sítio da Vó|VÓ', 'Pesqueiro do Vô|Pesqueiro|PES'],
   ],
   stations: ['Uno com Escada|Uno', 'Kombi da Tia|Kombi', 'Corsa Rebaixado|Corsa', 'Carro do Ovo|Do Ovo'],
-  utils: ['Extensão da churrasqueira|Extensão|bolt', 'Mangueira do quintal|Mangueira|drop'],
+  utils: ['Carvoaria do Bairro|Carvoaria|bolt', 'Caminhão-pipa|Água|drop'],
   taxes: ['Rateio da carne|Rateio', 'Gelo e carvão|Carvão'],
   vacation: 'Soneca na rede|Soneca',
   shouts: [
@@ -865,9 +938,9 @@ defineMap('churrasco', {
     'Cadê o dinheiro da carne?',
     'Tá todo metido, né?',
     'Joga, menino!',
-    'Essa cadeira é minha',
+    'Essa lojinha é minha',
     'Vai chorar pra vó',
-    'Me dá esse lugar aí',
+    'Me vende essa aí, vai',
     'É pavê ou pacumê?',
     'Sobrou a louça pra mim',
   ],
@@ -910,132 +983,6 @@ defineMap('churrasco', {
       ['Puxadinho do quintal', 'O cunhado conhece um pedreiro.'],
       ['Primo rico bebeu demais', 'E saiu distribuindo.'],
       ['Presente do afilhado', 'Você tinha esquecido.'],
-    ],
-  },
-});
-
-;
-// O mapa que xinga quem joga, com palavrão mesmo. É zoeira de amigo: nada sobre raça, religião, corpo ou orientação.
-// "taunts" são as provocações que acompanham os avisos (função taunt, em js/base/maps.js).
-// "call" vai em letra grande no meio do tabuleiro: até 15 letras.
-defineMap('xingo', {
-  name: 'Boca Suja',
-  adult: true,
-  about: 'O tabuleiro que te xinga de verdade. Errou, pagou, demorou? Vai ouvir, porra. Se chora fácil, vaza.',
-  scene: 'cena-xingo',
-  words: {
-    place: 'ofensa',
-    jail: 'Cadeia',
-    jailed: 'preso',
-    pass: 'Advogado de merda',
-    ride: 'busão',
-    guide: 'Mala',
-  },
-  station: { one: 'ônibus', many: 'ônibus', fem: false, icon: 'car' },
-  decks: { s: 'Esporro', t: 'Desaforo' },
-  pot: 'Cofre dos Otários',
-  ouch: 'Toma no cu!',
-  groups: ['Merdinhas', 'Vagabundos', 'Lisos', 'Burros', 'Dos bichos', 'Escrotos', 'Pesados', 'Clássicos'],
-  places: [
-    ['Bunda-mole|Bunda-mole|BUN', 'Zé Ruela|Zé Ruela|ZÉ', 'Bostinha|Bostinha|BOS'],
-    ['Cagão|Cagão|CAG', 'Frouxo|Frouxo|FRO', 'Vagabundo|Vagabundo|VAG', 'Encostado de merda|Encostado|ENC'],
-    ['Pé-rapado|Pé-rapado|PÉ', 'Caloteiro safado|Caloteiro|CAL', 'Fodido|Fodido|FOD', 'Mão de vaca|Mão de vaca|MÃO'],
-    ['Cabeça de merda|De merda|MER', 'Burro pra caralho|Burro|BUR', 'Tapado|Tapado|TAP', 'Porta do caralho|Porta|POR'],
-    ['Anta|Anta|ANT', 'Cabeça de bagre|Bagre|BAG', 'Jumento|Jumento|JUM', 'Cavalo|Cavalo|CAV'],
-    ['Babaca|Babaca|BAB', 'Cuzão|Cuzão|CUZ', 'Escroto|Escroto|ESC', 'Cara de cu|Cara de cu|CDC'],
-    ['Arrombado|Arrombado|ARR', 'Desgraçado|Desgraçado|DES', 'Pau no cu|Pau no cu|PNC', 'Canalha|Canalha|CAN'],
-    ['Corno manso|Corno|COR', 'Filho da puta|FDP|FDP', 'Puta que pariu|PQP|PQP'],
-  ],
-  stations: [
-    'Busão Lotado|Lotado',
-    'Busão Atrasado|Atrasado',
-    'Busão do Caralho|Do Caralho',
-    'Busão Errado, Burro|Errado',
-  ],
-  utils: ['Luz cortada|Luz cortada|bolt', 'Esgoto estourado|Esgoto|drop'],
-  taxes: ['Imposto de otário|De otário', 'Multa por fazer merda|Fez merda'],
-  vacation: 'Foda-se|Foda-se',
-  shouts: [
-    'Puta que pariu!',
-    'Que cagada a minha…',
-    'Paga, caloteiro de merda!',
-    'Tá se achando, ô babaca?',
-    'Joga logo, porra!',
-    'Essa ofensa é minha, otário',
-    'Chora, cuzão',
-    'Passa pra cá, mão de vaca',
-    'Foda-se vocês tudo',
-    'Tô fodido, me deixem',
-  ],
-  festivals: [
-    'Lavação de roupa suja',
-    'Greve de ônibus, se fodeu',
-    'Esmola pra todo fodido',
-    'Ninguém merece vocês',
-    'Trégua, seus porras',
-    'Barraco na rua',
-    'Vai trabalhar, vagabundo',
-  ],
-  taunts: {
-    call: ['Joga, porra!', 'Vai, caralho!', 'Anda, cuzão!', 'Tua vez, corno!', 'Rola, desgraça!'],
-    turn: [
-      'Anda, sua lesma do caralho!',
-      'É tu, cabeça de bagre.',
-      'Acorda, seu merda!',
-      'Joga logo, porra, ninguém tem o dia todo.',
-      'Vai, faz cagada de novo.',
-      'Tua vez, arrombado.',
-      'Tá pensando o quê, ô jumento?',
-      'Bora, filho da puta!',
-    ],
-    rent: [
-      'Bem feito, otário!',
-      'Quem manda ser burro pra caralho?',
-      'Chora mais, cuzão.',
-      'Se fodeu!',
-      'Obrigado, trouxa. Volte sempre.',
-      'Paga e não bufa, porra.',
-    ],
-    jail: [
-      'Já foi tarde, filho da puta!',
-      'Lugar de arrombado é aí.',
-      'Sua mãe já sabia que ia dar merda.',
-      'Se fodeu bonito.',
-    ],
-    tax: ['Até o governo tá te comendo no imposto.', 'Otário paga dobrado.', 'Tomou no cu do Leão.'],
-    pass: ['Mão de vaca do caralho!', 'Frouxo de merda!', 'Tá economizando pra quê, seu fodido?', 'Cagão!'],
-    lost: ['Vaza, peso morto!', 'Nem pra perder tu presta, porra.', 'Vai pedir dinheiro pra tua mãe, seu fodido.'],
-  },
-  cards: {
-    s: [
-      ['Volta pro começo, burro do caralho', 'Nem devia ter saído.'],
-      ['Tua mãe tá chamando', 'E tá puta da vida, com o chinelo na mão.'],
-      ['Achou que era o fodão', 'Vai passar vergonha em outro lugar.'],
-      ['Convite por pena', 'Só te chamaram porque sobrou lugar, otário.'],
-      ['Corre, sedentário de merda!', 'O busão não espera vagabundo.'],
-      ['Andou errado, anta', 'Leu a porra do mapa de cabeça pra baixo.'],
-      ['Mandou o guarda tomar no cu', 'Parabéns, gênio.'],
-      ['Ficaram com dó', 'Pega essa esmola e some, caralho.'],
-      ['Taxa de encheção de saco', 'Seus amigos votaram. Foi unânime, porra.'],
-      ['Cagou e saiu perfumado', 'Aproveita, que não vai se repetir.'],
-      ['Peça desculpas, seu escroto', 'Você sabe a merda que fez.'],
-      ['Foi você que construiu essa bosta?', 'Dá pra ver. Tá tudo torto.'],
-      ['Advogado de merda', 'Tão ruim quanto o cliente.'],
-    ],
-    t: [
-      ['Some daqui, porra', 'Vai dar uma volta.'],
-      ['O banco fez cagada', 'Achou alguém mais burro que você.'],
-      ['Consulta com especialista', 'Ele disse que ser babaca não tem cura.'],
-      ['Vendeu a dignidade', 'Não valia porra nenhuma.'],
-      ['Advogado de merda', 'Tão ruim quanto o cliente.'],
-      ['Seus amigos te caguetaram', 'Aqueles filhos da puta nem demoraram.'],
-      ['Vaquinha pra você vazar', 'Todo mundo pagou feliz pra caralho.'],
-      ['Indenização por danos morais', 'Te xingaram a partida inteira, coitado.'],
-      ['Caiu no golpe do Pix', 'O príncipe não existia, seu jumento.'],
-      ['Achou moeda na merda', 'Finalmente um salário.'],
-      ['O vizinho reclamou da fachada', 'E da tua cara de cu também.'],
-      ['Herança de quem não te conhecia', 'Se conhecesse, não deixava porra nenhuma.'],
-      ['Apostou em você mesmo', 'Que ideia de merda.'],
     ],
   },
 });
@@ -3428,8 +3375,8 @@ const awning = (x, y, w, stripes, a, b) => {
 };
 const HEART = 'M0 30C-44 0 -34 -34 -12 -34Q0 -34 0 -20Q0 -34 12 -34C34 -34 44 0 0 30z';
 
-const SEXY_SHOP = `${block(130, 326, 540, 240, 'var(--s-wall3)')}
-  ${block(170, 270, 460, 66, 'var(--s-ink)', 'rx="8"')}${lettering(400, 320, 46, 'Sexy Shop', 'var(--f1)')}
+const MOTEL = `${block(130, 326, 540, 240, 'var(--s-wall3)')}
+  ${block(170, 270, 460, 66, 'var(--s-ink)', 'rx="8"')}${lettering(400, 318, 40, 'Motel Te Vi Lá', 'var(--f1)')}
   <path d="${HEART}" transform="translate(196 304) scale(.5)" fill="var(--f2)"/><path d="${HEART}" transform="translate(604 304) scale(.5)" fill="var(--f2)"/>
   ${awning(130, 340, 540, 12, 'var(--f2)', 'var(--s-trim)')}
   ${block(166, 418, 236, 122, 'var(--s-glass)')}
@@ -3484,35 +3431,23 @@ const CHURRASCO = `${block(96, 412, 250, 154, 'var(--s-wall2)')}
   ${skewer(458)}${skewer(486)}
   <path d="M396 528h104v9h-104zM408 537v29M488 537v29" fill="var(--s-trim)" ${OUTLINE}/><path d="M424 528q24 -30 48 0z" fill="var(--s-leaf)" ${OUTLINE}/>`;
 
-const balloon = (x, y, w, h, tail, text, size, fill, ink) =>
-  `<path d="M${x} ${y}h${w}v${h}h${-w * 0.55}l${tail} 34l${-tail * 0.4 - w * 0.12} -34H${x}z" fill="${fill}" ${OUTLINE}/>${lettering(x + w / 2, y + h * 0.7, size, text, ink)}`;
-/** Balão de gibi com pontas, para o palavrão que ninguém lê. */
-const burstBalloon = (cx, cy, points) =>
-  `M${drawTimes(points * 2, (k) => {
-    const turn = (k / points) * Math.PI,
-      far = k % 2 ? 0.76 : 1 + wobble(k + 3, 0.16);
-    return `${k ? 'L' : ''}${(cx + Math.cos(turn) * 236 * far).toFixed(0)} ${(cy + Math.sin(turn) * 124 * far).toFixed(0)}`;
-  })}z`;
-const BOCA_SUJA = `<path d="${burstBalloon(408, 372, 15)}" fill="var(--f1)" ${OUTLINE}/>${lettering(408, 400, 82, '#@%&amp;!', 'var(--s-ink)')}
-  ${balloon(66, 488, 176, 58, -26, 'Otário!', 36, 'var(--s-trim)', 'var(--s-ink)')}${balloon(556, 484, 176, 58, 26, 'Cuzão!', 36, 'var(--f2)', 'var(--s-trim)')}
-  <g transform="translate(396 526) rotate(-14)" ${OUTLINE}><path d="M-58 -13L34 -46V46L-58 15z" fill="var(--f2)"/><path d="M34 -46q22 46 0 92z" fill="var(--s-trim)"/><path d="M-76 -14h20v29h-20z" fill="var(--s-ink)"/><path d="M-34 24l8 32h18l-6 -24z" fill="var(--s-ink)"/></g>`;
-
+/** O prédio com letreiro no alto encolhe mais, para o botão de rolar não tampar o nome. */
 const mapScene = (
   id,
   art,
+  scale = '--art',
 ) => `<symbol id="${id}" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice"><g style="transform:translateY(var(--drop,0px))">
   <rect x="-800" y="-800" width="2400" height="1700" fill="var(--s-sky)"/>
-  <g style="filter:var(--wobble)"><g style="transform:scale(var(--art,1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
+  <g style="filter:var(--wobble)"><g style="transform:scale(var(${scale},1));transform-origin:400px 566px"><circle cx="400" cy="420" r="300" fill="var(--s-halo)"/>${art}</g>
   <rect x="-800" y="562" width="2400" height="16" fill="var(--s-quay)"/><path d="M-800 563H1600M-800 578H1600" stroke="var(--s-ink)" stroke-width="2.5"/></g>
   <rect x="-800" y="578" width="2400" height="330" fill="var(--s-sea)"/>
   <rect x="-800" y="-800" width="2400" height="1700" fill="url(#grao)" opacity=".2"/></g>
 </symbol>`;
 $('#art').innerHTML +=
-  mapScene('cena-sexy', SEXY_SHOP) +
-  mapScene('cena-boteco', BOTECO) +
+  mapScene('cena-sexy', MOTEL, '--art-tall') +
+  mapScene('cena-boteco', BOTECO, '--art-tall') +
   mapScene('cena-firma', FIRMA) +
-  mapScene('cena-churrasco', CHURRASCO) +
-  mapScene('cena-xingo', BOCA_SUJA);
+  mapScene('cena-churrasco', CHURRASCO);
 
 ;
 // =====================================================================
@@ -4030,8 +3965,6 @@ const GUIDE_ICONS = {
     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.500 3h7l-1.500 4.500L17 17l-5 5-5-5 3-9.500z"/></svg>',
   churrasco:
     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v20h-2z"/><rect x="6.500" y="4.500" width="11" height="4.500" rx="2"/><rect x="6.500" y="10" width="11" height="4.500" rx="2"/><rect x="6.500" y="15.500" width="11" height="4" rx="2"/></svg>',
-  xingo:
-    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2h4a1.500 1.500 0 011.500 1.500V19a1.500 1.500 0 01-1.500 1.500H4A1.500 1.500 0 012.500 19V8.500A1.500 1.500 0 014 7zm2 0h4V5h-4z"/></svg>',
 };
 function renderBoi() {
   const w = $('#w3');
@@ -4956,8 +4889,8 @@ function renderMapPicker() {
     { about, scene } = MAPS[chosen];
   $('#pick-map').innerHTML = Object.entries(MAPS)
     .map(
-      ([id, { name, adult }]) =>
-        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}${adult ? ' <small>18+</small>' : ''}</button>`,
+      ([id, { name }]) =>
+        `<button data-a="map" data-v="${id}" class="${id === chosen ? 'on' : ''}" aria-pressed="${id === chosen}">${name}</button>`,
     )
     .join('');
   $('#lobby').dataset.map = chosen;
