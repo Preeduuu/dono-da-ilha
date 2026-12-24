@@ -282,7 +282,7 @@ function renderCenter() {
   renderDice();
   $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
   renderStory();
-  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
+  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;

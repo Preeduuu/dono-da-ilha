@@ -139,3 +139,31 @@ test('quem chega viajando não compra nem manda a leilão', () => {
   assert.equal(run('game.props[STATIONS[1]].o'), null);
   assert.equal(run('game.auc'), null);
 });
+
+test('preso não cobra aluguel, e com a regra desligada cobra', () => {
+  for (const jail of [true, false]) {
+    const run = hostedMatch({ jail });
+    run('game.props[cities[0]].o = 1; game.players[1].jail = true; game.players[0].pos = cities[0]');
+    run('game.turn = 0; landOn(game.players[0], () => {})');
+    assert.equal(run('game.players[0].money === 1500'), jail);
+    assert.equal(run('game.players[1].money === 1500'), jail);
+  }
+});
+
+test('quem tinha regras salvas passa a jogar com "preso não cobra", e depois manda na escolha', () => {
+  const { run } = createGame();
+  const saved = (extra) =>
+    `store.set(KEY_CONFIG, JSON.stringify({ L: {}, cfg: { jail: false, lim: 0 }, ${extra} })); $('#r-jail').checked = true; loadLobby(); $('#r-jail').checked`;
+  assert.equal(run(saved("name: 'Ana'")), true);
+  assert.equal(run("$('#r-lim').value"), '0');
+  assert.equal(run(saved("name: 'Ana', v: CONFIG_VERSION")), false);
+});
+
+test('quem espera vê a missão, a cidade que falta e pede ela em um toque', () => {
+  const run = hostedMatch();
+  run('cities.slice(1).forEach((i) => (game.props[i].o = 0)); game.props[cities[0]].o = 1; game.turn = 1; render()');
+  assert.match(run('goalsHTML()'), /Falta uma: negocie/);
+  assert.match(run('goalsHTML()'), /Você está em \dº/);
+  run('ACTIONS.askFor({ i: cities[0] })');
+  assert.equal(run('JSON.stringify([tradeDraft.to, tradeDraft.get[0] === cities[0]])'), '[1,true]');
+});

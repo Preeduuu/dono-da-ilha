@@ -183,6 +183,11 @@ function netPush() {
     pushSecrets();
   }, 60);
 }
+/** O que os convidados veem das regras antes de começar: [rodadas, preso não cobra]. */
+const roomRules = () => {
+  const { lim, jail } = readCfg();
+  return [lim || 0, jail ? 1 : 0];
+};
 function netLobbyPush() {
   if (NET.role !== 'host' || !NET.room) return;
   NET.room
@@ -195,6 +200,7 @@ function netLobbyPush() {
       av: lobby.av,
       role: NET.role0,
       bots: NET.bots,
+      rl: roomRules(),
       g: null,
     })
     .catch(() => {});
@@ -897,6 +903,13 @@ Object.assign(ACTIONS, {
   ncol: (d) => {
     lobby.ocol = +d.v;
     NET.room && NET.room.presence({ col: PLAYER_COLORS[lobby.ocol] }).catch(() => {});
+    waitRoom();
+  },
+  roomLimit: (d) => {
+    $('#r-lim').value = d.v;
+    renderPresets();
+    saveLobby();
+    netLobbyPush();
     waitRoom();
   },
   nbots: (d) => {

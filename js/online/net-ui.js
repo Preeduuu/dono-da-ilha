@@ -129,6 +129,15 @@ function readInvite() {
   renderLobby();
   $('#oname').focus();
 }
+const limitName = (lim) => (lim ? `${lim} rodadas` : 'Sem limite');
+/** Quem criou a sala escolhe a duração ali mesmo; os outros veem o que vale. */
+function roomRulesHTML(host) {
+  const [lim, jail] = host ? roomRules() : netHostPeer()?.presence.rl || [];
+  if (host)
+    return `<div><span class="lbl">Duração, em rodadas</span><div class="seg">${[20, 35, 50, 0].map((n) => `<button data-a="roomLimit" data-v="${n}" class="${n === lim ? 'on' : ''}" aria-pressed="${n === lim}">${n ? n : 'Sem limite'}</button>`).join('')}</div></div>`;
+  if (!isIntIn(lim, 0, 99)) return '';
+  return `<p>Duração: <b>${limitName(lim).toLowerCase()}</b>. Quem está preso ${jail ? 'não cobra' : 'continua cobrando'} aluguel.</p>`;
+}
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
   settleColor();
@@ -156,6 +165,7 @@ function waitRoom(msg) {
     <div><span class="lbl">Na sala (${conn ? 'conectado' : 'conectando…'}, ${NET.room.peers().length} aparelho${NET.room.peers().length === 1 ? '' : 's'})</span><div class="plist">${list || '<p>Conectando…</p>'}</div></div>
     ${hasInviteLink() ? '<button class="btn ok" data-a="netInvite">Convidar amigos</button>' : ''}
     ${host ? '<p style="font-size:13px">Até começar, deixe o jogo aberto na tela. Depois, se você sair, outro jogador assume a mesa.</p>' : ''}
+    ${roomRulesHTML(host)}
     <div><span class="lbl">Você vai</span><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="netRole" data-v="p" class="${NET.role0 === 'p' ? 'on' : ''}">Jogar</button><button data-a="netRole" data-v="s" class="${NET.role0 === 's' ? 'on' : ''}">Só assistir</button></div></div>
     ${host ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
     ${

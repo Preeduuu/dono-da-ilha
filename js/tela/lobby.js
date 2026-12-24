@@ -99,8 +99,10 @@ function readCfg() {
   cfg.third = cfg.third && lobby.mode === 'local';
   return cfg;
 }
+/** Na versão 2, "Preso não cobra aluguel" passou a vir ligado: a escolha guardada antes não vale. */
+const CONFIG_VERSION = 2;
 function saveLobby() {
-  store.set(KEY_CONFIG, JSON.stringify({ L: lobby, cfg: readCfg(), name: $('#pname').value }));
+  store.set(KEY_CONFIG, JSON.stringify({ v: CONFIG_VERSION, L: lobby, cfg: readCfg(), name: $('#pname').value }));
 }
 function loadLobby() {
   let saved = null;
@@ -109,6 +111,7 @@ function loadLobby() {
   } catch (e) {}
   if (!saved) return;
   const { L = {}, cfg = {}, name } = saved;
+  if (saved.v !== CONFIG_VERSION) delete cfg.jail;
   Object.assign(lobby, {
     mode: ['bots', 'local', 'online'].includes(L.mode) ? L.mode : 'bots',
     bots: isIntIn(L.bots, 1, 7) ? L.bots : 2,

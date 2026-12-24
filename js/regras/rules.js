@@ -17,6 +17,8 @@ const closedSets = (pid) => GROUPS.filter((_, g) => ownsSet(pid, g)).length;
 const countKind = (pid, k) => OWNABLE.filter((i) => TILES[i].k === k && game.props[i].o === pid).length;
 const diceSum = () => game.dice[0] + game.dice[1];
 
+/** Preso não recebe aluguel, a não ser que a regra esteja desligada. */
+const cannotCharge = (owner) => !!(game.cfg.jail && owner.jail);
 function rentOf(i, sum) {
   return Math.round(rentBase(i, sum) * festMultiplier(i));
 }

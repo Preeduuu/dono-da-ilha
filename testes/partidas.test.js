@@ -45,8 +45,22 @@ for (const bots of [1, 3, 7]) {
   });
 }
 
-test('duelo rápido termina em até 25 rodadas', () => {
-  for (let k = 0; k < 4; k++) assert.ok(playMatch(1, { duel: true }).round <= 26);
+test('duelo rápido respeita o limite escolhido', () => {
+  for (let k = 0; k < 4; k++) assert.ok(playMatch(1, { duel: true, lim: 20 }).round <= 21);
+});
+
+test('sem limite, a partida só acaba quando sobra um', () => {
+  for (const duel of [false, true]) {
+    const { run, clock } = createGame();
+    const cfg = { ...DEFAULT_CFG, lim: 0, duel, mode: 'local' };
+    run(
+      `lobby.bots = 1; launch(newState(${JSON.stringify(cfg)}, makePlayers({ mode: 'bots', lvl: 'normal', cash: 1500 }, 'Teste').map((p) => ({ ...p, isBot: true, money: 60000 }))))`,
+    );
+    assert.equal(run('game.cfg.lim'), 0);
+    while (run('game.phase') !== 'over' && run('game.round') < 60) assert.ok(clock.step());
+    assert.ok(run('game.round') >= 60 || run('activePlayers().length') === 1);
+    assert.match(run("$('#round').innerHTML"), /∞/);
+  }
 });
 
 test('mapa do Brasil sem mecânicas extras', () => {

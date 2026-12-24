@@ -136,7 +136,7 @@ const DEFAULT_CFG = {
   x2: true,
   pot: true,
   auc: true,
-  jail: false,
+  jail: true,
   mort: true,
   even: true,
   rnd: true,

@@ -17,7 +17,6 @@ function newState(cfg, players) {
   const log0 = ['A partida começou. Boa sorte!'];
   const paid = {};
   if (cfg.duel) {
-    cfg = { ...cfg, lim: cfg.lim && cfg.lim < 25 ? cfg.lim : 25 };
     const pool = shuffle(OWNABLE.filter((i) => TILES[i].k === 'prop'));
     for (const p of players) {
       p.money += 500;
@@ -31,7 +30,7 @@ function newState(cfg, players) {
         n++;
       }
     }
-    log0.unshift('Duelo rápido: cada um ganhou 3 cidades sorteadas. Vai até 25 rodadas');
+    log0.unshift('Duelo rápido: cada um ganhou 3 cidades sorteadas');
   }
   return {
     v: 1,

@@ -18,7 +18,10 @@ function helpModal() {
       'Casas e hotéis',
       'Com o conjunto fechado, toque na cidade para construir. Escolha quantas casas quer no − e no +. São até 4 por cidade e depois um hotel. Com construção uniforme, elas se dividem por igual.',
     ],
-    ['Prisão', 'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando.'],
+    [
+      'Prisão',
+      'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando. Quem está preso não cobra aluguel.',
+    ],
     [
       'Sem dinheiro?',
       'Se ficar devendo, venda casas (metade do preço), hipoteque cidades (50%) ou venda a cidade ao banco (70%, ou 20% se já estiver hipotecada). Se não der, é falência: você sai e suas cidades voltam sem dono, prontas para serem compradas de novo.',

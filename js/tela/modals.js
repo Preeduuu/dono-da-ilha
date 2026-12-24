@@ -120,7 +120,9 @@ function specialCard(i) {
   const t = TILES[i];
   const txt = {
     go: 'Passou ou parou aqui, recebe R$ 200.',
-    jail: 'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.',
+    jail:
+      'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.' +
+      (game?.cfg.jail ? ' Enquanto isso, não cobra aluguel.' : ''),
     free:
       game && game.cfg.pot
         ? `Quem parar aqui leva o ${currentMap().pot}: ${formatMoney(game.pot)} agora.`

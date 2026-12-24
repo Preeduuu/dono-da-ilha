@@ -246,8 +246,10 @@ function landOn(p, done) {
     if (P.o != null && P.o !== p.id) {
       const o = game.players[P.o];
       if (P.m) log(`${t.n} está hipotecada: sem aluguel`);
-      else if (game.cfg.jail && o.jail) log(`${nameTag(o)} está preso: sem aluguel`);
-      else {
+      else if (cannotCharge(o)) {
+        log(`${nameTag(o)} está preso: sem aluguel`);
+        toast(`${escapeHtml(o.name)} está preso e não cobra aluguel.`, o);
+      } else {
         const r = rentOf(i);
         charge(p, r, o.id);
         statsOf(p.id).rp += r;
@@ -299,7 +301,7 @@ function ferryModal() {
       .map((i) => {
         const P = game.props[i],
           o = P.o != null ? game.players[P.o] : null;
-        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
+        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : cannotCharge(o) ? localize(`De ${escapeHtml(o.name)}: está preso, nada a pagar`) : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
       })
       .join('')}</div>
     <button class="btn ghost" data-a="close">Ficar aqui</button>`,

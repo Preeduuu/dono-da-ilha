@@ -81,13 +81,13 @@ function renderPanel() {
       NET.on && !p.isBot
         ? isAway(p)
           ? `<b>${escapeHtml(p.name)}</b> ${p.out ? 'saiu' : 'caiu'}. Se não voltar em 1 minuto e meio, sai da partida.`
-          : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
+          : whatIsHappening(p)
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
       ? NET.role === 'client'
-        ? ''
+        ? goalsHTML()
         : `<button class="btn ${turbo ? 'gold' : ''}" data-a="turbo">${turbo ? 'Bots rápidos: ligado' : 'Acelerar bots'}</button>`
-      : '';
+      : goalsHTML();
   } else
     switch (game.phase) {
       case 'roll':
@@ -95,13 +95,13 @@ function renderPanel() {
           m = `${who}Você está preso (tentativa ${p.jt + 1}/3). Tire dupla, pague ou use o Habeas corpus.`;
           b = `<button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
         } else {
-          m =
-            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`) +
-            (canSeeMission(p) ? `<span class="msgm">Missão secreta: ${missionText(p)}</span>` : '');
+          m = game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`;
+          b = goalsHTML();
         }
         break;
       case 'moving':
         m = '…';
+        b = goalsHTML();
         break;
       case 'action': {
         const t = TILES[p.pos],

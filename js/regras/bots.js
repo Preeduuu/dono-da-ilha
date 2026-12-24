@@ -31,7 +31,7 @@ function botStep() {
       if (botPropose(p)) return;
       if (p.jail) {
         if (p.free.length) useFree();
-        else if (p.money >= 50 + (isSmart(p) ? 150 : 250) && game.round < 25) payBail();
+        else if (p.money >= 50 + (isSmart(p) ? 150 : 250) && (game.round < 25 || losesRentInJail(p))) payBail();
       }
       return roll();
     case 'action':
@@ -58,6 +58,8 @@ function botStep() {
       return bankrupt(p);
   }
 }
+/** No fim do jogo a cadeia protege, mas não para quem deixa de receber das próprias casas. */
+const losesRentInJail = (p) => game.cfg.jail && houseCount(p) > 0;
 /** Tomar custa o dobro: o Esperto só toma onde já tem cidade da cor; o Tranquilo decide no impulso. */
 const wantsTakeover = (p, i) =>
   isSmart(p) ? GROUP_TILES[TILES[i].g].some((j) => game.props[j].o === p.id) : Math.random() < 0.65;

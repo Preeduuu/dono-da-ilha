@@ -218,6 +218,16 @@ const ACTIONS = {
   },
   player: (d) => portfolio(+d.id),
   trade: () => openTrade(),
+  askFor: (d) => {
+    const i = +d.i,
+      me = tradeProposer(),
+      owner = game?.props[i]?.o;
+    openTrade();
+    if (game.auc || !me || me.bk || owner == null || owner === me.id) return;
+    tradeDraft = { from: me.id, to: owner, give: [], get: tradable(i) ? [i] : [], gm: 0, wm: 0, note: '', tab: 'new' };
+    renderTrade();
+    $('#sheet .pi.sel')?.scrollIntoView?.({ block: 'nearest' });
+  },
   tFrom: (d) => {
     const f = +d.id;
     const o = activePlayers().find((p) => p.id !== f);
