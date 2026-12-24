@@ -2043,21 +2043,13 @@ button {
 #msg b {
   color: var(--ink);
 }
-.msgm {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mut);
-}
-
 /* Botões da vez */
 #act {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  min-height: 52px; /* na hora de rolar não há botão aqui, e o tabuleiro não pode pular */
+  min-height: 58px; /* na hora de rolar não há botão aqui, e o tabuleiro não pode pular */
 }
 #act .btn {
   flex: 1 1 0;
@@ -2067,6 +2059,44 @@ button {
   font-size: 16px;
   line-height: 1.15;
   white-space: normal;
+}
+/* Enquanto espera: a missão, a cidade que falta e a colocação */
+.goals {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.goal {
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 10px;
+  border-left: 4px solid var(--gold);
+  background: var(--p2);
+  text-align: start;
+  line-height: 1.2;
+}
+.goal small,
+.goal b {
+  display: block;
+}
+.goal small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+.goal b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
 }
 .tools {
   display: flex;

@@ -1243,6 +1243,8 @@ const closedSets = (pid) => GROUPS.filter((_, g) => ownsSet(pid, g)).length;
 const countKind = (pid, k) => OWNABLE.filter((i) => TILES[i].k === k && game.props[i].o === pid).length;
 const diceSum = () => game.dice[0] + game.dice[1];
 
+/** Preso não recebe aluguel, a não ser que a regra esteja desligada. */
+const cannotCharge = (owner) => !!(game.cfg.jail && owner.jail);
 function rentOf(i, sum) {
   return Math.round(rentBase(i, sum) * festMultiplier(i));
 }
@@ -1930,8 +1932,10 @@ function landOn(p, done) {
     if (P.o != null && P.o !== p.id) {
       const o = game.players[P.o];
       if (P.m) log(`${t.n} está hipotecada: sem aluguel`);
-      else if (game.cfg.jail && o.jail) log(`${nameTag(o)} está preso: sem aluguel`);
-      else {
+      else if (cannotCharge(o)) {
+        log(`${nameTag(o)} está preso: sem aluguel`);
+        toast(`${escapeHtml(o.name)} está preso e não cobra aluguel.`, o);
+      } else {
         const r = rentOf(i);
         charge(p, r, o.id);
         statsOf(p.id).rp += r;
@@ -1983,7 +1987,7 @@ function ferryModal() {
       .map((i) => {
         const P = game.props[i],
           o = P.o != null ? game.players[P.o] : null;
-        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
+        return `<button class="btn" data-a="ferryGo" data-i="${i}" ${p.money < c ? 'disabled' : ''} style="height:auto;padding:10px 12px;flex-direction:column;line-height:1.25">${TILES[i].n}<small style="display:block;font:700 12.5px Asap,sans-serif;opacity:.85">${o ? (o.id === p.id ? 'É sua' : cannotCharge(o) ? localize(`De ${escapeHtml(o.name)}: está preso, nada a pagar`) : `De ${escapeHtml(o.name)}: aluguel ${formatMoney(rentOf(i))}`) : 'Sem dono: nada a pagar'}</small></button>`;
       })
       .join('')}</div>
     <button class="btn ghost" data-a="close">Ficar aqui</button>`,
@@ -2644,7 +2648,7 @@ function botStep() {
       if (botPropose(p)) return;
       if (p.jail) {
         if (p.free.length) useFree();
-        else if (p.money >= 50 + (isSmart(p) ? 150 : 250) && game.round < 25) payBail();
+        else if (p.money >= 50 + (isSmart(p) ? 150 : 250) && (game.round < 25 || losesRentInJail(p))) payBail();
       }
       return roll();
     case 'action':
@@ -2671,6 +2675,8 @@ function botStep() {
       return bankrupt(p);
   }
 }
+/** No fim do jogo a cadeia protege, mas não para quem deixa de receber das próprias casas. */
+const losesRentInJail = (p) => game.cfg.jail && houseCount(p) > 0;
 /** Tomar custa o dobro: o Esperto só toma onde já tem cidade da cor; o Tranquilo decide no impulso. */
 const wantsTakeover = (p, i) =>
   isSmart(p) ? GROUP_TILES[TILES[i].g].some((j) => game.props[j].o === p.id) : Math.random() < 0.65;
@@ -2953,7 +2959,6 @@ function newState(cfg, players) {
   const log0 = ['A partida começou. Boa sorte!'];
   const paid = {};
   if (cfg.duel) {
-    cfg = { ...cfg, lim: cfg.lim && cfg.lim < 25 ? cfg.lim : 25 };
     const pool = shuffle(OWNABLE.filter((i) => TILES[i].k === 'prop'));
     for (const p of players) {
       p.money += 500;
@@ -2967,7 +2972,7 @@ function newState(cfg, players) {
         n++;
       }
     }
-    log0.unshift('Duelo rápido: cada um ganhou 3 cidades sorteadas. Vai até 25 rodadas');
+    log0.unshift('Duelo rápido: cada um ganhou 3 cidades sorteadas');
   }
   return {
     v: 1,
@@ -3884,7 +3889,7 @@ function renderCenter() {
   renderDice();
   $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
   renderStory();
-  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}${game.cfg.lim ? '/' + game.cfg.lim : ''}`;
+  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`;
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
@@ -4145,6 +4150,77 @@ function restoreZoom() {
 
 ;
 // =====================================================================
+// ENQUANTO ESPERA: o que a pessoa da vez está fazendo e, no lugar dos
+//    botões, dois quadros com o que interessa a quem está olhando.
+// =====================================================================
+/** O dono deste aparelho, ou null se ele só assiste. */
+function watcher() {
+  if (NET.on) return myPlayer() || null;
+  if (game.cfg.mode === 'bots') return game.players.find((p) => !p.isBot) || null;
+  return currentPlayer().isBot ? null : currentPlayer();
+}
+/** O que o jogador da vez está fazendo agora, em uma frase. */
+function whatIsHappening(p) {
+  const name = `<b>${escapeHtml(p.name)}</b>`;
+  switch (game.phase) {
+    case 'roll':
+      return p.jail ? `${name} tenta sair da Prisão.` : `${name} vai rolar os dados.`;
+    case 'action':
+      return `${name} pensa se compra <b>${TILES[p.pos].s || TILES[p.pos].n}</b>.`;
+    case 'debt':
+      return `${name} precisa levantar ${formatMoney(-p.money)}.`;
+    case 'auction':
+      return 'Leilão em andamento…';
+    case 'end':
+      return game.again && !p.jail ? `${name} tirou dupla e joga de novo.` : `${name} está terminando a vez.`;
+  }
+  return `Vez de ${name}.`;
+}
+const goalTile = (action, label, text) =>
+  `<button class="goal" ${action}><small>${label}</small><b>${text}</b></button>`;
+function missionGoal(p) {
+  if (!canSeeMission(p)) return '';
+  const { i, a, b } = game.miss[p.id],
+    progress = MISSIONS[i].pg(p, a, b).replace(/ de .*/, ''); // o alvo já está no texto da missão
+  return goalTile(
+    `data-a="player" data-id="${p.id}"`,
+    `Missão${progress ? `: ${progress}` : ' secreta'}`,
+    missionText(p),
+  );
+}
+/** O conjunto mais caro em que só falta uma cidade. */
+function lastMissing(p) {
+  const missing = GROUPS.map((_, g) => GROUP_TILES[g].filter((i) => game.props[i].o !== p.id));
+  return missing.findLast((cities, g) => cities.length === 1 && GROUP_TILES[g].length > 1)?.[0];
+}
+function missingGoal(p) {
+  const i = lastMissing(p);
+  if (i == null) return '';
+  const owner = game.players[game.props[i].o],
+    name = TILES[i].s || TILES[i].n;
+  return owner
+    ? goalTile(`data-a="askFor" data-i="${i}"`, 'Falta uma: negocie', `${name}, de ${escapeHtml(owner.name)}`)
+    : goalTile(`data-a="tile" data-i="${i}"`, 'Falta só uma', `${name}, à venda`);
+}
+function rankGoal(p) {
+  const ranking = activePlayers().sort((a, b) => netWorth(b) - netWorth(a)),
+    place = ranking.indexOf(p),
+    rival = ranking[place ? place - 1 : 1];
+  if (!rival) return '';
+  const gap = formatMoney(Math.abs(netWorth(rival) - netWorth(p)));
+  const text = place ? `${gap} atrás de ${escapeHtml(rival.name)}` : `${gap} à frente de ${escapeHtml(rival.name)}`;
+  return goalTile(`data-a="player" data-id="${p.id}"`, `Você está em ${place + 1}º`, text);
+}
+/** Os dois quadros mais úteis no momento. */
+function goalsHTML() {
+  const p = watcher();
+  if (!p || p.bk || tutorial) return '';
+  const tiles = [missionGoal(p), missingGoal(p), rankGoal(p)].filter(Boolean).slice(0, 2);
+  return tiles.length ? `<div class="goals">${tiles.join('')}</div>` : '';
+}
+
+;
+// =====================================================================
 // PAINEL: JOGADORES, AÇÕES DA VEZ E DICAS
 // =====================================================================
 const lastMoney = {};
@@ -4227,13 +4303,13 @@ function renderPanel() {
       NET.on && !p.isBot
         ? isAway(p)
           ? `<b>${escapeHtml(p.name)}</b> ${p.out ? 'saiu' : 'caiu'}. Se não voltar em 1 minuto e meio, sai da partida.`
-          : `Vez de <b>${escapeHtml(p.name)}</b>${NET.spect ? '' : '. Aguarde.'}`
+          : whatIsHappening(p)
         : `<b>${escapeHtml(p.name)}</b> está jogando…`;
     b = p.isBot
       ? NET.role === 'client'
-        ? ''
+        ? goalsHTML()
         : `<button class="btn ${turbo ? 'gold' : ''}" data-a="turbo">${turbo ? 'Bots rápidos: ligado' : 'Acelerar bots'}</button>`
-      : '';
+      : goalsHTML();
   } else
     switch (game.phase) {
       case 'roll':
@@ -4241,13 +4317,13 @@ function renderPanel() {
           m = `${who}Você está preso (tentativa ${p.jt + 1}/3). Tire dupla, pague ou use o Habeas corpus.`;
           b = `<button class="btn" data-a="bail" ${p.money < 50 ? 'disabled' : ''}>Pagar R$ 50</button>${p.free.length ? '<button class="btn ok" data-a="free">Habeas corpus</button>' : ''}`;
         } else {
-          m =
-            (game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`) +
-            (canSeeMission(p) ? `<span class="msgm">Missão secreta: ${missionText(p)}</span>` : '');
+          m = game.doubles > 0 ? `${who}Dupla! Role de novo.` : `${who || turnTaunt()}Role os dados.`;
+          b = goalsHTML();
         }
         break;
       case 'moving':
         m = '…';
+        b = goalsHTML();
         break;
       case 'action': {
         const t = TILES[p.pos],
@@ -4561,7 +4637,9 @@ function specialCard(i) {
   const t = TILES[i];
   const txt = {
     go: 'Passou ou parou aqui, recebe R$ 200.',
-    jail: 'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.',
+    jail:
+      'Só de passagem? Você está visitando. Preso: tire dupla, pague R$ 50 ou use o Habeas corpus. Na 3ª falha, paga e sai.' +
+      (game?.cfg.jail ? ' Enquanto isso, não cobra aluguel.' : ''),
     free:
       game && game.cfg.pot
         ? `Quem parar aqui leva o ${currentMap().pot}: ${formatMoney(game.pot)} agora.`
@@ -4673,7 +4751,10 @@ function helpModal() {
       'Casas e hotéis',
       'Com o conjunto fechado, toque na cidade para construir. Escolha quantas casas quer no − e no +. São até 4 por cidade e depois um hotel. Com construção uniforme, elas se dividem por igual.',
     ],
-    ['Prisão', 'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando.'],
+    [
+      'Prisão',
+      'Tire dupla, pague R$ 50 ou use o Habeas corpus. Na terceira falha você paga e sai andando. Quem está preso não cobra aluguel.',
+    ],
     [
       'Sem dinheiro?',
       'Se ficar devendo, venda casas (metade do preço), hipoteque cidades (50%) ou venda a cidade ao banco (70%, ou 20% se já estiver hipotecada). Se não der, é falência: você sai e suas cidades voltam sem dono, prontas para serem compradas de novo.',
@@ -4823,8 +4904,10 @@ function readCfg() {
   cfg.third = cfg.third && lobby.mode === 'local';
   return cfg;
 }
+/** Na versão 2, "Preso não cobra aluguel" passou a vir ligado: a escolha guardada antes não vale. */
+const CONFIG_VERSION = 2;
 function saveLobby() {
-  store.set(KEY_CONFIG, JSON.stringify({ L: lobby, cfg: readCfg(), name: $('#pname').value }));
+  store.set(KEY_CONFIG, JSON.stringify({ v: CONFIG_VERSION, L: lobby, cfg: readCfg(), name: $('#pname').value }));
 }
 function loadLobby() {
   let saved = null;
@@ -4833,6 +4916,7 @@ function loadLobby() {
   } catch (e) {}
   if (!saved) return;
   const { L = {}, cfg = {}, name } = saved;
+  if (saved.v !== CONFIG_VERSION) delete cfg.jail;
   Object.assign(lobby, {
     mode: ['bots', 'local', 'online'].includes(L.mode) ? L.mode : 'bots',
     bots: isIntIn(L.bots, 1, 7) ? L.bots : 2,
@@ -5724,6 +5808,16 @@ const ACTIONS = {
   },
   player: (d) => portfolio(+d.id),
   trade: () => openTrade(),
+  askFor: (d) => {
+    const i = +d.i,
+      me = tradeProposer(),
+      owner = game?.props[i]?.o;
+    openTrade();
+    if (game.auc || !me || me.bk || owner == null || owner === me.id) return;
+    tradeDraft = { from: me.id, to: owner, give: [], get: tradable(i) ? [i] : [], gm: 0, wm: 0, note: '', tab: 'new' };
+    renderTrade();
+    $('#sheet .pi.sel')?.scrollIntoView?.({ block: 'nearest' });
+  },
   tFrom: (d) => {
     const f = +d.id;
     const o = activePlayers().find((p) => p.id !== f);
@@ -7007,6 +7101,15 @@ function readInvite() {
   renderLobby();
   $('#oname').focus();
 }
+const limitName = (lim) => (lim ? `${lim} rodadas` : 'Sem limite');
+/** Quem criou a sala escolhe a duração ali mesmo; os outros veem o que vale. */
+function roomRulesHTML(host) {
+  const [lim, jail] = host ? roomRules() : netHostPeer()?.presence.rl || [];
+  if (host)
+    return `<div><span class="lbl">Duração, em rodadas</span><div class="seg">${[20, 35, 50, 0].map((n) => `<button data-a="roomLimit" data-v="${n}" class="${n === lim ? 'on' : ''}" aria-pressed="${n === lim}">${n ? n : 'Sem limite'}</button>`).join('')}</div></div>`;
+  if (!isIntIn(lim, 0, 99)) return '';
+  return `<p>Duração: <b>${limitName(lim).toLowerCase()}</b>. Quem está preso ${jail ? 'não cobra' : 'continua cobrando'} aluguel.</p>`;
+}
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
   settleColor();
@@ -7034,6 +7137,7 @@ function waitRoom(msg) {
     <div><span class="lbl">Na sala (${conn ? 'conectado' : 'conectando…'}, ${NET.room.peers().length} aparelho${NET.room.peers().length === 1 ? '' : 's'})</span><div class="plist">${list || '<p>Conectando…</p>'}</div></div>
     ${hasInviteLink() ? '<button class="btn ok" data-a="netInvite">Convidar amigos</button>' : ''}
     ${host ? '<p style="font-size:13px">Até começar, deixe o jogo aberto na tela. Depois, se você sair, outro jogador assume a mesa.</p>' : ''}
+    ${roomRulesHTML(host)}
     <div><span class="lbl">Você vai</span><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="netRole" data-v="p" class="${NET.role0 === 'p' ? 'on' : ''}">Jogar</button><button data-a="netRole" data-v="s" class="${NET.role0 === 's' ? 'on' : ''}">Só assistir</button></div></div>
     ${host ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
     ${
@@ -7233,6 +7337,11 @@ function netPush() {
     pushSecrets();
   }, 60);
 }
+/** O que os convidados veem das regras antes de começar: [rodadas, preso não cobra]. */
+const roomRules = () => {
+  const { lim, jail } = readCfg();
+  return [lim || 0, jail ? 1 : 0];
+};
 function netLobbyPush() {
   if (NET.role !== 'host' || !NET.room) return;
   NET.room
@@ -7245,6 +7354,7 @@ function netLobbyPush() {
       av: lobby.av,
       role: NET.role0,
       bots: NET.bots,
+      rl: roomRules(),
       g: null,
     })
     .catch(() => {});
@@ -7947,6 +8057,13 @@ Object.assign(ACTIONS, {
   ncol: (d) => {
     lobby.ocol = +d.v;
     NET.room && NET.room.presence({ col: PLAYER_COLORS[lobby.ocol] }).catch(() => {});
+    waitRoom();
+  },
+  roomLimit: (d) => {
+    $('#r-lim').value = d.v;
+    renderPresets();
+    saveLobby();
+    netLobbyPush();
     waitRoom();
   },
   nbots: (d) => {
