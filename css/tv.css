@@ -180,11 +180,11 @@
     width: min(var(--side), 60vw);
   }
   .tv #game:not([hidden]) ~ #toasts {
-    top: calc(17 * var(--u));
+    top: calc(23.5 * var(--u));
     right: auto;
   }
   .tv #burst {
-    top: calc(35 * var(--u));
+    top: calc(39 * var(--u));
   }
   .tv #burst .bx {
     left: 50%;
