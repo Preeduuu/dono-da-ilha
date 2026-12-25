@@ -633,6 +633,28 @@
   font-weight: 800;
 }
 
+/* QR code e código da sala, lado a lado */
+.join {
+  display: grid;
+  grid-template-columns: clamp(136px, 40vw, 190px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.join .qr {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+.join .roomcode {
+  font-size: 38px;
+  text-align: start;
+}
+.join p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
 /* Títulos pequenos dentro das janelas */
 .sheet h4 {
   margin: 0 0 6px;
