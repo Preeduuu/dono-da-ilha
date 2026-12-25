@@ -6,6 +6,7 @@ const countOf = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 function renderChips() {
   const box = $('#chips');
   box.style.setProperty('--n', game.players.length);
+  $('#panel').classList.toggle('many', game.players.length > 5);
   box.innerHTML = game.players
     .map(
       (p) =>
@@ -77,6 +78,9 @@ function renderPanel() {
   if (game.phase === 'over') {
     m = 'Partida encerrada';
     b = `<button class="btn gold" data-a="again">Jogar de novo</button><button class="btn" data-a="toLobby">Menu</button>`;
+  } else if (NET.on && NET.started && NET.room && !isConnected()) {
+    m = 'Sem internet. O jogo continua sozinho quando ela voltar.';
+    b = goalsHTML();
   } else if (!me) {
     m =
       NET.on && !p.isBot

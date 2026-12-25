@@ -160,6 +160,17 @@
   .tv #stage #panel #hist {
     display: grid;
   }
+  .tv #stage #panel #hist {
+    min-height: 0;
+  }
+  /* Mesa cheia, com alguém jogando pela TV: os jogadores ficam em duas colunas */
+  .tv #game:not(.spect) .many .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tv #game:not(.spect) .many .sets,
+  .tv #game:not(.spect) .many .cown {
+    display: none;
+  }
   .tv .story {
     gap: calc(1.4 * var(--u));
     padding: calc(1.1 * var(--u)) 0;

@@ -938,3 +938,12 @@
   border-radius: 4px;
   background: var(--g);
 }
+
+/* Celular bem estreito: o texto do botão quebra a linha em vez de passar da borda */
+@media (max-width: 360px) {
+  .sheet .row .btn {
+    padding-inline: 8px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}

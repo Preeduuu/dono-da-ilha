@@ -264,6 +264,7 @@ function listenToRoom() {
     }),
     NET.room.onConnection(() => {
       if (!NET.started) return waitRoom();
+      renderPanel(); // mostra ou tira o aviso de que está sem internet
       NET.lastG = '';
       if (NET.role === 'host') netPush();
       else netClientPeers();
@@ -628,7 +629,7 @@ function netApply(g) {
   if (STABLE.has(game.phase)) NET.stableG = g;
   if (first) {
     NET.started = true;
-    if (myPlayer()) rememberSeat();
+    rememberSeat(); // a TV que só assiste também volta com um toque
     holdBack();
     closeModal(true);
     clearAll();

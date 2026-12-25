@@ -32,6 +32,8 @@ function fakeFirebase() {
       initializeApp: () => ({}),
       deleteApp: async () => (device.disposed = true),
       getDatabase: () => ({}),
+      goOffline: () => {},
+      goOnline: () => device.wakes && device.back(),
       inMemoryPersistence: {},
       initializeAuth: () => ({}),
       signInAnonymously: async () => {
@@ -121,6 +123,24 @@ test('quem perde a internet some, e volta sozinho com o que tinha', async () => 
   await settle(clock);
   assert.equal(beto.run('room.connected()'), true);
   assert.equal(ana.names(), '?,Beto');
+});
+
+test('se o Firebase demora a tentar de novo, a sala insiste por conta própria', async () => {
+  const firebase = fakeFirebase();
+  const clock = fakeClock();
+  const beto = await device(firebase, clock);
+  beto.drop();
+  await settle(clock, 5000);
+  assert.equal(beto.run('room.connected()'), false);
+  beto.link.wakes = true; // a internet voltou, mas o Firebase só tentaria daqui a minutos
+  await settle(clock, 16000);
+  assert.equal(beto.run('room.connected()'), true);
+});
+
+test('o Firebase só usa WebSocket: o outro caminho é bloqueado pela CSP e prendia o aparelho fora do online', () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  assert.match(read('js/online/firebase-room.js'), /forceWebSockets\(\);\s*return/);
+  assert.doesNotMatch(read('index.html').match(/script-src[^;]*/)[0], /firebasedatabase|firebaseio/);
 });
 
 test('limpeza atrasada não tira da sala quem já voltou', async () => {
