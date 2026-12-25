@@ -4287,6 +4287,7 @@ const countOf = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 function renderChips() {
   const box = $('#chips');
   box.style.setProperty('--n', game.players.length);
+  $('#panel').classList.toggle('many', game.players.length > 5);
   box.innerHTML = game.players
     .map(
       (p) =>
@@ -4358,6 +4359,9 @@ function renderPanel() {
   if (game.phase === 'over') {
     m = 'Partida encerrada';
     b = `<button class="btn gold" data-a="again">Jogar de novo</button><button class="btn" data-a="toLobby">Menu</button>`;
+  } else if (NET.on && NET.started && NET.room && !isConnected()) {
+    m = 'Sem internet. O jogo continua sozinho quando ela voltar.';
+    b = goalsHTML();
   } else if (!me) {
     m =
       NET.on && !p.isBot
@@ -6304,6 +6308,8 @@ const FIREBASE_CONFIG = {
 // =====================================================================
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const FIREBASE_JOIN_MS = 20000;
+/** O Firebase espera cada vez mais para tentar de novo, até 5 minutos. Aqui ele tenta pelo menos neste ritmo. */
+const RECONNECT_MS = 15000;
 /** Esperas entre uma tentativa e outra quando a internet corta a conexão. */
 const RETRY_WAITS_MS = [200, 400, 800, 1500, 2500, 4000];
 
@@ -6336,7 +6342,12 @@ function loadFirebase() {
       ['app', 'auth', 'database'].map((part) => cacheFile(`${FIREBASE_SDK}firebase-${part}.js`)),
     )
       .then((urls) => Promise.all(urls.map((url) => import(url))))
-      .then(([app, auth, database]) => ({ ...app, ...auth, ...database }));
+      .then(([app, auth, database]) => {
+        // Depois de uma queda, o Firebase trocaria o WebSocket por um caminho que a CSP bloqueia, e gravaria
+        // essa escolha no aparelho: ele não entraria mais em sala nenhuma.
+        database.forceWebSockets();
+        return { ...app, ...auth, ...database };
+      });
   firebasePromise.catch(() => (firebasePromise = null)); // sem internet: a próxima tentativa baixa de novo
   return firebasePromise;
 }
@@ -6364,7 +6375,7 @@ class FirebaseRoom extends BaseRoom {
     // Conta nova a cada entrada, só na memória: duas abas nunca viram o mesmo aparelho.
     this.project = sdk.initializeApp(FIREBASE_CONFIG, randomId());
     const auth = sdk.initializeAuth(this.project, { persistence: sdk.inMemoryPersistence });
-    const db = sdk.getDatabase(this.project);
+    const db = (this.db = sdk.getDatabase(this.project));
     try {
       this.user = (await insist(() => sdk.signInAnonymously(auth))).user;
     } catch (error) {
@@ -6408,7 +6419,11 @@ class FirebaseRoom extends BaseRoom {
 
   async connectionChanged(connected) {
     if (this.closed) return;
-    if (!connected) return this.setOnline(false);
+    clearInterval(this.reconnecting);
+    if (!connected) {
+      this.reconnecting = setInterval(() => this.reconnect(), RECONNECT_MS);
+      return this.setOnline(false);
+    }
     // Primeiro combina a saída, depois aparece: se a internet cair, o Firebase tira este aparelho da sala.
     await this.sdk
       .onDisconnect(this.seat)
@@ -6418,6 +6433,11 @@ class FirebaseRoom extends BaseRoom {
     this.queueSend();
   }
 
+  reconnect() {
+    this.sdk.goOffline(this.db);
+    this.sdk.goOnline(this.db);
+  }
+
   async send(presence) {
     await this.sdk.set(this.seat, { p: JSON.stringify(presence), t: this.sdk.serverTimestamp() });
     return true;
@@ -6425,6 +6445,7 @@ class FirebaseRoom extends BaseRoom {
 
   close() {
     const { sdk } = this;
+    clearInterval(this.reconnecting);
     this.stops.forEach((stop) => stop());
     // Sai da sala, apaga a conta anônima e fecha a conexão: o plano grátis aceita poucas ao mesmo tempo.
     sdk
@@ -7645,6 +7666,7 @@ function listenToRoom() {
     }),
     NET.room.onConnection(() => {
       if (!NET.started) return waitRoom();
+      renderPanel(); // mostra ou tira o aviso de que está sem internet
       NET.lastG = '';
       if (NET.role === 'host') netPush();
       else netClientPeers();
@@ -8009,7 +8031,7 @@ function netApply(g) {
   if (STABLE.has(game.phase)) NET.stableG = g;
   if (first) {
     NET.started = true;
-    if (myPlayer()) rememberSeat();
+    rememberSeat(); // a TV que só assiste também volta com um toque
     holdBack();
     closeModal(true);
     clearAll();

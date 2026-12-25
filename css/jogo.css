@@ -2473,6 +2473,37 @@ button {
   display: none;
 }
 
+/* Mesa cheia em tela baixa: os jogadores têm prioridade sobre o histórico */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) and (max-height: 800px) {
+  html:not(.tv) #panel.many #hist {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-height: 560px) {
+  html:not(.tv) #act {
+    flex-flow: row wrap;
+    gap: 6px;
+  }
+  html:not(.tv) #act .btn {
+    flex: 1 1 27%;
+    padding: 4px 6px;
+    font-size: 13.5px;
+  }
+  html:not(.tv) .many .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html:not(.tv) .many .chip .ci {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  html:not(.tv) .many .chip .cn,
+  html:not(.tv) .many .chip .cm {
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: start;
+  }
+}
+
 /* JANELAS E AVISOS: cartões, cartas, leilão, troca, tutorial e mensagens */
 #btn-trade {
   position: relative;
@@ -3414,6 +3445,15 @@ button {
   background: var(--g);
 }
 
+/* Celular bem estreito: o texto do botão quebra a linha em vez de passar da borda */
+@media (max-width: 360px) {
+  .sheet .row .btn {
+    padding-inline: 8px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
 /* TV E TELA GRANDE. --u é 1% da altura da tela: o tamanho das letras acompanha a TV. */
 .awake {
   position: fixed;
@@ -3575,6 +3615,17 @@ button {
 
   .tv #stage #panel #hist {
     display: grid;
+  }
+  .tv #stage #panel #hist {
+    min-height: 0;
+  }
+  /* Mesa cheia, com alguém jogando pela TV: os jogadores ficam em duas colunas */
+  .tv #game:not(.spect) .many .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tv #game:not(.spect) .many .sets,
+  .tv #game:not(.spect) .many .cown {
+    display: none;
   }
   .tv .story {
     gap: calc(1.4 * var(--u));
