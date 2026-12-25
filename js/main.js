@@ -10,6 +10,7 @@ function boot(data) {
   $('.pages').hidden = !!window.claude; // o artefato só abre a página do jogo
   if (lobby.mode === 'online' && !hasRooms()) lobby.mode = 'bots';
   renderLobby();
+  renderTv();
   $('#ocode').value = store.get('donoIlha.lastCode') || '';
   renderReturn();
   readInvite();

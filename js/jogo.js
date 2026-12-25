@@ -1,4 +1,61 @@
 // =====================================================================
+// NAVEGADORES ANTIGOS
+//    As TVs de 2022 a 2024 usam navegadores de 2020 a 2022. Aqui entra o
+//    que falta neles: alguns comandos e as medidas do tabuleiro (cqw).
+//    Em navegador novo, nada daqui muda.
+// =====================================================================
+{
+  const addMissing = (host, name, value) => {
+    if (!host[name]) Object.defineProperty(host, name, { value, writable: true, configurable: true });
+  };
+  addMissing(Object, 'hasOwn', (thing, key) => Object.prototype.hasOwnProperty.call(thing, key));
+  addMissing(Array.prototype, 'at', function (k) {
+    return this[k < 0 ? this.length + k : k];
+  });
+  addMissing(Array.prototype, 'findLast', function (test) {
+    for (let k = this.length - 1; k >= 0; k--) if (test(this[k], k, this)) return this[k];
+  });
+}
+
+/** Quem dá a medida de cada cqw: o próprio elemento mede, os filhos usam. */
+const MEASURED = ['.poster', '#barea', '#board'];
+/** Reescreve os estilos com o que um navegador antigo entende. */
+function oldStyles(css) {
+  const rules = css
+    .replace(/\binset:\s*([^;]+);/g, (_, sides) => {
+      const [top, right = top, bottom = top, left = right] = sides.trim().split(/\s+/);
+      return `top: ${top}; right: ${right}; bottom: ${bottom}; left: ${left};`;
+    })
+    .replace(/(-?[\d.]+)cq([wh])/g, (_, n, axis) => `calc(${n} * var(--cq${axis}))`)
+    .replace(/([\d.]+)dvh/g, '$1vh')
+    .replace(/:is\(/g, ':-webkit-any(');
+  const sizes = MEASURED.map((el, k) => `${el} > * { --cqw: var(--w${k}); --cqh: var(--h${k}); }`);
+  return `:root { --cqw: 1vw; --cqh: 1vh; }\n${rules}\n${sizes.join('\n')}`;
+}
+function measure() {
+  MEASURED.forEach((selector, k) => {
+    const el = document.querySelector(selector),
+      box = getComputedStyle(el),
+      inside = (size, ...pads) => pads.reduce((left, side) => left - parseFloat(box[side]), size) / 100;
+    el.style.setProperty(`--w${k}`, `${inside(el.clientWidth, 'paddingLeft', 'paddingRight')}px`);
+    el.style.setProperty(`--h${k}`, `${inside(el.clientHeight, 'paddingTop', 'paddingBottom')}px`);
+  });
+}
+async function useOldStyles() {
+  const links = [...document.querySelectorAll('link[rel="stylesheet"][href^="css/"]')];
+  const files = await Promise.all(links.map((link) => fetch(link.href).then((answer) => answer.text())));
+  const style = document.createElement('style');
+  style.textContent = oldStyles(files.join('\n'));
+  links[0].before(style);
+  for (const link of links) link.remove();
+  const watch = new ResizeObserver(measure);
+  for (const selector of MEASURED) watch.observe(document.querySelector(selector));
+  measure();
+}
+if (window.CSS?.supports && !CSS.supports('width', '1cqw')) useOldStyles().catch(() => {});
+
+;
+// =====================================================================
 // DADOS DO TABULEIRO
 // =====================================================================
 const GROUPS = [
@@ -3121,6 +3178,7 @@ function toLobby() {
   clearEffects();
   $('#game').hidden = true;
   $('#lobby').hidden = false;
+  renderTv();
   renderReturn();
   releaseBack();
 }
@@ -3705,6 +3763,7 @@ function renderTiles() {
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
     el.style.setProperty('--oc', o ? o.color : 'transparent');
+    el.style.setProperty('--tint', o ? o.color + '3d' : 'transparent'); // 24% da cor
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;
@@ -4227,10 +4286,11 @@ const lastMoney = {};
 const countOf = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 function renderChips() {
   const box = $('#chips');
+  box.style.setProperty('--n', game.players.length);
   box.innerHTML = game.players
     .map(
       (p) =>
-        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span></span></button>`,
+        `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span>${tvMode() ? setsHTML(p) : ''}</span></button>`,
     )
     .join('');
   const up = [],
@@ -4438,6 +4498,7 @@ function renderTip() {
 }
 function render() {
   if (!game) return;
+  renderTv();
   renderTiles();
   renderTokens();
   renderCenter();
@@ -4792,7 +4853,7 @@ function menuModal() {
     <button class="btn" data-a="help">Como jogar</button>
     <button class="btn" data-a="skin">Visual: ${currentSkin()[1]}</button>
     ${game && game.cfg.mode === 'local' && game.cfg.rot ? '<button class="btn" data-a="rotOff">Parar de girar a tela</button>' : ''}<button class="btn" data-a="rotate">Girar tela</button>
-    <button class="btn" data-a="tv">Modo TV (só tabuleiro)</button>
+    ${onlyWatching() ? '' : `<button class="btn" data-a="tv">Letras grandes para TV: ${tvMode() ? 'ligado' : 'desligado'}</button>`}
     <button class="btn" data-a="tipsReset">Rever dicas para iniciantes</button>
     <button class="btn" data-a="tutStart">Tutorial interativo</button>
     ${
@@ -7072,8 +7133,6 @@ function renderUI() {
       }
     } else toast(note);
   }
-  // espectador: esconde ações
-  $('#game').classList.toggle('spect', NET.spect || !!game.tv);
 }
 /** Link que abre o jogo já com o código desta sala. */
 const inviteLink = (code) => `${location.origin}${location.pathname}?sala=${encodeURIComponent(code)}`;
@@ -7112,6 +7171,7 @@ function roomRulesHTML(host) {
 }
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
+  renderTv();
   settleColor();
   if (NET.role === 'client' && netHostPeer()) NET.wmsg = null;
   msg = msg || NET.wmsg;
@@ -7139,7 +7199,7 @@ function waitRoom(msg) {
     ${host ? '<p style="font-size:13px">Até começar, deixe o jogo aberto na tela. Depois, se você sair, outro jogador assume a mesa.</p>' : ''}
     ${roomRulesHTML(host)}
     <div><span class="lbl">Você vai</span><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="netRole" data-v="p" class="${NET.role0 === 'p' ? 'on' : ''}">Jogar</button><button data-a="netRole" data-v="s" class="${NET.role0 === 's' ? 'on' : ''}">Só assistir</button></div></div>
-    ${host ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
+    ${host || NET.role0 === 's' ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
     ${
       host
         ? `<div><span class="lbl">Bots na partida</span><div class="pick">${[0, 1, 2, 3, 4, 5].map((n) => `<button data-a="nbots" data-v="${n}" class="${NET.bots === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
@@ -8032,7 +8092,7 @@ function netLeave() {
     away: {},
     outAt: {},
   });
-  $('#game').classList.remove('spect');
+  renderTv();
 }
 Object.assign(ACTIONS, {
   ocol: (d) => {
@@ -8052,6 +8112,7 @@ Object.assign(ACTIONS, {
     NET.role0 = d.v === 's' ? 's' : 'p';
     if (NET.role === 'host') netLobbyPush();
     else NET.room && NET.room.presence({ role: NET.role0 }).catch(() => {});
+    if (IS_TV && NET.role0 === 's') goFullScreen();
     waitRoom();
   },
   ncol: (d) => {
@@ -8071,11 +8132,114 @@ Object.assign(ACTIONS, {
     netLobbyPush();
     waitRoom();
   },
+});
+
+;
+// =====================================================================
+// TV: letras grandes para ver do sofá e a tela que não pode apagar
+//    Quem só assiste não aperta nada, e a TV acha que não tem ninguém.
+// =====================================================================
+const KEY_TV = 'donoIlha.tv';
+const IS_TV = /\bTV\b|SmartTV|Tizen|Web0S|NetCast|BRAVIA|VIDAA|Viera|CrKey|\bAFT/i.test(navigator.userAgent || '');
+/** Partida parada por este tempo: ninguém está olhando, e a tela pode descansar. */
+const IDLE_SCREEN_MS = 30 * 60 * 1000;
+
+const onlyWatching = () => NET.spect || (NET.on && !NET.started && NET.role0 === 's');
+/** Tela grande vale para quem assiste, para TVs e para quem ligou no menu. */
+function tvMode() {
+  const saved = store.get(KEY_TV);
+  return onlyWatching() || (saved ? saved === '1' : IS_TV);
+}
+function renderTv() {
+  const page = document.documentElement,
+    on = tvMode();
+  page.classList.toggle('tv', on);
+  page.style.setProperty('--k', Math.max(1, Math.min(innerWidth / 1100, innerHeight / 620)).toFixed(2));
+  $('#game').classList.toggle('spect', NET.spect);
+  $('#btn-full').hidden = !on || !document.fullscreenEnabled || !!document.fullscreenElement;
+  if (on && zoom && innerWidth > innerHeight) setZoom(false, true);
+  keepScreenOn();
+}
+async function goFullScreen() {
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch (e) {} // a TV pode não deixar: o jogo continua do mesmo jeito
+}
+
+// ---- tela acesa ----
+let screenLock = null,
+  askingLock = false,
+  screenVideo = null,
+  lastSight = '',
+  lastSightAt = 0,
+  idleTimer = null;
+/** O que muda quando a partida anda. */
+const sight = () =>
+  game ? [game.round, game.turn, game.phase, game.rollN, game.log[0]].join() : `sala ${NET.room?.peers().length}`;
+function shouldStayOn() {
+  if (document.hidden || !(NET.on || (game && tvMode()))) return false;
+  const now = sight();
+  if (now !== lastSight) {
+    lastSight = now;
+    lastSightAt = Date.now();
+  }
+  return Date.now() - lastSightAt < IDLE_SCREEN_MS;
+}
+function letScreenSleep() {
+  screenLock?.release().catch(() => {});
+  screenLock = null;
+  screenVideo?.pause();
+}
+/** Pede a tela acesa ao navegador. Se ele não tem esse pedido, um vídeo parado atrás da página faz o serviço. */
+async function keepScreenOn() {
+  clearTimeout(idleTimer);
+  if (!shouldStayOn()) return letScreenSleep();
+  idleTimer = setTimeout(keepScreenOn, IDLE_SCREEN_MS);
+  if (askingLock) return;
+  if (!screenLock && navigator.wakeLock) {
+    askingLock = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', () => {
+        if (screenLock === lock) screenLock = null;
+      });
+      screenLock = lock;
+    } catch (e) {} // bateria fraca ou aparelho que não deixa: tenta o vídeo
+    askingLock = false;
+    if (!shouldStayOn()) return letScreenSleep();
+  }
+  if (!screenLock || IS_TV) playScreenVideo();
+}
+function playScreenVideo() {
+  if (!screenVideo) {
+    screenVideo = document.createElement('video');
+    Object.assign(screenVideo, { muted: true, loop: true, playsInline: true, src: 'midia/tela-acesa.mp4' });
+    screenVideo.className = 'awake';
+    screenVideo.setAttribute('aria-hidden', 'true');
+    document.body.prepend(screenVideo);
+  }
+  if (screenVideo.paused) screenVideo.play()?.catch(() => {}); // recusado: tenta de novo na próxima jogada ou toque
+}
+document.addEventListener('visibilitychange', keepScreenOn);
+document.addEventListener('fullscreenchange', renderTv);
+document.addEventListener('pointerdown', () => {
+  lastSightAt = Date.now();
+  if (screenVideo?.paused) keepScreenOn();
+});
+addEventListener('resize', renderTv);
+
+/** As cidades de cada um, por cor: cheia é da pessoa, vazada ainda falta. */
+const setsHTML = (p) =>
+  `<span class="sets">${GROUPS.map((group, g) => {
+    const cities = GROUP_TILES[g].map((i) => (game.props[i].o === p.id ? '<i class="on"></i>' : '<i></i>'));
+    return cities.some((city) => city.includes('on')) ? `<span style="--g:${group.c}">${cities.join('')}</span>` : '';
+  }).join('')}</span>`;
+
+Object.assign(ACTIONS, {
   tv: () => {
-    if (game) {
-      game.tv = !game.tv;
-      closeModal();
-      render();
-    }
+    store.set(KEY_TV, tvMode() ? '0' : '1');
+    closeModal();
+    render();
   },
+  full: goFullScreen,
 });
