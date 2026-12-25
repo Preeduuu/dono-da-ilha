@@ -27,6 +27,7 @@ function buildCubes() {
 function rotateDie(k, v, anim) {
   const c = $('#d' + (k + 1)),
     [x, y] = FACE_ROTATION[v];
+  c.dataset.v = v;
   c.style.transition = anim ? 'transform .75s cubic-bezier(.15,.85,.25,1)' : 'none';
   c.style.transform = `rotateX(${x - 18 + cubeSpin[k] * 360}deg) rotateY(${y + 22 + cubeSpin[k] * 720}deg)`;
 }
@@ -97,15 +98,19 @@ function renderTiles() {
       t = TILES[i];
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
-    el.style.setProperty('--oc', o ? o.color : 'transparent');
-    el.style.setProperty('--tint', o ? o.color + '3d' : 'transparent'); // 24% da cor
+    const color = o ? o.color : '';
+    if (el.dataset.color !== color) {
+      el.dataset.color = color;
+      el.style.setProperty('--oc', color || 'transparent');
+      el.style.setProperty('--tint', color ? color + '3d' : 'transparent'); // 24% da cor
+    }
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;
     if (el.dataset.tag !== tag) el.querySelector('.pr').innerHTML = el.dataset.tag = tag;
     if (t.k === 'prop') {
       const h = P.h;
-      el.querySelector('.band').innerHTML = h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h);
+      setHTML(el.querySelector('.band'), h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h));
     }
   }
   tileEls.forEach((el, i) => el.classList.toggle('hl', i === game.land));
@@ -258,7 +263,7 @@ function renderBoi() {
   w.classList.toggle('money', v === 6);
   w.classList.toggle('idle', !v);
   const guide = GUIDE_ICONS[game.cfg.map] || OX_ICON;
-  w.innerHTML = !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide;
+  setHTML(w, !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide);
   w.title = !v
     ? `Dado do ${currentMap().words.guide}`
     : v <= 3
@@ -281,12 +286,12 @@ function renderDice(anim) {
 }
 function renderCenter() {
   renderDice();
-  $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
+  setHTML($('#cpot'), game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '');
   renderStory();
-  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`;
+  setHTML($('#round'), `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`);
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
-    cf.innerHTML = `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`;
+    setHTML(cf, `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`);
   } else cf.hidden = true;
 }

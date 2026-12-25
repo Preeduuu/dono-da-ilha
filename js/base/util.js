@@ -54,3 +54,9 @@ const store = {
     }
   } catch (e) {}
 })();
+/** Troca o conteúdo só se ele mudou: redesenhar o que está igual pesa em TV e celular fraco. */
+function setHTML(el, html) {
+  if (el.shownHTML === html) return;
+  el.shownHTML = html;
+  el.innerHTML = html;
+}

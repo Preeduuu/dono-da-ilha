@@ -7,12 +7,13 @@ function renderChips() {
   const box = $('#chips');
   box.style.setProperty('--n', game.players.length);
   $('#panel').classList.toggle('many', game.players.length > 5);
-  box.innerHTML = game.players
+  const chips = game.players
     .map(
       (p) =>
         `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span>${tvMode() ? setsHTML(p) : ''}</span></button>`,
     )
     .join('');
+  setHTML(box, chips);
   const up = [],
     dn = [];
   for (const p of game.players) {
@@ -26,6 +27,7 @@ function renderChips() {
     f.className = 'fl ' + (d > 0 ? 'up' : 'dn');
     f.textContent = (d > 0 ? '+' : '-') + Math.abs(Math.round(d));
     chip.appendChild(f);
+    setTimeout(() => f.remove(), 1400);
   }
   const av = (id) => box.querySelector(`[data-id="${id}"] .av`),
     bank = () => $('.cdice');
@@ -34,7 +36,7 @@ function renderChips() {
   else if (up.length) fly(bank(), av(up[0][0]), up[0][1]);
 }
 function fly(a, b, amt) {
-  if (!a || !b || document.hidden || rotation) return;
+  if (!a || !b || document.hidden || rotation || lightMode) return;
   const ra = a.getBoundingClientRect(),
     rb = b.getBoundingClientRect();
   if (!ra.width || !rb.width) return;
@@ -221,14 +223,16 @@ function renderTip() {
 }
 function render() {
   if (!game) return;
+  const start = Date.now();
   renderTv();
+  renderTokens(); // mede as casas: antes de mexer no resto, para o navegador não refazer a conta
   renderTiles();
-  renderTokens();
   renderCenter();
   renderChips();
   renderPanel();
   renderMyTurn();
   renderTip();
   renderUI();
+  noteRenderTime(Date.now() - start);
   if (NET.role === 'host') netPush();
 }

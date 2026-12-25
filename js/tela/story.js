@@ -95,12 +95,12 @@ const storyRows = (max) => {
   const lines = game.log.filter((line) => !DULL_LINE.test(line));
   return lines.slice(0, max).map((line, k) => storyRow(line, lines[k + 1]));
 };
-let shownStory = '';
 function renderStory() {
-  const html = storyRows(6).join('');
-  if (html === shownStory && $('#hist').innerHTML) return;
-  shownStory = html;
-  $('#hist').innerHTML = html;
+  const box = $('#hist'),
+    now = [game.cfg.map, game.log.length, ...game.log.slice(0, 12)].join('|');
+  if (box.dataset.story === now) return; // montar as linhas de novo é a parte cara
+  box.dataset.story = now;
+  box.innerHTML = storyRows(6).join('');
 }
 function storyModal() {
   openModal(

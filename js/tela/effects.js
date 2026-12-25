@@ -43,7 +43,7 @@ function burst(title, sub, color, conf) {
   d.style.setProperty('--bc', color);
   d.innerHTML = `<b>${title.replaceAll('-', '\u2011')}</b>${sub ? `<small>${sub}</small>` : ''}`;
   b.appendChild(d);
-  if (conf)
+  if (conf && !lightMode)
     for (let k = 0; k < 28; k++) {
       const c = document.createElement('i');
       c.className = 'cf';

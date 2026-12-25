@@ -7,6 +7,9 @@ const IS_TV = /\bTV\b|SmartTV|Tizen|Web0S|NetCast|BRAVIA|VIDAA|Viera|CrKey|\bAFT
 /** Partida parada por este tempo: ninguém está olhando, e a tela pode descansar. */
 const IDLE_SCREEN_MS = 30 * 60 * 1000;
 
+let shownScale = '';
+if (IS_TV) goLight();
+
 const onlyWatching = () => NET.spect || (NET.on && !NET.started && NET.role0 === 's');
 /** Tela grande vale para quem assiste, para TVs e para quem ligou no menu. */
 function tvMode() {
@@ -17,7 +20,8 @@ function renderTv() {
   const page = document.documentElement,
     on = tvMode();
   page.classList.toggle('tv', on);
-  page.style.setProperty('--k', Math.max(1, Math.min(innerWidth / 1100, innerHeight / 620)).toFixed(2));
+  const scale = Math.max(1, Math.min(innerWidth / 1100, innerHeight / 620)).toFixed(2);
+  if (scale !== shownScale) page.style.setProperty('--k', (shownScale = scale));
   $('#game').classList.toggle('spect', NET.spect);
   $('#btn-full').hidden = !on || !document.fullscreenEnabled || !!document.fullscreenElement;
   if (on && zoom && innerWidth > innerHeight) setZoom(false, true);

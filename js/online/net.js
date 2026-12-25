@@ -258,7 +258,7 @@ function settleColor() {
 function listenToRoom() {
   NET.offs.push(
     NET.room.onPeers((ch) => {
-      if (NET.role === 'client') netClientPeers();
+      if (NET.role === 'client') followTable();
       else if (NET.started) netHostPeers(ch);
       else waitRoom();
     }),
