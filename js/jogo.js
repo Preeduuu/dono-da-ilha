@@ -1141,6 +1141,12 @@ const store = {
     }
   } catch (e) {}
 })();
+/** Troca o conteúdo só se ele mudou: redesenhar o que está igual pesa em TV e celular fraco. */
+function setHTML(el, html) {
+  if (el.shownHTML === html) return;
+  el.shownHTML = html;
+  el.innerHTML = html;
+}
 
 ;
 // =====================================================================
@@ -3591,6 +3597,47 @@ $('#r-skin').innerHTML = SKIN_GROUPS.map(
 
 ;
 // =====================================================================
+// MODO LEVE: TV e celular fraco não aguentam redesenhar a mesa a cada
+//    passo do peão. Aqui a tela muda menos vezes, sem animação e com os
+//    dados de frente. As regras e o que aparece são os mesmos.
+// =====================================================================
+/** De quanto em quanto tempo o convidado olha a mesa. Quem demora para desenhar olha menos vezes. */
+const LIGHT_PACE_MS = 350,
+  SLOWEST_PACE_MS = 2000,
+  REST_PER_RENDER = 4;
+/** Se desenhar a mesa leva mais que isso, em média, o aparelho é fraco. */
+const HEAVY_RENDER_MS = 40;
+const RENDER_SAMPLES = 8;
+let lightMode = false,
+  lastRenderMs = 0,
+  renderTimes = [],
+  nextLook = null;
+
+function goLight() {
+  lightMode = true;
+  document.documentElement.classList.add('light');
+}
+function noteRenderTime(ms) {
+  lastRenderMs = ms;
+  if (lightMode) return;
+  renderTimes.push(ms);
+  if (renderTimes.length < RENDER_SAMPLES) return;
+  const average = renderTimes.reduce((sum, t) => sum + t, 0) / RENDER_SAMPLES;
+  renderTimes = [];
+  if (average > HEAVY_RENDER_MS) goLight();
+}
+/** O convidado acompanha a mesa. No modo leve, pula direto para o estado mais novo. */
+function followTable() {
+  if (!lightMode || !NET.started) return netClientPeers();
+  const pace = Math.min(SLOWEST_PACE_MS, Math.max(LIGHT_PACE_MS, lastRenderMs * REST_PER_RENDER));
+  nextLook ??= setTimeout(() => {
+    nextLook = null;
+    netClientPeers();
+  }, pace);
+}
+
+;
+// =====================================================================
 // LOG E AVISOS
 // =====================================================================
 function log(h) {
@@ -3635,7 +3682,7 @@ function burst(title, sub, color, conf) {
   d.style.setProperty('--bc', color);
   d.innerHTML = `<b>${title.replaceAll('-', '\u2011')}</b>${sub ? `<small>${sub}</small>` : ''}`;
   b.appendChild(d);
-  if (conf)
+  if (conf && !lightMode)
     for (let k = 0; k < 28; k++) {
       const c = document.createElement('i');
       c.className = 'cf';
@@ -3692,6 +3739,7 @@ function buildCubes() {
 function rotateDie(k, v, anim) {
   const c = $('#d' + (k + 1)),
     [x, y] = FACE_ROTATION[v];
+  c.dataset.v = v;
   c.style.transition = anim ? 'transform .75s cubic-bezier(.15,.85,.25,1)' : 'none';
   c.style.transform = `rotateX(${x - 18 + cubeSpin[k] * 360}deg) rotateY(${y + 22 + cubeSpin[k] * 720}deg)`;
 }
@@ -3762,15 +3810,19 @@ function renderTiles() {
       t = TILES[i];
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
-    el.style.setProperty('--oc', o ? o.color : 'transparent');
-    el.style.setProperty('--tint', o ? o.color + '3d' : 'transparent'); // 24% da cor
+    const color = o ? o.color : '';
+    if (el.dataset.color !== color) {
+      el.dataset.color = color;
+      el.style.setProperty('--oc', color || 'transparent');
+      el.style.setProperty('--tint', color ? color + '3d' : 'transparent'); // 24% da cor
+    }
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;
     if (el.dataset.tag !== tag) el.querySelector('.pr').innerHTML = el.dataset.tag = tag;
     if (t.k === 'prop') {
       const h = P.h;
-      el.querySelector('.band').innerHTML = h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h);
+      setHTML(el.querySelector('.band'), h === 5 ? HOTEL_ICON : HOUSE_ICON.repeat(h));
     }
   }
   tileEls.forEach((el, i) => el.classList.toggle('hl', i === game.land));
@@ -3923,7 +3975,7 @@ function renderBoi() {
   w.classList.toggle('money', v === 6);
   w.classList.toggle('idle', !v);
   const guide = GUIDE_ICONS[game.cfg.map] || OX_ICON;
-  w.innerHTML = !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide;
+  setHTML(w, !v ? guide : v <= 3 ? '+' + v : v === 6 ? 'R$50' : guide);
   w.title = !v
     ? `Dado do ${currentMap().words.guide}`
     : v <= 3
@@ -3946,13 +3998,13 @@ function renderDice(anim) {
 }
 function renderCenter() {
   renderDice();
-  $('#cpot').innerHTML = game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '';
+  setHTML($('#cpot'), game.cfg.pot && game.pot > 0 ? `${currentMap().pot} <b>${formatMoney(game.pot)}</b>` : '');
   renderStory();
-  $('#round').innerHTML = `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`;
+  setHTML($('#round'), `<span class="rl">Rodada </span>${game.round}/${game.cfg.lim || '∞'}`);
   const cf = $('#cfest');
   if (game.fest && game.phase !== 'over') {
     cf.hidden = false;
-    cf.innerHTML = `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`;
+    setHTML(cf, `<b>${festName()}</b>${localize(FESTIVALS[game.fest.i].d())}`);
   } else cf.hidden = true;
 }
 
@@ -4054,12 +4106,12 @@ const storyRows = (max) => {
   const lines = game.log.filter((line) => !DULL_LINE.test(line));
   return lines.slice(0, max).map((line, k) => storyRow(line, lines[k + 1]));
 };
-let shownStory = '';
 function renderStory() {
-  const html = storyRows(6).join('');
-  if (html === shownStory && $('#hist').innerHTML) return;
-  shownStory = html;
-  $('#hist').innerHTML = html;
+  const box = $('#hist'),
+    now = [game.cfg.map, game.log.length, ...game.log.slice(0, 12)].join('|');
+  if (box.dataset.story === now) return; // montar as linhas de novo é a parte cara
+  box.dataset.story = now;
+  box.innerHTML = storyRows(6).join('');
 }
 function storyModal() {
   openModal(
@@ -4288,12 +4340,13 @@ function renderChips() {
   const box = $('#chips');
   box.style.setProperty('--n', game.players.length);
   $('#panel').classList.toggle('many', game.players.length > 5);
-  box.innerHTML = game.players
+  const chips = game.players
     .map(
       (p) =>
         `<button class="chip ${p === currentPlayer() && game.phase !== 'over' ? 'cur' : ''} ${p.bk ? 'bk' : ''}" style="--pc:${p.color}" data-a="player" data-id="${p.id}">${avatar(p)}<span class="ci"><span class="cn">${escapeHtml(p.isBot ? p.name.replace(/^Bot /, '') : p.name)}<span class="tag">${p.left ? 'saiu' : p.bk ? 'faliu' : isAway(p) ? 'fora' : p.jail ? currentMap().words.jailed : ''}</span></span><span class="cm ${p.money < 0 ? 'neg' : ''}">${formatMoney(p.money).replace('R$ ', 'R$')}</span><span class="cown">${countOf(ownedBy(p.id).length, currentMap().words.place)}</span>${tvMode() ? setsHTML(p) : ''}</span></button>`,
     )
     .join('');
+  setHTML(box, chips);
   const up = [],
     dn = [];
   for (const p of game.players) {
@@ -4307,6 +4360,7 @@ function renderChips() {
     f.className = 'fl ' + (d > 0 ? 'up' : 'dn');
     f.textContent = (d > 0 ? '+' : '-') + Math.abs(Math.round(d));
     chip.appendChild(f);
+    setTimeout(() => f.remove(), 1400);
   }
   const av = (id) => box.querySelector(`[data-id="${id}"] .av`),
     bank = () => $('.cdice');
@@ -4315,7 +4369,7 @@ function renderChips() {
   else if (up.length) fly(bank(), av(up[0][0]), up[0][1]);
 }
 function fly(a, b, amt) {
-  if (!a || !b || document.hidden || rotation) return;
+  if (!a || !b || document.hidden || rotation || lightMode) return;
   const ra = a.getBoundingClientRect(),
     rb = b.getBoundingClientRect();
   if (!ra.width || !rb.width) return;
@@ -4502,15 +4556,17 @@ function renderTip() {
 }
 function render() {
   if (!game) return;
+  const start = Date.now();
   renderTv();
+  renderTokens(); // mede as casas: antes de mexer no resto, para o navegador não refazer a conta
   renderTiles();
-  renderTokens();
   renderCenter();
   renderChips();
   renderPanel();
   renderMyTurn();
   renderTip();
   renderUI();
+  noteRenderTime(Date.now() - start);
   if (NET.role === 'host') netPush();
 }
 
@@ -7660,7 +7716,7 @@ function settleColor() {
 function listenToRoom() {
   NET.offs.push(
     NET.room.onPeers((ch) => {
-      if (NET.role === 'client') netClientPeers();
+      if (NET.role === 'client') followTable();
       else if (NET.started) netHostPeers(ch);
       else waitRoom();
     }),
@@ -8333,6 +8389,9 @@ const IS_TV = /\bTV\b|SmartTV|Tizen|Web0S|NetCast|BRAVIA|VIDAA|Viera|CrKey|\bAFT
 /** Partida parada por este tempo: ninguém está olhando, e a tela pode descansar. */
 const IDLE_SCREEN_MS = 30 * 60 * 1000;
 
+let shownScale = '';
+if (IS_TV) goLight();
+
 const onlyWatching = () => NET.spect || (NET.on && !NET.started && NET.role0 === 's');
 /** Tela grande vale para quem assiste, para TVs e para quem ligou no menu. */
 function tvMode() {
@@ -8343,7 +8402,8 @@ function renderTv() {
   const page = document.documentElement,
     on = tvMode();
   page.classList.toggle('tv', on);
-  page.style.setProperty('--k', Math.max(1, Math.min(innerWidth / 1100, innerHeight / 620)).toFixed(2));
+  const scale = Math.max(1, Math.min(innerWidth / 1100, innerHeight / 620)).toFixed(2);
+  if (scale !== shownScale) page.style.setProperty('--k', (shownScale = scale));
   $('#game').classList.toggle('spect', NET.spect);
   $('#btn-full').hidden = !on || !document.fullscreenEnabled || !!document.fullscreenElement;
   if (on && zoom && innerWidth > innerHeight) setZoom(false, true);

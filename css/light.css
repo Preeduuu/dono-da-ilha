@@ -1,0 +1,54 @@
+/* MODO LEVE (js/tela/light.js): nada se mexe sozinho e há menos camadas para o aparelho montar */
+.light *,
+.light *::before,
+.light *::after {
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+.light .d3 {
+  perspective: none;
+}
+.light .cube {
+  transform: none !important;
+  transform-style: flat;
+}
+.light .cube .die {
+  display: none;
+  transform: none !important;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+.light .cube[data-v='1'] .die:nth-child(1),
+.light .cube[data-v='2'] .die:nth-child(2),
+.light .cube[data-v='3'] .die:nth-child(3),
+.light .cube[data-v='4'] .die:nth-child(4),
+.light .cube[data-v='5'] .die:nth-child(5),
+.light .cube[data-v='6'] .die:nth-child(6) {
+  display: grid;
+}
+.light .tk i {
+  box-shadow: none;
+}
+.light .hs,
+.light .ht {
+  filter: none;
+}
+.light .awake {
+  width: 160px;
+  height: 90px;
+}
+/* Mudar uma casa ou um jogador não obriga a medir o resto da tela */
+.light #barea,
+.light #panel,
+.light .tile,
+.light .chip,
+.light .story {
+  contain: layout style;
+}
+/* Sem animação, o ganho ou a perda fica parado: ao lado do dinheiro, não em cima */
+.light.tv #panel .chip .fl {
+  top: 50%;
+  right: 27%;
+  transform: translateY(-50%);
+}
