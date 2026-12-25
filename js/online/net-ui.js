@@ -103,6 +103,18 @@ function renderUI() {
 }
 /** Link que abre o jogo já com o código desta sala. */
 const inviteLink = (code) => `${location.origin}${location.pathname}?sala=${encodeURIComponent(code)}`;
+/** No servidor do PC o endereço é "localhost", que o celular dos outros não abre. */
+function phoneCanOpen() {
+  return hasInviteLink() && !/^(localhost|127\.|\[)/.test(location.hostname);
+}
+let shownQr = { code: '', html: '' };
+/** O código da sala e, para quem criou a sala ou assiste na TV, o QR code que já abre nela. */
+function roomCodeHTML(host) {
+  const code = `<div class="roomcode">${escapeHtml(NET.code)}</div>`;
+  if (!phoneCanOpen() || !(host || onlyWatching())) return code;
+  if (shownQr.code !== NET.code) shownQr = { code: NET.code, html: qrSvg(inviteLink(NET.code)) };
+  return `<div class="join">${shownQr.html}<div>${code}<p>Aponte a câmera do celular para entrar na sala.</p></div></div>`;
+}
 async function netInvite() {
   const url = inviteLink(NET.code);
   try {
@@ -158,9 +170,9 @@ function waitRoom(msg) {
     )
     .join('');
   openModal(
-    `<h3>Sala de espera</h3><p>${host ? (hasInviteLink() ? 'Mande o convite: o link já abre nesta sala. Quem preferir pode digitar o código.' : 'Passe este código para os amigos. Eles abrem o jogo no Claude, tocam em Online e entram com ele.') : 'Esperando quem criou a sala começar.'}</p>
+    `<h3>Sala de espera</h3><p>${host ? (hasInviteLink() ? 'Quem está perto lê o QR code. Para quem está longe, mande o convite.' : 'Passe este código para os amigos. Eles abrem o jogo no Claude, tocam em Online e entram com ele.') : 'Esperando quem criou a sala começar.'}</p>
     ${msg ? `<div class="note bad">${escapeHtml(msg)}</div>` : ''}
-    <div class="roomcode">${escapeHtml(NET.code)}</div>
+    ${roomCodeHTML(host)}
     <div><span class="lbl">Na sala (${conn ? 'conectado' : 'conectando…'}, ${NET.room.peers().length} aparelho${NET.room.peers().length === 1 ? '' : 's'})</span><div class="plist">${list || '<p>Conectando…</p>'}</div></div>
     ${hasInviteLink() ? '<button class="btn ok" data-a="netInvite">Convidar amigos</button>' : ''}
     ${host ? '<p style="font-size:13px">Até começar, deixe o jogo aberto na tela. Depois, se você sair, outro jogador assume a mesa.</p>' : ''}

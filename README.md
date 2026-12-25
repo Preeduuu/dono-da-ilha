@@ -50,6 +50,7 @@ Sem etapa de build e sem dependências. Os arquivos de `js/` são scripts comuns
 | `js/online/` | Sala, resumo enviado pela rede, missões fechadas e troca de anfitrião |
 | `js/mapas/` | Um arquivo por mapa: lugares, cartas, falas e festas. Para criar outro, copie um, troque os textos, desenhe a cena em `js/tela/scenes.js` e ponha o arquivo no `index.html` |
 | `js/tela/ads.js` | Propaganda entre partidas |
+| `js/online/qr.js` | QR code do convite, desenhado aqui mesmo, sem outro site |
 | `js/tela/tv.js` | Letras grandes para TV e a tela que não apaga (`midia/tela-acesa.mp4` é usado quando o navegador não tem esse pedido) |
 | `js/base/old-browsers.js` | O que falta nos navegadores das TVs de 2022 a 2024 |
 | `postar/` | Guia e montagem do site |
