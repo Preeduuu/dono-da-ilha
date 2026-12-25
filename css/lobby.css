@@ -420,7 +420,9 @@
     min-height: 44px;
     font-size: 16px;
   }
-  .start #btn-start:has(+ [hidden]),
+  .start #btn-start:has(+ [hidden]) {
+    grid-column: 1 / -1;
+  }
   .start [hidden] + #btn-resume {
     grid-column: 1 / -1;
   }

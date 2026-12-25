@@ -98,6 +98,7 @@ function renderTiles() {
     el.classList.toggle('own', !!o);
     el.classList.toggle('mort', P.m);
     el.style.setProperty('--oc', o ? o.color : 'transparent');
+    el.style.setProperty('--tint', o ? o.color + '3d' : 'transparent'); // 24% da cor
     let txt = shortMoney(t.p);
     if (o) txt = P.m ? 'HIP' : t.k === 'util' ? (countKind(o.id, 'util') === 2 ? '10×' : '4×') : shortMoney(rentOf(i));
     const tag = (o ? `<i class="mk">${avatarArt(o.av)}</i>` : '') + `<span>${txt}</span>`;

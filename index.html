@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-skin="azulejo">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://www.gstatic.com/firebasejs/ https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://www.gstatic.com/firebasejs/ https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dono da Ilha</title>
   <meta name="claude:search" content="Dono da Ilha, jogo de tabuleiro de compra e venda de cidades com tema do Maranhão. Jogue contra bots, no mesmo aparelho ou online com código de sala. Seis mapas e dezesseis visuais.">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/board.css">
   <link rel="stylesheet" href="css/panel.css">
   <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/tv.css">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" focusable="false">
@@ -230,6 +231,7 @@
       <div id="round">Rodada 1</div>
       <div id="clock" hidden></div>
       <div class="sp"></div>
+      <button class="ib" data-a="full" id="btn-full" aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button class="ib" data-a="zoom" id="btn-zoom" aria-label="Zoom no tabuleiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg></button>
       <button class="ib" data-a="sound" id="btn-snd" aria-label="Som"></button>
       <button class="ib" data-a="help" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 015 .8c0 1.8-2.5 2.2-2.5 3.8M12 17.2v.1"/></svg></button>
@@ -282,6 +284,7 @@
   <div id="tutb" hidden></div>
 </div>
 
+  <script src="js/base/old-browsers.js"></script>
   <script src="js/base/data.js"></script>
   <script src="js/base/maps.js"></script>
   <script src="js/mapas/maranhao.js"></script>
@@ -332,6 +335,7 @@
   <script src="js/online/handover.js"></script>
   <script src="js/online/net-ui.js"></script>
   <script src="js/online/net.js"></script>
+  <script src="js/tela/tv.js"></script>
   <script src="js/main.js"></script>
 <!-- No fim para não segurar a tela. As letras dos outros temas são baixadas em js/tela/skins.js -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wdth,wght@75..100,500..900&family=Shrikhand&display=swap">

@@ -878,7 +878,7 @@ function netLeave() {
     away: {},
     outAt: {},
   });
-  $('#game').classList.remove('spect');
+  renderTv();
 }
 Object.assign(ACTIONS, {
   ocol: (d) => {
@@ -898,6 +898,7 @@ Object.assign(ACTIONS, {
     NET.role0 = d.v === 's' ? 's' : 'p';
     if (NET.role === 'host') netLobbyPush();
     else NET.room && NET.room.presence({ role: NET.role0 }).catch(() => {});
+    if (IS_TV && NET.role0 === 's') goFullScreen();
     waitRoom();
   },
   ncol: (d) => {
@@ -916,12 +917,5 @@ Object.assign(ACTIONS, {
     NET.bots = +d.v;
     netLobbyPush();
     waitRoom();
-  },
-  tv: () => {
-    if (game) {
-      game.tv = !game.tv;
-      closeModal();
-      render();
-    }
   },
 });

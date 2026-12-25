@@ -111,7 +111,7 @@
 }
 #board {
   width: min(100cqw, 100cqh);
-  aspect-ratio: 1/1;
+  height: min(100cqw, 100cqh);
   position: relative;
   display: grid;
   grid-template-columns: 1.55fr repeat(9, minmax(0, 1fr)) 1.55fr;
@@ -134,11 +134,6 @@
 #board.big .tile > * {
   zoom: 0.84;
 }
-@supports not (container-type: size) {
-  #board {
-    width: min(96vw, 58vh);
-  }
-}
 #barea {
   touch-action: pan-x pan-y;
 }
@@ -153,6 +148,7 @@
 }
 #barea.zoom #board {
   width: calc(min(100cqw, 100cqh) * var(--zl, 1.8));
+  height: calc(min(100cqw, 100cqh) * var(--zl, 1.8));
   margin: auto;
 }
 .ib.on {
@@ -399,7 +395,7 @@
 /* Dono da casa: fundo na cor da pessoa e uma faixa na borda de fora */
 .tile.own {
   --own: 1.2cqw;
-  background: color-mix(in srgb, var(--oc) 24%, var(--tile));
+  background: linear-gradient(var(--tint), var(--tint)), var(--tile);
 }
 .tile.own.b {
   box-shadow: inset 0 calc(-1 * var(--own)) 0 var(--oc);

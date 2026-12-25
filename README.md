@@ -43,13 +43,15 @@ Sem etapa de build e sem dependências. Os arquivos de `js/` são scripts comuns
 |---|---|
 | `index.html` | Estrutura da página e ordem dos scripts |
 | `css/themes.css` | Cores e paisagem de cada tema (para criar um tema, mexa aqui e na lista de `js/tela/skins.js`) |
-| `css/` | `base`, `lobby` (menu), `board` (tabuleiro), `panel` (painel da vez) e `modals` (janelas) |
+| `css/` | `base`, `lobby` (menu), `board` (tabuleiro), `panel` (painel da vez), `modals` (janelas) e `tv` (tela grande) |
 | `js/base/` | Dados das cidades e cartas, utilitários, estado da partida e som |
 | `js/regras/` | Posse e aluguel, a vez, cartas, missões, festas, leilão, trocas, bots, relógio e começo da partida |
 | `js/tela/` | Tabuleiro, painel, janelas, menu, paisagem, peões, temas, resultado, álbum, falas e botões |
 | `js/online/` | Sala, resumo enviado pela rede, missões fechadas e troca de anfitrião |
 | `js/mapas/` | Um arquivo por mapa: lugares, cartas, falas e festas. Para criar outro, copie um, troque os textos, desenhe a cena em `js/tela/scenes.js` e ponha o arquivo no `index.html` |
 | `js/tela/ads.js` | Propaganda entre partidas |
+| `js/tela/tv.js` | Letras grandes para TV e a tela que não apaga (`midia/tela-acesa.mp4` é usado quando o navegador não tem esse pedido) |
+| `js/base/old-browsers.js` | O que falta nos navegadores das TVs de 2022 a 2024 |
 | `postar/` | Guia e montagem do site |
 | `como-jogar.html`, `privacidade.html` | Páginas de texto do site |
 | `firebase/`, `firebase.json` | Regras do banco e guia do online pelo Firebase |

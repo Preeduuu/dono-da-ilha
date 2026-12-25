@@ -7,7 +7,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'como-jogar.html', 'privacidade.html'];
-const ASSETS = ['icone.svg', 'capa.jpg'];
+const ASSETS = ['icone.svg', 'capa.jpg', 'midia'];
 /** Diz à hospedagem como ligar o servidor. */
 const PACKAGE = {
   name: 'dono-da-ilha',

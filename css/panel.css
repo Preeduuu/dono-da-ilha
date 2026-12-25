@@ -451,5 +451,5 @@
 #game.spect #act,
 #game.spect .tools,
 #game.spect #tip {
-  display: none !important;
+  display: none;
 }

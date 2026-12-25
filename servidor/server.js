@@ -23,6 +23,7 @@ const PUBLIC_FILES = [
   'privacidade.html',
   'icone.svg',
   'capa.jpg',
+  'midia/tela-acesa.mp4',
   'robots.txt',
   'sitemap.xml',
   'ads.txt',
@@ -41,6 +42,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 };
@@ -52,6 +54,7 @@ const SECURITY_HEADERS = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     'font-src https://fonts.gstatic.com',
     "img-src 'self' data:",
+    "media-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
@@ -256,7 +259,7 @@ function sendFile(req, res, pathname) {
       res.writeHead(304, headers);
       return res.end();
     }
-    if (type !== '.jpg' && acceptsGzip(req)) {
+    if (!['.jpg', '.mp4'].includes(type) && acceptsGzip(req)) {
       body = zlib.gzipSync(body);
       headers['Content-Encoding'] = 'gzip';
     }

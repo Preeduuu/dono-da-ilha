@@ -100,8 +100,6 @@ function renderUI() {
       }
     } else toast(note);
   }
-  // espectador: esconde ações
-  $('#game').classList.toggle('spect', NET.spect || !!game.tv);
 }
 /** Link que abre o jogo já com o código desta sala. */
 const inviteLink = (code) => `${location.origin}${location.pathname}?sala=${encodeURIComponent(code)}`;
@@ -140,6 +138,7 @@ function roomRulesHTML(host) {
 }
 function waitRoom(msg) {
   if (!NET.room || NET.started) return;
+  renderTv();
   settleColor();
   if (NET.role === 'client' && netHostPeer()) NET.wmsg = null;
   msg = msg || NET.wmsg;
@@ -167,7 +166,7 @@ function waitRoom(msg) {
     ${host ? '<p style="font-size:13px">Até começar, deixe o jogo aberto na tela. Depois, se você sair, outro jogador assume a mesa.</p>' : ''}
     ${roomRulesHTML(host)}
     <div><span class="lbl">Você vai</span><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="netRole" data-v="p" class="${NET.role0 === 'p' ? 'on' : ''}">Jogar</button><button data-a="netRole" data-v="s" class="${NET.role0 === 's' ? 'on' : ''}">Só assistir</button></div></div>
-    ${host ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
+    ${host || NET.role0 === 's' ? '' : `<div><span class="lbl">Sua cor</span><div class="pick">${PLAYER_COLORS.map((c, k) => `<button data-a="ncol" data-v="${k}" ${taken.has(c) && c !== myCol ? 'disabled' : ''} aria-label="Cor ${k + 1}" style="background:${c};min-width:42px;${c === myCol ? 'box-shadow:0 0 0 3px var(--ink)' : ''};${taken.has(c) && c !== myCol ? 'opacity:.25' : ''}"></button>`).join('')}</div></div>`}
     ${
       host
         ? `<div><span class="lbl">Bots na partida</span><div class="pick">${[0, 1, 2, 3, 4, 5].map((n) => `<button data-a="nbots" data-v="${n}" class="${NET.bots === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>

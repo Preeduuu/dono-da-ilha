@@ -179,6 +179,7 @@ function toLobby() {
   clearEffects();
   $('#game').hidden = true;
   $('#lobby').hidden = false;
+  renderTv();
   renderReturn();
   releaseBack();
 }

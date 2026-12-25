@@ -59,7 +59,7 @@ function menuModal() {
     <button class="btn" data-a="help">Como jogar</button>
     <button class="btn" data-a="skin">Visual: ${currentSkin()[1]}</button>
     ${game && game.cfg.mode === 'local' && game.cfg.rot ? '<button class="btn" data-a="rotOff">Parar de girar a tela</button>' : ''}<button class="btn" data-a="rotate">Girar tela</button>
-    <button class="btn" data-a="tv">Modo TV (só tabuleiro)</button>
+    ${onlyWatching() ? '' : `<button class="btn" data-a="tv">Letras grandes para TV: ${tvMode() ? 'ligado' : 'desligado'}</button>`}
     <button class="btn" data-a="tipsReset">Rever dicas para iniciantes</button>
     <button class="btn" data-a="tutStart">Tutorial interativo</button>
     ${
